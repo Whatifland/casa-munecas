@@ -27,7 +27,7 @@ button{font:inherit;cursor:pointer}
 @keyframes gr{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
 .hud{position:fixed;left:calc(clamp(58px,9vw,96px) + 26px);top:12px;display:none;z-index:5;padding:8px 14px;border:2px solid var(--mag);border-radius:12px;background:rgba(5,13,25,.78);max-width:min(60vw,440px);pointer-events:none}
 .hud.on{display:block}.hud b{display:block;font:900 clamp(11px,1.6vw,17px) Orbitron,sans-serif;color:var(--mag)}
-.hud small{display:block;color:var(--cy);font-weight:600;font-size:clamp(12px,1.5vw,16px)}
+body.hudon #mm{display:block;opacity:1}.hud #hint{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--cy);background:rgba(0,234,255,.07);font-size:clamp(13px,1.5vw,16px);color:#eef2ff;line-height:1.35}.hud #hint b{display:inline;font:700 13px Rajdhani,sans-serif;color:var(--cy)}.hud #hintB{pointer-events:auto;display:block;margin-top:5px;background:none;border:1px solid var(--cy);color:var(--cy);border-radius:999px;padding:3px 12px;font:600 12px sans-serif;min-height:0}body:not(.touch) .hud #hintB{display:none}.hud small{display:block;color:var(--cy);font-weight:600;font-size:clamp(12px,1.5vw,16px)}
 #inv{position:fixed;left:calc(clamp(58px,9vw,96px) + 26px);top:14px;display:flex;flex-wrap:wrap;gap:6px;max-width:45vw;pointer-events:none}.hud.on~#inv{display:none}#inv i{font-style:normal;font-size:12px;background:rgba(5,13,25,.75);border:1px solid var(--cy);border-radius:6px;padding:0 6px;color:var(--cy)}
 .ib{position:fixed;bottom:10px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(5,13,25,.7);border:1px solid var(--dim);color:var(--ink);border-radius:50%;font-size:18px;line-height:1;z-index:4}#bMus{left:10px}#bPause{left:60px}#bFull{left:110px}
 
@@ -41,7 +41,7 @@ button{font:inherit;cursor:pointer}
 .age svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.age #ring{transition:stroke-dashoffset 1s}
 .age .pic{position:absolute;inset:9%;border-radius:50%;background:center/cover;transition:filter 1.2s}
 .age .num{position:absolute;left:50%;bottom:-12%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--mag);border-radius:999px;padding:0 10px;font:900 clamp(11px,1.4vw,15px) Orbitron,sans-serif;white-space:nowrap}
-#mm{position:fixed;right:12px;top:12px;border:2px solid var(--cy);border-radius:8px;background:rgba(5,13,25,.8);width:min(130px,22vw);opacity:.85;pointer-events:none}
+#mm{display:none;position:fixed;right:12px;top:12px;border:2px solid var(--cy);border-radius:8px;background:rgba(5,13,25,.8);width:min(130px,22vw);opacity:.85;pointer-events:none}
 .cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
 .cross.on{background:var(--cy);box-shadow:0 0 10px var(--cy);width:10px;height:10px;margin:-5px}
 #prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:calc(100vw - 440px);overflow:hidden;text-overflow:ellipsis;background:rgba(5,13,25,.88);border:1px solid var(--cy);border-radius:10px;padding:4px 14px;font-weight:700;white-space:nowrap;display:none;pointer-events:none}
@@ -65,13 +65,13 @@ button{font:inherit;cursor:pointer}
 .dg b{font:900 34px Orbitron,sans-serif;padding:4px 0}
 .prow{display:flex;gap:12px}.prow button{background:none;border:2px solid var(--mag);color:var(--ink);border-radius:12px;padding:8px 22px;font-weight:700;min-height:44px}
 #pad.bad{animation:bad .4s}@keyframes bad{25%{transform:translate(-52%,-50%)}75%{transform:translate(-48%,-50%)}}
-.tbtn{position:fixed;bottom:10px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--dim);background:rgba(5,13,25,.7);color:var(--ink);font-size:20px;line-height:1;display:none;align-items:center;justify-content:center;z-index:4} #bUse{right:10px;border-color:var(--mag)}#bRun{right:60px}#bLight{left:160px}body.nofs #bLight{left:110px} .touch .tbtn{display:flex}
+.tbtn{position:fixed;bottom:10px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--dim);background:rgba(5,13,25,.7);color:var(--ink);font-size:20px;line-height:1;display:none;align-items:center;justify-content:center;z-index:4} #bUse{display:none!important}#bRun{right:10px}#bLight{left:160px}body.nofs #bLight{left:110px} .touch .tbtn{display:flex}
 #joy{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(0,234,255,.5);background:rgba(0,234,255,.06);display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(0,234,255,.45)}
 #scare{position:fixed;inset:0;display:grid;place-items:center;background:#000;opacity:0;pointer-events:none}
 #scare.on{opacity:1;animation:shake .5s}
 @keyframes shake{25%{transform:translate(-2%,1%)}50%{transform:translate(2%,-1%)}75%{transform:translate(-1%,2%)}}
-#scare svg{height:92vh}#scare video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#scare.vid video{display:block}#scare.vid svg{display:none}#scare.vid{animation:none}#skipv{position:absolute;right:18px;bottom:14px;color:#fff8;font:13px sans-serif;display:none}#scare.vid #skipv{display:block}
+#scare #sface{height:min(92vh,100vw);width:auto;object-fit:contain}#scare video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#scare.vid video{display:block}#scare.vid #sface{display:none}#scare.vid{animation:none}#skipv{position:absolute;right:18px;bottom:14px;color:#fff8;font:13px sans-serif;display:none}#scare.vid #skipv{display:block}
 #fade{position:fixed;inset:0;display:grid;place-items:center;background:#000;opacity:0;pointer-events:none;transition:opacity 1s;padding:8vw;text-align:center;font:700 clamp(17px,2.4vw,26px) Rajdhani,sans-serif;color:#d8c8ff}
 #fade.on{opacity:1}
 #fx{position:fixed;inset:0;pointer-events:none;background:#00eaff;opacity:0;transition:opacity 1.2s}
@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <canvas id="cv"></canvas>
 <div id="vig"></div><div id="grain"></div><div id="red"></div><div id="frost"></div><div id="hid"><span id="hidT"></span></div>
-<div class="hud"><b>LA CASA DE LAS MUÑECAS</b><small id="where">Ludoteca</small><small id="goal" style="color:#eef2ff">Objetivo: escapa de la casa</small><div class="help"><span class="t">🔊 música</span><span class="t">❚❚ pausa</span><span class="t">⛶ pantalla completa</span><span class="t">🔦 linterna (te ven desde más lejos)</span><span class="t">✋ usar, coger o esconderse</span><span class="t">🏃 correr</span><span class="t">Pulgar izquierdo: andar · arrastra a la derecha: mirar</span><span class="d">Teclado: WASD andar · ratón mirar · E usar · F linterna · Mayús correr · P pausa · M música</span></div><small style="color:var(--dim);margin-top:4px">Toca la foto para ocultar</small></div><div id="inv"></div>
+<div class="hud"><b>LA CASA DE LAS MUÑECAS</b><small id="where">Ludoteca</small><small id="goal" style="color:#eef2ff">Objetivo: escapa de la casa</small><div id="hint"><span id="hintT"></span><button id="hintB" type="button">Otra pista</button></div><div class="help"><span class="t">🔊 música</span><span class="t">❚❚ pausa</span><span class="t">⛶ pantalla completa</span><span class="t">🔦 linterna (te ven desde más lejos)</span><span class="t">👆 toca un objeto para usarlo, cogerlo o esconderte</span><span class="t">🏃 correr</span><span class="t">Pulgar izquierdo: andar · arrastra a la derecha: mirar · toca tu foto: pistas y mapa</span><span class="d">Teclado: WASD andar · ratón mirar · E usar · F linterna · Mayús correr · P pausa · M música · H pistas (pulsa otra vez para más)</span></div><small style="color:var(--dim);margin-top:4px" class="t">Toca la foto para ocultar</small></div><div id="inv"></div>
 <button id="bMus" class="ib" aria-label="Música" title="Música">🔊</button><button id="bPause" class="ib" aria-label="Pausa" title="Pausa">❚❚</button><button id="bFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
 <div id="pause"><h2>PAUSA</h2><button id="pRes">Continuar</button><button id="pRst" class="sec">Empezar de nuevo</button><small>P o Esc para pausar · tu partida sigue aquí</small></div>
 <div class="age" title="Edad de Sophie"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#050d19" stroke="#1b2540" stroke-width="5"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#E53DFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/></svg><div class="pic" id="pic"></div><div class="num" id="num">9 años</div></div>
@@ -111,7 +111,7 @@ button{font:inherit;cursor:pointer}
 <div id="joy"><div id="knob"></div></div>
 <button class="tbtn" id="bUse">✋</button><button class="tbtn" id="bLight" aria-label="Linterna">🔦</button><button class="tbtn" id="bRun" aria-label="Correr">🏃</button>
 <div id="fx"></div>
-<div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><svg viewBox="0 0 200 200"><ellipse cx="100" cy="112" rx="60" ry="78" fill="#d8cfc8"/><path d="M36 92c0-64 128-64 128 0c-6-30-30-46-64-46S42 62 36 92z" fill="#0a0608"/><ellipse cx="78" cy="102" rx="11" ry="6" fill="#0a0608"/><ellipse cx="122" cy="102" rx="11" ry="6" fill="#0a0608"/><circle cx="78" cy="102" r="3" fill="#ff2a55"/><circle cx="122" cy="102" r="3" fill="#ff2a55"/><path d="M80 150q20 8 40 0" stroke="#5a3040" stroke-width="4" fill="none"/></svg></div>
+<div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><img id="sface" src="img/niebla_cara.jpg" alt=""></div>
 <div id="fade"><span id="fadeT"></span></div>
 <div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará 12 años.</p><div class="cact"><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0)</small></div></div></div>
 
@@ -144,7 +144,7 @@ const BB={};MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!ROOMS[ch])return;
 for(const k in BB){const b=BB[k];b.x0=b.c0*CS;b.x1=(b.c1+1)*CS;b.z0=b.r0*CS;b.z1=(b.r1+1)*CS;b.cx=(b.x0+b.x1)/2;b.cz=(b.z0+b.z1)/2}
 
 /* game state */
-const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false};
+const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false};const REG={};
 let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=false,run=false;
 
 const scene=new T.Scene();scene.background=new T.Color(0x04060b);scene.fog=new T.FogExp2(0x04060b,.085);
@@ -328,7 +328,7 @@ const rcU=U('Cápsula derecha','',()=>{
   if(!G.cap)return show('Cápsula derecha','Una cápsula vacía, aún fría. Por dentro, escarcha, tubos y correas. Tiene una ranura para una cápsula de antimateria.');
   if(G.age<=9)return show('Cápsula derecha','Tiene una ranura para la antimateria. Ahora no la necesitas: guárdala para cuando Niebla te robe años.');
   G.cap--;inv();G.age=Math.max(9,G.age-6);drawAge(G.age);$('fx').style.transition='none';$('fx').style.opacity=.7;requestAnimationFrame(()=>{$('fx').style.transition='opacity 1.5s';$('fx').style.opacity=0});zap();
-  show('Cápsula derecha',`Te metes dentro. La antimateria se enciende y sientes que el tiempo vuelve a ti. Ahora tienes ${G.age} años.`)});
+  playClip('video/flotar.mp4',()=>show('Cápsula derecha',`La antimateria se enciende. Flotas entre peluches y muñecas, ligera como en un sueño, y sientes que el tiempo vuelve a ti. Ahora tienes ${G.age} años.`))});
 const capL=capsuleTank(mx-2.4,mz+.1,leftU,false),capR=capsuleTank(mx+2.4,mz+.1,rcU,true);
 let capOpenCol=false;
 function capEnter(){G.inCap=true;capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
@@ -416,7 +416,7 @@ function pic(k,x,z,ry,y=1.45){const m=M(new T.PlaneGeometry(.42,.32),0,x,y+(Math
 /* modelos 3D (Poly Haven, CC0) */
 const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
 const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
-function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`:'Entrar'}
+function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?(REG.label?`${REG.label} · cargando ${mLoaded}/${mTotal}`:`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`):(REG.label||'Entrar')}
 function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
   gl.load(`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
@@ -573,7 +573,7 @@ function pjStop(){if(!pjOn)return;pjOn=false;rattleOn(false);duck(false);fV.paus
 /* la bobina se encuentra en la mesilla del dormitorio */
 (function(){const b=BB.D,rg=new T.Group();rg.position.set(b.x1-4.4+.05,.715,b.z0+.3);rg.rotation.x=-Math.PI/2;scene.add(rg);reelModel(rg);
   const ru=U('Bobina de película','',()=>{rg.visible=false;rg.traverse(o=>{const i=uses.indexOf(o);if(i>=0)uses.splice(i,1)});G.bobina=true;inv();goal('pon la bobina en el proyector del despacho');show('Bobina de película','Una bobina de 8 mm en una lata oxidada. La etiqueta, escrita a mano: «Chicago, 1893. No olvidar».')});
-  rg.traverse(o=>{if(o.isMesh){o.userData.use=ru;uses.push(o)}})})();
+  rg.traverse(o=>{if(o.isMesh){o.userData.use=ru;uses.push(o)}});REG.bob=()=>{rg.visible=false;rg.traverse(o=>{const i=uses.indexOf(o);if(i>=0)uses.splice(i,1)})}})();
 
 /* doors */
 const LOCK={'19,9':'laton'},CLOSED=new Set(['19,9','19,6','3,9']),doors=[];
@@ -664,9 +664,13 @@ function nUpdate(dt,t){
   N.ft+=dt*(N.st==='chase'?2:1);if(N.ft>.62){N.ft=0;const v=Math.max(0,1-d/16);if(v>0){nStep(v);setTimeout(()=>tone(1100,.05,'square',.03*v),180)}}
   if(d<7){N.hb-=dt;if(N.hb<=0){N.hb=N.st==='chase'?.45:.8;heart()}}}
 const LECHE=['video/leche_49.mp4','video/leche_54.mp4','video/leche_50.mp4'];let lecheI=0,svDone=null;
+function playClip(src,next){const iv=$('introV'),ib=$('intro');let done=false;const wasGp=gp;gp=true;bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+  const fin=()=>{if(done)return;done=true;iv.pause();iv.onended=null;ib.onclick=null;removeEventListener('keydown',k,true);ib.style.display='none';gp=wasGp;if(musicOn)bso.play().catch(()=>{});lock();next&&next()};
+  const k=e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'||e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();fin()}};addEventListener('keydown',k,true);
+  iv.src=src;iv.currentTime=0;ib.style.display='block';iv.onended=fin;ib.onclick=fin;iv.muted=false;iv.play().catch(()=>{iv.muted=true;iv.play().catch(fin)});setTimeout(fin,12000)}
 function scareVideo(next){const v=$('sv'),sc=$('scare');let ended=false;const fin=()=>{if(ended)return;ended=true;svDone=null;v.pause();sc.classList.remove('vid');if(musicOn&&!gp)bso.play().catch(()=>{});next()};
   v.src=LECHE[lecheI++%LECHE.length];v.currentTime=0;v.volume=1;bso.pause();sc.classList.add('vid');svDone=fin;v.onended=fin;v.onerror=()=>{sc.classList.remove('vid');setTimeout(fin,1300)};
-  v.play().catch(()=>{sc.classList.remove('vid');setTimeout(fin,1300)});setTimeout(fin,9500)}
+  v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{sc.classList.remove('vid');setTimeout(fin,1300)})});setTimeout(fin,9500)}
 addEventListener('keydown',e=>{if(svDone&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'||e.code==='Escape')){e.stopImmediatePropagation();svDone()}},true);
 addEventListener('pointerdown',()=>{if(svDone)svDone()},true);
 function caught(){N.st='caught';if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
@@ -676,20 +680,20 @@ function caught(){N.st='caught';if(hidden)unhide();closeMsg();shriek();$('red').
 
 /* input */
 const K={};
-addEventListener('keydown',e=>{K[e.code]=1;if(!started||G.over)return;if(e.code==='KeyP'||(e.code==='Escape'&&!msgOpen&&!padOpen&&!hidden)){pause(!gp);return}if(gp)return;if(e.code==='KeyE'||e.code==='Enter')use();if(e.code==='KeyF')toggle();if(e.code==='KeyN'&&N.st==='away'){N.t=0}if(e.code==='KeyM')music();if(e.code==='Escape'){closeMsg();closePad()}});
+addEventListener('keydown',e=>{K[e.code]=1;if(!started||G.over)return;if(e.code==='KeyP'||(e.code==='Escape'&&!msgOpen&&!padOpen&&!hidden)){pause(!gp);return}if(gp)return;if(e.code==='KeyE'||e.code==='Enter')use();if(e.code==='KeyH')REG.hud(true);if(e.code==='KeyF')toggle();if(e.code==='KeyN'&&N.st==='away'){N.t=0}if(e.code==='KeyM')music();if(e.code==='Escape'){closeMsg();closePad()}});
 addEventListener('keyup',e=>K[e.code]=0);
 const cv=$('cv');const lock=()=>{if(!touch&&started&&!padOpen)try{const p=cv.requestPointerLock&&cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener('mousedown',()=>{dragging=true;lock()});
 addEventListener('mouseup',()=>dragging=false);
 addEventListener('mousemove',e=>{if(!started||padOpen||gp)return;if(document.pointerLockElement===cv||dragging){P.yaw-=e.movementX*.0026;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-e.movementY*.0026))}});
 const joy={id:null,ox:0,oy:0,dx:0,dy:0},look={id:null,x:0,y:0};
-cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.style.display='block'}else if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
-cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
-const tend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none';$('knob').style.transform=''}if(t.identifier===look.id)look.id=null}};
+cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){TAPS[t.identifier]={x:t.clientX,y:t.clientY,t:performance.now(),m:0};if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.style.display='block'}else if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];if(tp)tp.m=Math.max(tp.m,Math.hypot(t.clientX-tp.x,t.clientY-tp.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
+const tend=e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];delete TAPS[t.identifier];if(tp&&e.type==='touchend'&&tp.m<14&&performance.now()-tp.t<400)tapUse(t.clientX,t.clientY);if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none';$('knob').style.transform=''}if(t.identifier===look.id)look.id=null}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 $('bUse').onclick=()=>use();$('bLight').onclick=()=>toggle();$('bMus').onclick=()=>music();
 document.querySelectorAll('#cover .lk').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t);t.hidden=!t.hidden});
-{const hud=document.querySelector('.hud');let ht;document.querySelector('.age').addEventListener('click',e=>{e.stopPropagation();hud.classList.toggle('on');clearTimeout(ht);if(hud.classList.contains('on'))ht=setTimeout(()=>hud.classList.remove('on'),9000)});
+{const hud=document.querySelector('.hud');let ht;const hoff=()=>{hud.classList.remove('on');document.body.classList.remove('hudon')};REG.hud=(more)=>{const on=hud.classList.contains('on');if(on&&!more){hoff();clearTimeout(ht);return}if(on&&more)REG.moreHint();else REG.hint();hud.classList.add('on');document.body.classList.add('hudon');clearTimeout(ht);ht=setTimeout(hoff,20000)};document.querySelector('.age').addEventListener('click',e=>{e.stopPropagation();REG.hud(false)});$('hintB').addEventListener('click',e=>{e.stopPropagation();REG.hud(true)});
  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,bf=$('bFull'),cf=$('cFull');if(!rq)cf.style.display='none';else cf.onclick=e=>{e.stopPropagation();bf.onclick(e)};
  if(!rq)bf.style.display=cf.style.display='none';else bf.onclick=e=>{e.stopPropagation();const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{try{const p=rq.call(el);p&&p.catch&&p.catch(()=>{bf.style.display=cf.style.display='none'})}catch(_){bf.style.display=cf.style.display='none'}}};
  if(!rq)document.body.classList.add('nofs')}
@@ -728,7 +732,10 @@ $('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv()
 const ray=new T.Raycaster();ray.far=2.6;let target=null;
 function pick(){target=null;if(!hidden&&!msgOpen&&!padOpen){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(uses,false)[0];target=h?h.object.userData.use:null}
   $('cross').classList.toggle('on',!!target);const pr=$('prompt');
-  if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=(touch?'Usar: ':'[E] ')+t;pr.style.display='block'}else pr.style.display='none'}
+  if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=(touch?'Toca: ':'[E] ')+t;pr.style.display='block'}else pr.style.display='none'}
+const TAPS={};const ray2=new T.Raycaster();
+function tapUse(x,y){if(!started||G.over||gp||padOpen)return;if(msgOpen||hidden||G.inCap)return use();const ndc={x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1};ray2.far=2.9;ray2.setFromCamera(ndc,cam);const h=ray2.intersectObjects(uses,false)[0];
+  if(h){target=h.object.userData.use;return use()}ray2.far=9;const f=ray2.intersectObjects(uses,false)[0];if(f)alertMsg('Acércate más',1100)}
 function use(){if(G.over||padOpen||gp)return;if(msgOpen)return closeMsg();if(hidden)return unhide();if(G.inCap)return capExit();if(!target)return;const u=target;
   if(u.door)return doorUse(u.door);if(u.hide)return hide(u);if(u.act)return u.act();show(u.t,u.p)}
 
@@ -759,7 +766,7 @@ let boltT=12;
 function bolt(){winMats.forEach(m=>m.emissive.setHex(0xc8d8ff));amb.intensity=1.4;setTimeout(()=>{winMats.forEach(m=>m.emissive.setHex(0x0a1428));amb.intensity=.35},110);setTimeout(()=>{amb.intensity=1;winMats.forEach(m=>m.emissive.setHex(0x8090c0))},200);setTimeout(()=>{amb.intensity=.35;winMats.forEach(m=>m.emissive.setHex(0x0a1428))},280);noise(2.6,.6,140,1.1)}
 
 /* end screens */
-function endScreen(h,p){G.over=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}let im='sophie9';for(const x of[15,27,39,51,63,75,87,99])if(G.age>=x)im='sophie'+x;$('cover').classList.add('end');$('cover').innerHTML=`<img src="img/${im}.jpg" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:2px solid #c9a96a;margin-bottom:14px"><h1>${h}</h1><p>${p}</p><button id="again">Jugar otra vez</button>`;$('cover').style.display='flex';$('again').onclick=()=>location.reload()}
+function endScreen(h,p){G.over=true;try{localStorage.removeItem(SAVEK)}catch(e){}try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}let im='sophie9';for(const x of[15,27,39,51,63,75,87,99])if(G.age>=x)im='sophie'+x;$('cover').classList.add('end');$('cover').innerHTML=`<img src="img/${im}.jpg" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:2px solid #c9a96a;margin-bottom:14px"><h1>${h}</h1><p>${p}</p><button id="again">Jugar otra vez</button>`;$('cover').style.display='flex';$('again').onclick=()=>location.reload()}
 function win(){const a=G.age;endScreen('HAS<br>ESCAPADO',a===9?'Sales a la lluvia sin haber perdido ni un solo año. Final secreto: en algún lugar, tu padre te está buscando.':a<=21?`Sales a la lluvia con ${a} años. La Señora Niebla te ha robado parte de tu vida… pero sigues siendo tú.`:`Sales a la lluvia con ${a} años. Ya no reconoces tus manos. ¿Volverás a por los años que te robó?`)}
 function over(){endScreen('FIN DE<br>LA PARTIDA','La Señora Niebla sonríe, joven y radiante. En el cristal de la máquina se refleja la cara de Sophie, con 99 años.')}
 
@@ -795,10 +802,42 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
   anim.forEach(a=>a(t));ren.render(scene,cam);requestAnimationFrame(frame)}
 cam.position.set(P.x,EYE,P.z);
 if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
-const go=$('play');go.disabled=false;go.textContent='Entrar';prog();
+
+/* guardar partida y pistas */
+const SAVEK='casaMunecas.v1';
+function stage(){const dd=doorAt(19,9);if(G.corona)return 3;if(dd&&!dd.lock)return 2;if(G.laton)return 1;return 0}
+const HINTS=[
+ ['Algo en la ludoteca no encaja. Fíjate bien en las muñecas de la estantería.','En la estantería de la ludoteca hay una muñeca que está de espaldas. Acércate a ella y gírala.'],
+ ['La llave de latón pone «Despacho». Busca una puerta con una cerradura pequeña de latón.','El despacho de Niebla es la puerta oscura del fondo del pasillo. Mira el mapa de arriba a la derecha: es la habitación de abajo a la derecha.'],
+ ['La caja fuerte pide un año de cuatro cifras. Hay un año que se repite mucho en esta casa.','Mira el retrato rayado del pasillo, el álbum de fotos del despacho o la etiqueta de la bobina. Todos hablan del mismo año: 18…','La combinación es 1893.'],
+ ['Ya tienes la llave de la corona. ¡Corre a la puerta principal!','La puerta principal es la puerta grande de roble del extremo izquierdo del pasillo. En el mapa, la raya de la izquierda del pasillo.']];
+let hintS=-1,hintL=0,stageT=0,nudged=-1;
+function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimateria. Métete en la cápsula derecha de la sala de la máquina para recuperar 6 años.';
+  if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Brillan en cian y están escondidas en muebles.';
+  if(stage()===0)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
+REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
+REG.moreHint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
+let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,t:Date.now(),age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
+  caps:[cap1,cap2,cap3].map(c=>c.visible),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
+  pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
+setInterval(saveGame,10000);addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
+{const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
+function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
+function applySave(sv){G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
+  if(G.doll)dollHead.rotation.y=0;[cap1,cap2,cap3].forEach((c,i)=>c.visible=sv.caps[i]);if(G.bobina&&REG.bob)REG.bob();
+  const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
+  doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
+  if(sv.pos){P.x=sv.pos[0];P.z=sv.pos[1];P.yaw=sv.pos[2]||0;cam.position.set(P.x,EYE,P.z)}
+  $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
+const SV=loadSave();if(SV)REG.label=`Continuar (${SV.age} años)`;
+const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
+if(SV){const nb=document.createElement('button');nb.className='lk';nb.textContent='Empezar de nuevo';nb.onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};document.querySelector('#cover .cact').insertBefore(nb,go.nextSibling)}
 const begin=()=>{started=true;$('cover').style.display='none';lock();show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')};
-go.onclick=()=>{audio();const iv=$('introV'),ib=$('intro');let done=false;
-  const fin=(gesture)=>{if(done)return;done=true;iv.pause();ib.style.display='none';if(musicOn)bso.play().catch(()=>{});if(gesture)begin();else{started=true;$('cover').style.display='none';show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')}};
+go.onclick=()=>{audio();{const sv=$('sv');sv.src=LECHE[0];sv.muted=true;const pp=sv.play();pp&&pp.then(()=>{sv.pause();sv.muted=false}).catch(()=>{sv.muted=false})}
+  if(SV){applySave(SV);if(musicOn)bso.play().catch(()=>{});started=true;$('cover').style.display='none';lock();show('Sophie',`Sigues aquí, con ${G.age} años. Tengo que salir de esta casa.`);return}
+  const iv=$('introV'),ib=$('intro');let done=false;
+  const fin=(gesture)=>{if(done)return;done=true;iv.pause();ib.style.display='none';if(musicOn)bso.play().catch(()=>{});started=true;$('cover').style.display='none';if(gesture)lock();setTimeout(()=>playClip('video/despertar.mp4',()=>show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')),60)};
   bso.pause();ib.style.display='block';iv.currentTime=0;iv.onended=()=>fin(false);iv.play().catch(()=>fin(true));
   ib.onclick=()=>fin(true);const k=e=>{if(done){removeEventListener('keydown',k,true);return}if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();removeEventListener('keydown',k,true);fin(true)}};addEventListener('keydown',k,true)};
 requestAnimationFrame(frame);
