@@ -742,7 +742,7 @@ function use(){if(G.over||padOpen||gp)return;if(msgOpen)return closeMsg();if(hid
   if(u.door)return doorUse(u.door);if(u.hide)return hide(u);if(u.act)return u.act();show(u.t,u.p)}
 
 /* audio: BSO + efectos */
-const bso=new Audio('audio/bso_scary.mp3');bso.loop=true;bso.volume=.35;let musicOn=true;
+const bso=new Audio('audio/bso_loop.mp3');bso.loop=true;bso.volume=.35;let musicOn=true;
 function music(){musicOn=!musicOn;if(musicOn)bso.play().catch(()=>{});else bso.pause();$('bMus').textContent=musicOn?'🔊':'🔇'}
 let ac,mg,boxG,humG;
 function audio(){if(musicOn)bso.play().catch(()=>{});if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.8;mg.connect(ac.destination);
