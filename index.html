@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Casa Muñecas"><link rel="apple-touch-icon" href="img/icono.jpg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#02050b">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>La casa de las muñecas 3D</title>
+<meta name="claude:search" content="Juego 3D de sustos en primera persona para el navegador. El jugador recorre una casa encantada con linterna, resuelve enigmas (una muñeca de espaldas, una caja fuerte con código, cápsulas de antimateria) y se esconde de una figura alta que patrulla; si le atrapa, la protagonista envejece. Ambiente de tormenta con relámpagos, neón magenta y cian.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: susurrado, de juego de sustos
+   IDEA: la casa de la Señora Niebla recorrida a la altura de una niña de 9 años
+   PICTURE: la escena 3D a pantalla completa
+   COLOUR and TYPE: noche #050d19, magenta #E53DFF, cian #00EAFF; Orbitron + Rajdhani
+   LAYOUT: lienzo completo, HUD en esquinas, controles táctiles abajo */
+:root{color-scheme:dark;--bg:#050d19;--ink:#eef2ff;--mag:#E53DFF;--cy:#00EAFF;--dim:#9aa6c4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 Rajdhani,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;transition:filter .8s}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.09;animation:gr .5s steps(4) infinite}
+@keyframes gr{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+.hud{position:fixed;left:calc(clamp(58px,9vw,96px) + 26px);top:12px;display:none;z-index:5;padding:8px 14px;border:2px solid var(--mag);border-radius:12px;background:rgba(5,13,25,.78);max-width:min(60vw,440px);pointer-events:none}
+.hud.on{display:block}.hud b{display:block;font:900 clamp(11px,1.6vw,17px) Orbitron,sans-serif;color:var(--mag)}
+.hud small{display:block;color:var(--cy);font-weight:600;font-size:clamp(12px,1.5vw,16px)}
+#inv{position:fixed;left:calc(clamp(58px,9vw,96px) + 26px);top:14px;display:flex;flex-wrap:wrap;gap:6px;max-width:45vw;pointer-events:none}.hud.on~#inv{display:none}#inv i{font-style:normal;font-size:12px;background:rgba(5,13,25,.75);border:1px solid var(--cy);border-radius:6px;padding:0 6px;color:var(--cy)}
+.ib{position:fixed;bottom:10px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(5,13,25,.7);border:1px solid var(--dim);color:var(--ink);border-radius:50%;font-size:18px;line-height:1;z-index:4}#bMus{left:10px}#bPause{left:60px}#bFull{left:110px}
+
+
+
+#pause{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,5,11,.82)}
+#pause h2{margin:0;font:900 clamp(28px,6vw,60px) Orbitron,sans-serif;color:var(--mag);text-shadow:0 0 24px rgba(229,61,255,.6)}
+#pause button{font:900 clamp(15px,2vw,20px) Orbitron,sans-serif;background:var(--mag);color:#050d19;border:0;border-radius:14px;padding:12px 34px;min-height:48px;min-width:240px}
+#pause button.sec{background:none;border:2px solid var(--cy);color:var(--ink)}#pause small{color:var(--dim)}
+.age{position:fixed;left:12px;top:12px;width:clamp(58px,9vw,96px);aspect-ratio:1;cursor:pointer;z-index:4}
+.age svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.age #ring{transition:stroke-dashoffset 1s}
+.age .pic{position:absolute;inset:9%;border-radius:50%;background:center/cover;transition:filter 1.2s}
+.age .num{position:absolute;left:50%;bottom:-12%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--mag);border-radius:999px;padding:0 10px;font:900 clamp(11px,1.4vw,15px) Orbitron,sans-serif;white-space:nowrap}
+#mm{position:fixed;right:12px;top:12px;border:2px solid var(--cy);border-radius:8px;background:rgba(5,13,25,.8);width:min(130px,22vw);opacity:.85;pointer-events:none}
+.cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
+.cross.on{background:var(--cy);box-shadow:0 0 10px var(--cy);width:10px;height:10px;margin:-5px}
+#prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:calc(100vw - 440px);overflow:hidden;text-overflow:ellipsis;background:rgba(5,13,25,.88);border:1px solid var(--cy);border-radius:10px;padding:4px 14px;font-weight:700;white-space:nowrap;display:none;pointer-events:none}
+#room{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:900 clamp(20px,4.4vw,48px) Orbitron,sans-serif;color:var(--mag);text-shadow:0 0 24px rgba(229,61,255,.7);opacity:0;transition:opacity .8s;pointer-events:none;text-align:center;white-space:nowrap}
+#room.on{opacity:1}
+#alert{position:fixed;left:50%;top:32%;transform:translateX(-50%);font:900 clamp(16px,3vw,32px) Orbitron,sans-serif;color:#ff4d6d;text-shadow:0 0 18px #ff0040;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:nowrap}
+#alert.on{opacity:1}
+#red{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,0,40,0);transition:box-shadow .5s}
+#red.on{box-shadow:inset 0 0 14vw 3vw rgba(255,0,40,.5)}
+#frost{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s;-webkit-backdrop-filter:blur(7px) saturate(.6) brightness(.85);backdrop-filter:blur(7px) saturate(.6) brightness(.85);background:radial-gradient(ellipse 30% 44% at 50% 50%,rgba(200,230,245,.18) 0%,rgba(170,205,225,.32) 72%,rgba(6,10,14,.97) 100%)}#frost.on{opacity:1}#frost i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(200,230,255,.08) 60%,transparent 70%)}
+#hid{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 42% 30% at 50% 55%,transparent 55%,rgba(0,0,0,.96) 75%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:110px}
+#hid.on{opacity:1}#hid span{background:rgba(5,13,25,.85);border:1px solid var(--cy);border-radius:10px;padding:6px 14px;font-weight:600;max-width:90vw;text-align:center}
+#msg{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;z-index:6;display:none;padding:16px 20px;border:3px solid var(--mag);border-radius:18px;background:rgba(5,13,25,.94)}
+#msg h3{margin:0;font:900 clamp(13px,1.8vw,20px) Orbitron,sans-serif;color:var(--mag)}
+#msg p{margin:6px 0 4px;font-size:clamp(16px,2vw,21px);font-weight:500}
+#msg button{background:none;border:0;color:var(--cy);font-weight:700;padding:8px 0;min-height:44px}
+#pad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:12px;padding:20px 26px;border:3px solid var(--cy);border-radius:18px;background:rgba(5,13,25,.96)}
+#pad.on{display:flex}#pad h3{margin:0;font:900 18px Orbitron,sans-serif;color:var(--cy)}#pad p{margin:0;color:var(--dim)}
+#digits{display:flex;gap:10px}.dg{display:flex;flex-direction:column;align-items:center}
+.dg button{width:52px;height:44px;background:#0c1830;border:1px solid var(--cy);color:var(--cy);border-radius:8px}
+.dg b{font:900 34px Orbitron,sans-serif;padding:4px 0}
+.prow{display:flex;gap:12px}.prow button{background:none;border:2px solid var(--mag);color:var(--ink);border-radius:12px;padding:8px 22px;font-weight:700;min-height:44px}
+#pad.bad{animation:bad .4s}@keyframes bad{25%{transform:translate(-52%,-50%)}75%{transform:translate(-48%,-50%)}}
+.tbtn{position:fixed;bottom:10px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--dim);background:rgba(5,13,25,.7);color:var(--ink);font-size:20px;line-height:1;display:none;align-items:center;justify-content:center;z-index:4} #bUse{right:10px;border-color:var(--mag)}#bRun{right:60px}#bLight{left:160px}body.nofs #bLight{left:110px} .touch .tbtn{display:flex}
+#joy{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(0,234,255,.5);background:rgba(0,234,255,.06);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(0,234,255,.45)}
+#scare{position:fixed;inset:0;display:grid;place-items:center;background:#000;opacity:0;pointer-events:none}
+#scare.on{opacity:1;animation:shake .5s}
+@keyframes shake{25%{transform:translate(-2%,1%)}50%{transform:translate(2%,-1%)}75%{transform:translate(-1%,2%)}}
+#scare svg{height:92vh}#scare video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#scare.vid video{display:block}#scare.vid svg{display:none}#scare.vid{animation:none}#skipv{position:absolute;right:18px;bottom:14px;color:#fff8;font:13px sans-serif;display:none}#scare.vid #skipv{display:block}
+#fade{position:fixed;inset:0;display:grid;place-items:center;background:#000;opacity:0;pointer-events:none;transition:opacity 1s;padding:8vw;text-align:center;font:700 clamp(17px,2.4vw,26px) Rajdhani,sans-serif;color:#d8c8ff}
+#fade.on{opacity:1}
+#fx{position:fixed;inset:0;pointer-events:none;background:#00eaff;opacity:0;transition:opacity 1.2s}
+#cover{position:fixed;inset:0;z-index:30;display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;gap:3vw;padding:4vh 4vw;text-align:left;background:linear-gradient(to right,rgba(2,5,11,.85) 0%,rgba(2,5,11,.35) 30%,rgba(2,5,11,0) 42%,rgba(2,5,11,0) 58%,rgba(2,5,11,.35) 70%,rgba(2,5,11,.85) 100%),url(img/portada.jpg) center 30%/cover #02050b;overflow:auto}
+#cover .ctop{flex:0 1 34vw;justify-content:flex-start;align-items:flex-start!important}#cover .cbot{flex:0 1 30vw;justify-content:flex-end;align-items:center}
+#cover h1{font-size:clamp(28px,4.4vw,66px)!important;line-height:1.05;text-align:left}#cover .univ{white-space:nowrap;flex-direction:column;gap:2px;padding:12px 30px}#cover br.m{display:inline!important}
+#cover .cdesc{text-align:left;font-size:clamp(14px,1.4vw,19px)}
+@media (max-aspect-ratio:1/1){#cover{flex-direction:column;align-items:center;text-align:center;background:linear-gradient(to bottom,rgba(2,5,11,.85) 0%,rgba(2,5,11,0) 26%,rgba(2,5,11,0) 58%,rgba(2,5,11,.85) 80%,#02050b 100%),url(img/portada.jpg) 50% 30%/cover #02050b}#cover .ctop,#cover .cbot{flex:0 0 auto;align-items:center!important}#cover .cdesc{display:none}#cover h1{text-align:center;font-size:clamp(28px,9vw,48px)!important}}
+#cover .ctop,#cover .cbot{display:flex;flex-direction:column;align-items:center;gap:10px}
+#cover .univ{display:flex;align-items:center;gap:10px;padding:10px 26px;border-radius:999px;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,rgba(0,0,0,.7) 50%,rgba(0,0,0,0) 75%);font:700 clamp(13px,1.8vw,20px) Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eef2ff;text-shadow:0 2px 8px #000}
+#cover .univ img{height:clamp(44px,8vw,96px);filter:drop-shadow(0 0 12px rgba(229,61,255,.5))}
+#cover p,#cover h1{text-shadow:0 2px 10px #000}
+.clinks{display:flex;gap:10px}#cover .lk{font:600 13px sans-serif;background:rgba(5,13,25,.6);border:1px solid var(--dim);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:0}
+#cover small{max-width:70ch}#cover .cdesc{background:rgba(2,5,11,.55);padding:8px 14px;border-radius:12px;backdrop-filter:blur(2px)}@media (max-height:480px){#msg{padding:10px 16px}#msg p{font-size:15px}#msg button{min-height:36px;padding:4px 0}}#cover br.m{display:none}.help{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px;color:#eef2ff}.help .d{display:none}body:not(.touch) .help .t{display:none}body:not(.touch) .help .d{display:block}body.nofs .help .t:nth-child(3){display:none}#cover #cFull{position:absolute;top:12px;right:12px;bottom:auto;left:auto;width:44px;height:44px;min-height:0;padding:0;background:rgba(5,13,25,.7);border:1px solid var(--dim);color:var(--ink);border-radius:50%;font:18px sans-serif}
+@media (max-height:480px){#cover .cdesc{display:none}#cover h1{font-size:clamp(22px,6.5vh,34px);line-height:1.1}#cover br.m{display:inline}#cover .cbot{gap:8px;max-width:46vw}#cover .univ img{height:clamp(34px,11vh,56px)}#cover .clinks{flex-wrap:wrap;justify-content:center}#cover #cCred,#cover #cHow{max-height:30vh;overflow:auto;font-size:12px}}
+#cover h1{margin:0;font:900 clamp(26px,6vw,70px)/1.05 Orbitron,sans-serif;color:var(--mag);text-shadow:0 0 30px rgba(229,61,255,.6)}
+#cover p{margin:0;max-width:62ch;font-size:clamp(15px,2vw,21px)}
+#cover .keys{color:var(--dim);font-size:clamp(13px,1.6vw,17px)}
+#cover button{font:900 clamp(15px,2vw,22px) Orbitron,sans-serif;background:var(--mag);color:#050d19;border:0;border-radius:14px;padding:14px 36px;min-height:50px}
+#cover button:disabled{opacity:.5}
+#cover small{color:var(--dim)}
+</style>
+<canvas id="cv"></canvas>
+<div id="vig"></div><div id="grain"></div><div id="red"></div><div id="frost"></div><div id="hid"><span id="hidT"></span></div>
+<div class="hud"><b>LA CASA DE LAS MUÑECAS</b><small id="where">Ludoteca</small><small id="goal" style="color:#eef2ff">Objetivo: escapa de la casa</small><div class="help"><span class="t">🔊 música</span><span class="t">❚❚ pausa</span><span class="t">⛶ pantalla completa</span><span class="t">🔦 linterna (te ven desde más lejos)</span><span class="t">✋ usar, coger o esconderse</span><span class="t">🏃 correr</span><span class="t">Pulgar izquierdo: andar · arrastra a la derecha: mirar</span><span class="d">Teclado: WASD andar · ratón mirar · E usar · F linterna · Mayús correr · P pausa · M música</span></div><small style="color:var(--dim);margin-top:4px">Toca la foto para ocultar</small></div><div id="inv"></div>
+<button id="bMus" class="ib" aria-label="Música" title="Música">🔊</button><button id="bPause" class="ib" aria-label="Pausa" title="Pausa">❚❚</button><button id="bFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+<div id="pause"><h2>PAUSA</h2><button id="pRes">Continuar</button><button id="pRst" class="sec">Empezar de nuevo</button><small>P o Esc para pausar · tu partida sigue aquí</small></div>
+<div class="age" title="Edad de Sophie"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#050d19" stroke="#1b2540" stroke-width="5"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#E53DFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/></svg><div class="pic" id="pic"></div><div class="num" id="num">9 años</div></div>
+<canvas id="mm" width="240" height="160"></canvas>
+<div class="cross" id="cross"></div>
+<div id="prompt"></div><div id="room"></div><div id="alert"></div>
+<div id="msg"><h3 id="mt"></h3><p id="mp"></p><button id="mc">» Cerrar</button></div>
+<div id="pad"><h3>CAJA FUERTE</h3><p>Grabado en la puerta: «El año de las luces»</p><div id="digits"></div><div class="prow"><button id="ptry">Probar</button><button id="pout">Salir</button></div></div>
+<div id="joy"><div id="knob"></div></div>
+<button class="tbtn" id="bUse">✋</button><button class="tbtn" id="bLight" aria-label="Linterna">🔦</button><button class="tbtn" id="bRun" aria-label="Correr">🏃</button>
+<div id="fx"></div>
+<div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><svg viewBox="0 0 200 200"><ellipse cx="100" cy="112" rx="60" ry="78" fill="#d8cfc8"/><path d="M36 92c0-64 128-64 128 0c-6-30-30-46-64-46S42 62 36 92z" fill="#0a0608"/><ellipse cx="78" cy="102" rx="11" ry="6" fill="#0a0608"/><ellipse cx="122" cy="102" rx="11" ry="6" fill="#0a0608"/><circle cx="78" cy="102" r="3" fill="#ff2a55"/><circle cx="122" cy="102" r="3" fill="#ff2a55"/><path d="M80 150q20 8 40 0" stroke="#5a3040" stroke-width="4" fill="none"/></svg></div>
+<div id="fade"><span id="fadeT"></span></div>
+<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará 12 años.</p></div>
+<div class="cbot">
+<div class="univ">del universo <img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div><button id="play" disabled>Cargando…</button>
+<div class="clinks"><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div>
+<p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0)</small></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), T=THREE;
+const touch=matchMedia('(pointer:coarse)').matches; if(touch) document.body.classList.add('touch');
+const MAP=[
+'########################',
+'#LLLLLL#CCCCCCCC#DDDDDD#',
+'#LLLLLL#CCCCCCCC#DDDDDD#',
+'#LLLLLL#CCCCCCCC#DDDDDD#',
+'#LLLLLLdCCCCCCCCdDDDDDD#',
+'#LLLLLL#CCCCCCCC#DDDDDD#',
+'###d#######d#######d####',
+'#PPPPPPPPPPPPPPPPPPPPPP#',
+'#PPPPPPPPPPPPPPPPPPPPPP#',
+'###d#######d#######d####',
+'#SSSSSS#MMMMMMMM#EEEEEE#',
+'#SSSSSS#MMMMMMMM#EEEEEE#',
+'#SSSSSS#MMMMMMMM#EEEEEE#',
+'#SSSSSS#MMMMMMMM#EEEEEE#',
+'#SSSSSS#MMMMMMMM#EEEEEE#',
+'########################'];
+const CS=2,H=3,EYE=1.25,at=(c,r)=>(MAP[r]&&MAP[r][c])||'#';
+const ROOMS={L:'Ludoteca',C:'Comedor',D:'Dormitorio',P:'Pasillo',S:'Sótano',M:'Sala de la máquina',E:'Despacho de Niebla'};
+const BB={};MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!ROOMS[ch])return;const b=BB[ch]||(BB[ch]={c0:c,c1:c,r0:r,r1:r});b.c0=Math.min(b.c0,c);b.c1=Math.max(b.c1,c);b.r0=Math.min(b.r0,r);b.r1=Math.max(b.r1,r)}));
+for(const k in BB){const b=BB[k];b.x0=b.c0*CS;b.x1=(b.c1+1)*CS;b.z0=b.r0*CS;b.z1=(b.r1+1)*CS;b.cx=(b.x0+b.x1)/2;b.cz=(b.z0+b.z1)/2}
+
+/* game state */
+const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false};
+let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=false,run=false;
+
+const scene=new T.Scene();scene.background=new T.Color(0x04060b);scene.fog=new T.FogExp2(0x04060b,.085);
+const cam=new T.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';scene.add(cam);
+const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:!touch});ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:1.5));
+function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+/* textures */
+function ctex(fn,rx=1,ry=1,w=256,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
+function grain(g,w,h,a){for(let i=0;i<w*h/10;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}
+function paper(base,pat,wain='rgba(34,20,12,.95)'){return ctex((g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.fillStyle=pat;for(let y=0;y<5;y++)for(let x=0;x<4;x++){const px=x*64+(y%2?32:0)+16,py=y*44+20;g.beginPath();g.moveTo(px,py-14);g.quadraticCurveTo(px+11,py,px,py+14);g.quadraticCurveTo(px-11,py,px,py-14);g.fill()}g.fillStyle='rgba(0,0,0,.22)';for(let x=0;x<w;x+=32)g.fillRect(x,0,2,h);grain(g,w,h,.2);g.fillStyle='rgba(60,40,20,.35)';g.fillRect(40,30,30,120);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,w,8);g.fillStyle=wain;g.fillRect(0,h*.72,w,h*.28);g.fillStyle='rgba(0,0,0,.35)';for(let x=10;x<w;x+=64)g.strokeRect(x,h*.76,44,h*.18);g.fillStyle='rgba(255,255,255,.09)';g.fillRect(0,h*.72,w,3)})}
+function planks(hue,l){return ctex((g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=`hsl(${hue},38%,${l+Math.random()*8}%)`;g.fillRect(0,i*32,w,32);for(let k=0;k<6;k++){g.fillStyle='rgba(0,0,0,.15)';g.fillRect(0,i*32+4+Math.random()*24,w,1)}g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,i*32,w,2);g.fillRect((i*97)%256,i*32,2,32)}grain(g,w,h,.3)})}
+const tiles=ctex((g,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#1c1c22':'#8c867a';g.fillRect(x*64,y*64,64,64)}grain(g,w,h,.35)});
+const stone=ctex((g,w,h)=>{g.fillStyle='#2a2c2a';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle=`hsl(100,5%,${12+Math.random()*12}%)`;g.fillRect(Math.random()*w,Math.random()*h,30+Math.random()*50,20+Math.random()*30)}grain(g,w,h,.4)});
+const grate=ctex((g,w,h)=>{g.fillStyle='#14171c';g.fillRect(0,0,w,h);g.strokeStyle='#2c333d';g.lineWidth=4;for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}grain(g,w,h,.3)});
+const carpet=ctex((g,w,h)=>{g.fillStyle='#4a1726';g.fillRect(0,0,w,h);g.strokeStyle='#7a2a3c';g.lineWidth=3;for(let i=0;i<w;i+=64){g.strokeRect(i+8,8,48,240)}grain(g,w,h,.3)});
+const brick=ctex((g,w,h)=>{g.fillStyle='#262321';g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=0;x<6;x++){g.fillStyle=`hsl(15,18%,${14+Math.random()*8}%)`;g.fillRect(x*56+(y%2?28:0)-28,y*16+1,52,13)}grain(g,w,h,.35)});
+const metalW=ctex((g,w,h)=>{g.fillStyle='#161b24';g.fillRect(0,0,w,h);g.fillStyle='#232b38';for(let y=0;y<h;y+=64)g.fillRect(0,y,w,3);for(let x=0;x<w;x+=64)g.fillRect(x,0,3,h);g.fillStyle='#3a4658';for(let y=8;y<h;y+=64)for(let x=8;x<w;x+=64){g.fillRect(x,y,4,4);g.fillRect(x+48,y,4,4)}grain(g,w,h,.25)});
+const L=(o)=>new T.MeshLambertMaterial(o);
+const school=ctex((g,w,h)=>{g.fillStyle='#9fb3a2';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle=`rgba(${60+Math.random()*40},${50+Math.random()*30},30,${.08+Math.random()*.12})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h*.5,10+Math.random()*40,6+Math.random()*30,0,0,7);g.fill()}
+  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,w,6);const ty=h*.55;g.fillStyle='#e8e6dc';g.fillRect(0,ty,w,h-ty);g.strokeStyle='#a9a69a';g.lineWidth=2;for(let x=0;x<=w;x+=32){g.beginPath();g.moveTo(x,ty);g.lineTo(x,h);g.stroke()}for(let y=ty;y<=h;y+=29){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  g.fillStyle='#3a6a8a';g.fillRect(0,ty-6,w,8);const gr=g.createLinearGradient(0,h*.8,0,h);gr.addColorStop(0,'rgba(60,40,20,0)');gr.addColorStop(1,'rgba(60,40,20,.45)');g.fillStyle=gr;g.fillRect(0,ty,w,h-ty);for(let i=0;i<5;i++){g.fillStyle='rgba(40,30,20,.25)';g.fillRect(Math.random()*w,ty+Math.random()*40,2,40+Math.random()*60)}grain(g,w,h,.18)});
+const schoolFloor=ctex((g,w,h)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#c9c6bc':'#e2dfd4';g.fillRect(x*32,y*32,32,32)}g.strokeStyle='rgba(80,70,60,.35)';for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}for(let i=0;i<8;i++){g.fillStyle=`rgba(70,50,30,${Math.random()*.25})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*50,15+Math.random()*40,0,0,7);g.fill()}grain(g,w,h,.3)});
+const ptex=f=>{const t=new T.TextureLoader().load(f);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+const WALL={L:L({map:school}),C:L({map:paper('#5a2430','#76323f')}),D:L({map:paper('#5d4560','#7b5f80')}),P:L({map:school}),S:L({map:brick}),M:L({map:metalW}),E:L({map:paper('#233a2e','#2f4d3d')})};
+const FLOOR={L:L({map:schoolFloor}),C:L({map:ptex('tex/baldosa_roja.jpg')}),D:L({map:carpet}),P:L({map:planks(20,16)}),S:L({map:ptex('tex/losas.jpg')}),M:L({map:ptex('tex/suelo_maquina.jpg')}),E:L({map:planks(15,13)})};
+const dark=L({color:0x0b0b0e}),jamb=L({color:0x2a1a10});
+
+/* walls, floors, ceiling */
+const box=new T.BoxGeometry(CS,H,CS),pl=new T.PlaneGeometry(CS,CS);
+const mfor=ch=>ch==='#'?dark:ch==='d'?jamb:WALL[ch];
+for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r),x=(c+.5)*CS,z=(r+.5)*CS;
+  if(ch==='#'){const m=new T.Mesh(box,[mfor(at(c+1,r)),mfor(at(c-1,r)),dark,dark,mfor(at(c,r+1)),mfor(at(c,r-1))]);m.position.set(x,H/2,z);scene.add(m);continue}
+  const f=new T.Mesh(pl,FLOOR[ch==='d'?'P':ch]);f.rotation.x=-Math.PI/2;f.position.set(x,0,z);scene.add(f);
+  if(ch==='d'){const lt=new T.Mesh(new T.BoxGeometry(CS,H-2.3,CS),jamb);lt.position.set(x,(H+2.3)/2,z);scene.add(lt)}}
+const ceil=new T.Mesh(new T.PlaneGeometry(48,32),L({map:ctex((g,w,h)=>{g.fillStyle='#17151a';g.fillRect(0,0,w,h);grain(g,w,h,.4)},12,8)}));ceil.rotation.x=Math.PI/2;ceil.position.set(24,H,16);scene.add(ceil);
+
+/* props helpers */
+const cols=[],uses=[],anim=[];
+function M(geo,col,x,y,z,o={}){const mat=o.mat||L({color:col,emissive:o.emi||0,transparent:!!o.op,opacity:o.op||1});const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(o.ry)m.rotation.y=o.ry;(o.p||scene).add(m);if(o.use){m.userData.use=o.use;uses.push(m)}return m}
+function B(w,h,d,col,x,y,z,o={}){const m=M(new T.BoxGeometry(w,h,d),col,x,y+h/2,z,o);if(o.col)cols.push([x-w/2,x+w/2,z-d/2,z+d/2]);return m}
+function C(rt,rb,h,col,x,y,z,o={}){const m=M(new T.CylinderGeometry(rt,rb,h,o.seg||16),col,x,y+h/2,z,o);if(o.col)cols.push([x-rb,x+rb,z-rb,z+rb]);return m}
+const S=(r,col,x,y,z,o={})=>M(new T.SphereGeometry(r,12,10),col,x,y,z,o);
+const U=(t,p,act)=>({t,p,act}),Hd=(t,p)=>({t,p,hide:1});
+function light(x,z,col,int,dist,y=2.6){const l=new T.PointLight(col,int,dist,1.6);l.position.set(x,y,z);scene.add(l);return l}
+const capMat=()=>L({color:0x00eaff,emissive:0x00b8d0});
+function capsule(x,y,z){const g=new T.Group();g.position.set(x,y,z);scene.add(g);C(.05,.05,.14,0,0,0,0,{p:g,mat:capMat()});anim.push(t=>g.rotation.y=t);return g}
+const winMats=[];
+function windowAt(x,z,ry){const g=new T.Group();g.position.set(x,1.65,z);g.rotation.y=ry;scene.add(g);const wm=L({color:0x0c1830,emissive:0x0a1428});winMats.push(wm);
+  M(new T.PlaneGeometry(1.1,1.4),0,0,0,0,{p:g,mat:wm});for(const[w,h,xx,yy]of[[1.24,.08,0,.72],[1.24,.08,0,-.72],[.08,1.5,.58,0],[.08,1.5,-.58,0],[1.1,.05,0,0],[.05,1.4,0,0]])B(w,h,.08,0x2a1a10,xx,yy-h/2,0,{p:g});
+  B(1.4,.06,.2,0x2a1a10,0,-.82,.08,{p:g});for(const s of[-1,1])B(.35,1.9,.04,0x3a0f1c,s*.8,-.95,.06,{p:g});}
+
+/* Ludoteca */
+let b=BB.L;
+const shelfU=U('Estantería de muñecas','Dieciocho muñecas de porcelana. Una está de espaldas. Las demás… juraría que antes miraban hacia otro lado.');
+cols.push([b.cx-2.2,b.cx+2.2,b.z0,b.z0+.42]);
+const dollX=b.cx-1.8+2*.72,dollY=.77;
+const dollU=U('Muñeca de espaldas','',()=>{if(G.doll)return show('Muñeca de espaldas','Ahora te mira. No recuerdas haberla girado.');G.doll=true;G.laton=true;inv();dollHead.rotation.y=0;goal('abre el despacho de Niebla con la llave de latón');show('Muñeca de espaldas','La giras. Tiene la cara pintada de negro. En su espalda hay un hueco con una llave pequeña de latón. Pone «Despacho».')});
+
+const dollHead=new T.Group();dollHead.position.set(b.cx-1.65+1.1,.77,b.z0+.2);dollHead.rotation.y=Math.PI;scene.add(dollHead);
+const watcher=new T.Group();watcher.position.set(b.cx+1.08,1.52,b.z0+.2);scene.add(watcher);
+
+const cap1=capsule(b.x0+1.1,.4,b.z1-1);
+const toyU=(U('Caja de juguetes','',()=>takeCap(cap1,'Caja de juguetes','Entre peonzas y bloques hay una cápsula que brilla en cian. Pone ANTIMATERIA. Te la guardas.','Solo quedan peonzas y bloques rotos.')));cols.push([b.x0+.75,b.x0+1.25,b.z1-1.3,b.z1-.7]);
+const baulU=Hd('Baúl','Dentro del baúl, entre disfraces viejos. Huele a naftalina.');cols.push([b.x1-1.5,b.x1-.5,b.z0+1.03,b.z0+1.57]);
+
+
+
+
+
+/* mesita de té: modelos 3D, más abajo */
+const teddyU=U('Osito de peluche','Le falta un ojo. En la etiqueta, con letra de niña: «Laia».');
+const rug=new T.Mesh(new T.CircleGeometry(2,32),L({color:0x3a2440}));rug.rotation.x=-Math.PI/2;rug.position.set(b.cx,.01,b.cz+.5);rug.visible=false;
+windowAt(b.x0+.03,b.cz,Math.PI/2);
+const lL=light(b.cx,b.cz,0xffc890,1.1,13);anim.push(t=>lL.intensity=Math.random()<.015?.15:1.1);
+S(.12,0xfff0c0,b.cx,2.75,b.cz,{emi:0xffd890});
+
+/* Comedor */
+const CHAIRS=[];
+b=BB.C;
+const tU=Hd('Mesa del comedor','Bajo la mesa, entre seis pares de patas de silla. Seis platos esperan arriba.');
+cols.push([b.cx-1.15,b.cx+1.15,b.cz-.72,b.cz+.72]);
+
+
+for(const[x,z,r,px,pz]of[[b.cx-.55,b.cz-.95,0,b.cx-.55,b.cz-.42],[b.cx+.55,b.cz-.95,0,b.cx+.55,b.cz-.42],[b.cx-.55,b.cz+.95,Math.PI,b.cx-.55,b.cz+.42],[b.cx+.55,b.cz+.95,Math.PI,b.cx+.55,b.cz+.42],[b.cx-1.5,b.cz,Math.PI/2,b.cx-.88,b.cz],[b.cx+1.5,b.cz,-Math.PI/2,b.cx+.88,b.cz]]){CHAIRS.push([x,z,r]);C(.17,.17,.02,0xe8e2d4,px,.795,pz,{use:tU});C(.03,.02,.15,0xc8d8e0,px+.2,.795,pz+(pz<b.cz?-.08:.08),{op:.5})}
+
+const cap2=capsule(b.cx+.5,.98,b.z0+.3);
+const apU=(U('Aparador','',()=>takeCap(cap2,'Aparador','En un cajón, recortes de periódico: «Desaparecidos cuatro niños — 1984». Debajo, otra cápsula de antimateria. Te la guardas.','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».')));cols.push([b.cx-.8,b.cx+.8,b.z0,b.z0+.6]);
+
+
+windowAt(b.x1-2.5,b.z0+.03,0);
+light(b.cx,b.cz,0xffb870,1.2,14,2.3);
+
+/* Dormitorio */
+b=BB.D;
+const bedU=Hd('Cama con dosel','Bajo la cama. Desde aquí solo ves el suelo… y el bajo de las cortinas moviéndose.');
+cols.push([b.x1-3.75,b.x1-2.25,b.z0,b.z0+2.1]);
+
+
+const armU=(Hd('Armario','Dentro del armario, entre vestidos de 1893, de los años 20 y de 1984. Todos de la misma talla.'));cols.push([b.x1-1.15,b.x1,b.cz+.64,b.cz+2.36]);
+const tocU=(U('Tocador','Frascos de crema sin marca. Todos tienen la misma etiqueta escrita a mano: «Tiempo».'));cols.push([b.x0,b.x0+.62,b.z0+1,b.z0+2.2]);
+const mirU=U('Espejo','',()=>{drawAge(99);setTimeout(()=>drawAge(G.age),3500);show('Espejo','Por un instante, en el espejo, ves a una anciana con tu misma ropa. Parpadeas. Solo eres tú.')});
+
+B(.35,.18,.25,0x6b3a24,b.x0+.3,1.21,b.z0+1.25,{use:U('Caja de música','Al abrirla suena la misma melodía que se oye por toda la casa. La bailarina no tiene cara.')});
+windowAt(b.x0+3.2,b.z0+.03,0);
+light(b.cx,b.cz,0xd890c0,.9,12);
+
+const PQ=[];
+/* Pasillo */
+b=BB.P;
+const runner=new T.Mesh(new T.PlaneGeometry(40,1.4),L({map:carpet}));runner.rotation.x=-Math.PI/2;runner.position.set(b.cx,.012,b.cz);scene.add(runner);
+const clockU=(U('Reloj de pie','Está parado a las 6:06. Pero se oye el tic-tac.'));cols.push([14.65,15.35,b.z0,b.z0+.5]);
+
+const pTex=ctex((g,w,h)=>{g.fillStyle='#2a1a12';g.fillRect(0,0,w,h);g.fillStyle='#1a2a30';g.fillRect(16,16,w-32,h-32);g.fillStyle='#0c0c10';g.beginPath();g.ellipse(w/2,h*.85,70,60,0,Math.PI,0);g.fill();g.fillStyle='#c8a890';g.beginPath();g.ellipse(w/2,h*.42,38,48,0,0,7);g.fill();g.fillStyle='#120c0a';g.beginPath();g.ellipse(w/2,h*.34,48,40,0,Math.PI,0);g.fill();g.strokeStyle='rgba(20,10,10,.9)';g.lineWidth=3;for(let i=0;i<9;i++){g.beginPath();g.moveTo(w/2-30+Math.random()*20,h*.3+Math.random()*10);g.lineTo(w/2+10+Math.random()*25,h*.55+Math.random()*10);g.stroke()}},1,1,256,320);
+M(new T.PlaneGeometry(.8,1),0,30,1.7,b.z0+.02,{mat:L({map:pTex}),use:U('Retrato','Una mujer joven y muy guapa. Alguien ha rayado la cara. En el marco: «N. — Chicago, 1893».')});
+M(new T.PlaneGeometry(.8,1),0,32,1.7,b.z1-.02,{mat:L({map:pTex}),use:U('Retrato','La misma mujer. La placa dice «N. — 1984». No ha envejecido ni un día.')}).rotation.y=Math.PI;
+const mainDoor=new T.Group();mainDoor.position.set(b.x0+.05,0,b.cz);scene.add(mainDoor);
+const mdU=U('Puerta principal','',()=>{if(G.corona)return win();goal('encuentra la llave de la corona');show('Puerta principal','Enorme, de roble. La cerradura tiene forma de corona. Por debajo se cuela el aire frío de la calle.')});
+B(.1,2.7,1.9,0x3a2010,0,0,0,{p:mainDoor,use:mdU});for(const z of[-.45,.45])B(.12,1,.7,0x2a160a,.02,.3,z,{p:mainDoor,use:mdU});S(.07,0xd8b048,.12,1.15,.7,{p:mainDoor,emi:0x3a2a00,use:mdU});
+B(.15,.15,2.2,0x1a0e06,0,2.7,0,{p:mainDoor});
+const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
+{const bx=b.x1-.32,bz=b.cz;PQ.push(()=>prop('ClassicConsole_01',bx,0,bz,{ry:-Math.PI/2}));cols.push([bx-.3,bx+.3,bz-.77,bz+.77])}
+const tvU=U('Televisor','La tele solo emite nieve. Por un momento ves una cara de mujer… y desaparece.');
+B(.5,.42,.55,0x2a2420,b.x1-.45,.95,b.cz,{use:tvU});const scr=M(new T.PlaneGeometry(.38,.3),0,b.x1-.71,1.17,b.cz,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});scr.rotation.y=-Math.PI/2;
+const tvl=new T.PointLight(0xb0c0ff,.5,3,2);tvl.position.set(b.x1-1.1,1.1,b.cz);scene.add(tvl);anim.push(()=>tvl.intensity=.3+Math.random()*.35);
+for(const x of[10,26,40]){light(x,b.cz,0xffc080,.7,9,2.7);S(.08,0xfff0c0,x,2.8,b.cz,{emi:0xffd890})}
+
+/* Sótano */
+b=BB.S;
+const crU=Hd('Cajas de madera','Agachada entre cajas con etiquetas a rotulador: «Muñecas — 1984».');
+const CR=[['wooden_crate_01',b.x0+1,0,b.z1-.8,0],['wooden_crate_01',b.x0+1,.34,b.z1-.8,.3],['cardboard_box_01',b.x0+1,.68,b.z1-.8,.5],['wooden_crate_02',b.x0+2.3,0,b.z1-1,Math.PI/2],['wooden_crate_02',b.x0+.6,0,b.z1-2.2,0],['old_military_crate',b.x1-1.6,0,b.z0+2.4,0],['wooden_crate_01',b.x1-1.6,.3,b.z0+2.4,-.2],['cardboard_box_01',b.x1-3,0,b.z0+2.3,1]];for(const[n,x,y,z,r]of CR)if(y===0){const big=n==='old_military_crate'?[.92,.5]:n==='wooden_crate_02'?(r?[.6,.28]:[.28,.6]):[.42,.22];cols.push([x-big[0],x+big[0],z-big[1],z+big[1]])}
+const cap3=capsule(b.x1-.35,.2,b.z1-.4);
+const stoveU=(U('Estufa de hierro','',()=>takeCap(cap3,'Estufa de hierro','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos». Detrás brilla algo cian: otra cápsula de antimateria. Te la guardas.','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».')));cols.push([b.x1-1.5,b.x1-.9,b.z1-1.7,b.z1-1.1]);
+
+const lS=light(b.cx,b.cz,0x90c890,.6,10,2.4);anim.push(t=>lS.intensity=.5+Math.sin(t*9)*.05+(Math.random()<.02?-.4:0));
+S(.07,0xd8ffd0,b.cx,2.5,b.cz,{emi:0x90c890});
+
+/* Sala de la máquina */
+b=BB.M;
+const mx=b.cx,mz=b.z1-1.7,cU=U('Núcleo de latón','Pisos de latón colgando dentro de un cilindro de cristal, llenos de cables finísimos. Zumba. Una placa grabada: «N. Tesla — Wardenclyffe, 1905». Debajo, otra más nueva: «A. Aspekt — 1984».');
+const steel=L({color:0x4a5358}),steelD=L({color:0x2c3236}),brass=L({color:0xc8952e,emissive:0x2a1800}),copper=L({color:0xb8683a,emissive:0x1a0800});
+const MM=(geo,mat,x,y,z,o={})=>M(geo,0,x,y,z,Object.assign({mat},o));
+const TL=new T.TextureLoader(),imgMat=(n,flip,emi=.55)=>{const t=TL.load('tex/maq_'+n+'.jpg');t.anisotropy=ren.capabilities.getMaxAnisotropy();if(flip){t.wrapS=T.RepeatWrapping;t.repeat.x=-1}return new T.MeshLambertMaterial({map:t,emissiveMap:t,emissive:new T.Color(emi,emi,emi),side:T.DoubleSide})};
+/* núcleo central: cilindro de cristal con pisos de latón */
+const core=new T.Group();core.position.set(mx,0,mz);scene.add(core);
+MM(new T.CylinderGeometry(.62,.62,.16,32),brass,0,3.2,0,{p:core,use:cU});MM(new T.CylinderGeometry(.5,.62,.14,32),brass,0,3.36,0,{p:core,use:cU});
+MM(new T.CylinderGeometry(.6,.6,1.85,32,1,true),null,0,2.2,0,{p:core,mat:new T.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}),use:cU});
+MM(new T.CylinderGeometry(.56,.56,1.85,28,1,true,-1.35,2.7),imgMat('core',true,.7),0,2.2,0,{p:core,use:cU});
+const tiers=new T.Group();tiers.visible=false;core.add(tiers);
+[[.52,3.0],[.44,2.62],[.36,2.25],[.28,1.92],[.2,1.62]].forEach(([r,y],i)=>{MM(new T.CylinderGeometry(r,r,.05,28),brass,0,y,0,{p:tiers,use:cU});
+  for(let k=0;k<6;k++){const a=k/6*6.283+i*.3;MM(new T.CylinderGeometry(.008,.008,.38,4),brass,Math.cos(a)*r*.85,y-.2,Math.sin(a)*r*.85,{p:tiers})}});
+const coilMat=L({color:0xd8a040,emissive:0x5a3000});const coils=[];
+for(let k=0;k<4;k++){const a=k/4*6.283+.78,cx=Math.cos(a)*.4,cz=Math.sin(a)*.4,pts=[];for(let i=0;i<=80;i++){const t=i/80;pts.push(new T.Vector3(cx+Math.cos(t*44)*.07,1.45+t*1.35,cz+Math.sin(t*44)*.07))}
+  coils.push(MM(new T.TubeGeometry(new T.CatmullRomCurve3(pts),200,.012,5),coilMat,0,0,0,{p:core,use:cU}));coils[coils.length-1].visible=false}
+for(let k=0;k<14;k++){const a=k/14*6.283,pts=[new T.Vector3(Math.cos(a)*.15,1.62,Math.sin(a)*.15),new T.Vector3(Math.cos(a)*.3,2.3,Math.sin(a)*.3),new T.Vector3(Math.cos(a)*.18,3.0,Math.sin(a)*.18)];
+  MM(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.006,3),L({color:0xe0b860}),0,0,0,{p:core}).visible=false}
+const chip=MM(new T.BoxGeometry(.14,.1,.14),L({color:0xddd8c8,emissive:0x302010}),0,1.5,0,{p:core,use:cU});chip.visible=false;
+/* cables al techo */
+for(let k=0;k<7;k++){const a=k/7*6.283,x0=Math.cos(a)*.3,z0=Math.sin(a)*.3,pts=[new T.Vector3(x0,3.42,z0),new T.Vector3(x0*1.6,3.7,z0*1.6+.1),new T.Vector3(x0*2.2+(k%2?.3:-.3),H+.2,z0*2-.4)];
+  MM(new T.TubeGeometry(new T.CatmullRomCurve3(pts),10,.03,5),L({color:0x15181a}),0,0,0,{p:core})}
+/* consola de control */
+const conU=U('Consola de la máquina','Diales, interruptores y una pantalla verde con una onda que late como un corazón. Una tecla roja, tapada con cinta: «NO TOCAR — SOLO N.».');
+MM(new T.BoxGeometry(1.35,1.45,.85),steel,0,.725,-.05,{p:core,use:conU});cols.push([mx-.7,mx+.7,mz-.62,mz+.62]);
+MM(new T.PlaneGeometry(1.35,1.45),imgMat('cons',false,.6),0,.725,-.477,{p:core,use:conU}).rotation.y=Math.PI;
+const sc=document.createElement('canvas');sc.width=128;sc.height=80;const sg=sc.getContext('2d'),scT=new T.CanvasTexture(sc);
+MM(new T.PlaneGeometry(.15,.11),null,-.47,1.36,-.48,{p:core,mat:new T.MeshBasicMaterial({map:scT}),use:conU}).rotation.y=Math.PI;
+const nix=[];
+const lM=light(mx,mz-.8,0xffb040,1.1,9,2.3);light(mx,mz-3,0x00d8ff,.7,10,2.6);
+/* cápsulas de acero con ventana */
+function capsuleTank(x,z,u,warm){const g=new T.Group();g.position.set(x,0,z);scene.add(g);cols.push([x-.85,x+.85,z-.85,z+.85]);
+  MM(new T.CylinderGeometry(.95,1.02,.12,32),steelD,0,.06,0,{p:g,use:u});MM(new T.CylinderGeometry(.82,.86,.45,32),steel,0,.34,0,{p:g,use:u});
+  MM(new T.CylinderGeometry(.78,.78,2.2,32),steel,0,1.66,0,{p:g,use:u});
+  const dome=MM(new T.SphereGeometry(.78,24,12,0,6.283,0,Math.PI/2),steel,0,2.76,0,{p:g,use:u});dome.scale.y=.42;
+  for(const y of[.6,2.74])MM(new T.TorusGeometry(.79,.025,6,40),steelD,0,y,0,{p:g}).rotation.x=Math.PI/2;
+  for(let k=0;k<5;k++){const a=k/5*6.283;MM(new T.CylinderGeometry(.05,.05,.12,8),steelD,Math.cos(a)*.45,3.02,Math.sin(a)*.45,{p:g})}
+  const door=new T.Group();door.position.set(.79*Math.sin(Math.PI-1.2),0,.79*Math.cos(Math.PI-1.2));g.add(door);MM(new T.CylinderGeometry(.79,.79,2.2,24,1,true,Math.PI-1.2,2.4),imgMat(warm?'capR':'capL',false,.5),-door.position.x,1.66,-door.position.z,{p:door,use:u});
+  light(x,z-1.3,warm?0x70e0c0:0x80d8ff,.7,4,1.6);return{g,door,x,z}}
+const leftU=U('Cápsula izquierda','Vacía y escarchada por dentro. Las correas están abiertas, como si alguien hubiera salido hace poco. En la placa pone «SUJETO 3».');
+const rcU=U('Cápsula derecha','',()=>{
+  if(!G.cap)return show('Cápsula derecha','Una cápsula vacía, aún fría. Por dentro, escarcha, tubos y correas. Tiene una ranura para una cápsula de antimateria.');
+  if(G.age<=9)return show('Cápsula derecha','Tiene una ranura para la antimateria. Ahora no la necesitas: guárdala para cuando Niebla te robe años.');
+  G.cap--;inv();G.age=Math.max(9,G.age-6);drawAge(G.age);$('fx').style.transition='none';$('fx').style.opacity=.7;requestAnimationFrame(()=>{$('fx').style.transition='opacity 1.5s';$('fx').style.opacity=0});zap();
+  show('Cápsula derecha',`Te metes dentro. La antimateria se enciende y sientes que el tiempo vuelve a ti. Ahora tienes ${G.age} años.`)});
+const capL=capsuleTank(mx-2.4,mz+.1,leftU,false),capR=capsuleTank(mx+2.4,mz+.1,rcU,true);
+let capOpenCol=false;
+function capEnter(){G.inCap=true;capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
+function capExit(){if(!G.inCap)return;G.inCap=false;capR.door.visible=true;capR.door.rotation.y=0;creak(.07);noise(.9,.05,600);
+  const st=performance.now(),z0=P.z;const op=()=>{const k=Math.min(1,(performance.now()-st)/1100),e=k*(2-k);capR.door.rotation.y=-1.75*e;P.z=z0-1.45*Math.max(0,(k-.25)/.75);if(k<1)requestAnimationFrame(op);else if(!capOpenCol){capOpenCol=true;cols.push([capR.x+.62,capR.x+.95,capR.z-1.85,capR.z-.3])}};op();
+  $('frost').classList.remove('on')}
+/* mangueras brillantes entre cápsulas y núcleo */
+const hoseM=new T.MeshBasicMaterial({color:0x7fe6ee,transparent:true,opacity:.6});const hoseE={setRGB(){}};
+for(const s of[-1,1])for(const y of[1.35,1.75,2.2]){const pts=[new T.Vector3(mx+s*1.6,y,mz),new T.Vector3(mx+s*1.15,y+.25,mz-.15),new T.Vector3(mx+s*.66,y+.1,mz)];
+  M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.032,10),0,0,0,0,{mat:hoseM});for(const p of[pts[0],pts[2]])M(new T.CylinderGeometry(.05,.05,.06,10),0,p.x,p.y,p.z,{mat:steelD}).rotation.z=Math.PI/2}
+/* cables por el suelo */
+
+anim.push(t=>{const k=.5+.5*Math.sin(t*2.2);lM.intensity=.8+k*.8;coilMat.emissive.setRGB(.35+k*.4,.18+k*.18,0);tiers.rotation.y=t*.15;
+  hoseM.opacity=.45+.2*Math.sin(t*3);chip.material.emissive.setRGB(.2+k*.5,.15+k*.3,.05);
+  nix.forEach((n,i)=>n.material.emissive.setRGB(1,.35+.15*Math.sin(t*7+i),.05*(Math.random()<.05?0:1)));
+  sg.fillStyle='rgba(0,20,8,.35)';sg.fillRect(0,0,128,80);sg.strokeStyle='#5aff8a';sg.lineWidth=2;sg.beginPath();for(let x=0;x<128;x++){const ph=(x/128*3+t*1.2)%1,y=40-(ph>.45&&ph<.5?30:ph>.5&&ph<.55?-14:0)-Math.sin(x*.2+t*4)*2;x?sg.lineTo(x,y):sg.moveTo(x,y)}sg.stroke();scT.needsUpdate=true});
+
+const leds=[],RACKQ=[],RACKS=[],DEV={};
+{const ordU=U('Aparatos de 1984','Armarios llenos de osciloscopios, radios y medidores, todos encendidos. Entre los cables, una pantalla verde parpadea: ASPEKT_OS · TRANSFERENCIA 6/6 · ¿CONTINUAR?');
+ const KIT=[['osc_tek_xl',.27,.46,.26],['osc_310a_xl',1.1,.17,.23],['osc_graph_xl',.0135,.25,.38],['osc_310a_xl',1.1,.17,.23],['osc_tek_xl',.27,.46,.26]];
+ const LV=[[.0,.42],[.43,.48],[.92,.48],[1.41,.48],[1.9,.5]];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(const side of[0,1]){const n=0;for(const zz of[b.z0+2.2,b.z0+5.4])light(side?b.x1-1.3:b.x0+1.3,zz,0xd8e4ff,.9,5.5,2.4);
+  for(let i=0;i<n;i++){const z=b.z0+.5+i*.935,rx=side?b.x1-.33:b.x0+.33,ry=side?-Math.PI/2:Math.PI/2;RACKS.push([rx,z,ry]);cols.push([rx-.32,rx+.32,z-.47,z+.47]);
+   LV.forEach(([y,gap])=>{let w=-.44;let guard=0;while(guard++<8){const k=KIT[(rnd()*KIT.length)|0];if(k[3]>gap-.03)continue;if(w+k[2]>.44)break;
+     const cz=w+k[2]/2;(DEV[k[0]]=DEV[k[0]]||[]).push([rx+(side?.03:-.03),y+.002,z-Math.sin(ry)*cz*0,cz,k[1],ry+(rnd()-.5)*.06]);w+=k[2]+.01}
+     if(rnd()<.6)leds.push(B(.02,.022,.022,0,rx+(side?-.31:.31),y+.04+rnd()*.15,z-.4+rnd()*.8,{emi:rnd()<.7?0x00ff80:0xff3050}))});
+   // cables colgando
+   for(let c=0;c<3;c++){const y0=.6+rnd()*1.2,zc=z-.35+rnd()*.7,fx=side?-1:1,x0=rx+fx*.3,pts=[new T.Vector3(x0,y0,zc),new T.Vector3(x0+fx*.12,y0*.45,zc+(rnd()-.5)*.3),new T.Vector3(x0+fx*(.25+rnd()*.5),.02,zc+(rnd()-.5)*.8),new T.Vector3(x0+fx*(.6+rnd()*.9),.02,zc+(rnd()-.5)*1.2)];
+     M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.012+rnd()*.008,5),[0x111111,0x3a1010,0x1a1a1a,0x5a3a1a][(rnd()*4)|0],0,0,0)}}}
+ for(const x of[b.x0+3.35,b.x0+13])PQ.push(()=>prop('ibm',x,0,b.z1-.64,{ry:Math.PI/2,use:U('IBM 1401 (1959)','Un ordenador enorme de 1959. En el panel parpadean luces en una secuencia que se repite: 1-8-9-3.')})),cols.push([x-1.1,x+1.1,b.z1-1.27,b.z1]);
+ for(const side of[0,1])for(let i=0;i<3;i++){const z=b.z0+.3+1.225+i*2.45,x=side?b.x1-.58:b.x0+.58;PQ.push(()=>prop('mainframe',x,0,z,{s:.38,ry:side?Math.PI:0,use:ordU}));cols.push([x-.58,x+.58,z-1.22,z+1.22])}
+ RACKQ.push(()=>{const inst=(name,list,sc0)=>{(cache[name]||(cache[name]=loadM(name))).then(sc=>{sc.updateMatrixWorld(true);const meshes=[];sc.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    const tmp=new T.Object3D(),m4=new T.Matrix4();
+    for(const me of meshes){const im=new T.InstancedMesh(me.geometry,me.material,list.length);
+      list.forEach((L,i)=>{const[x,y,z,cz,s,r]=L;tmp.position.set(x,y,z);tmp.rotation.set(0,r,0);tmp.scale.setScalar(s||1);tmp.updateMatrix();
+        // desplazamiento a lo largo del ancho del armario
+        tmp.position.set(x-Math.sin(r-Math.PI/2)*0, y, z);if(cz!==undefined){const dz=cz*(r>0?-1:1);tmp.position.z=z+dz}tmp.updateMatrix();
+        m4.multiplyMatrices(tmp.matrix,me.matrixWorld);im.setMatrixAt(i,m4)});
+      im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.userData.use=ordU;uses.push(im);scene.add(im)}})};
+   inst('worn_metal_rack',RACKS.map(([x,z,r])=>[x,0,z,undefined,1,r]));for(const n in DEV)inst(n,DEV[n])})}
+anim.push(()=>{if(leds.length&&Math.random()<.3){const m=leds[Math.random()*leds.length|0];m.material.emissive.setHex(Math.random()<.5?0x00ff80:Math.random()<.5?0xff2050:0x000000)}});
+
+/* Despacho */
+b=BB.E;
+const deskU=Hd('Escritorio','Bajo el escritorio. Huele a tinta y a lavanda.');
+{const dx=b.cx+1,dz=b.cz;PQ.push(()=>prop('dining_table',dx,0,dz,{use:deskU}));cols.push([dx-1.13,dx+1.13,dz-.7,dz+.7])}
+B(.5,.06,.36,0x6a1a2a,b.cx+.7,.795,b.cz,{use:U('Álbum de fotos','Chicago, 1893: la Exposición Universal, la noche en que encendieron todas las luces. Una joven junto a un hombre alto y delgado frente a una bobina enorme. Detrás: «Con N. T., la noche de las luces».')});
+C(.04,.04,.5,0xd8ccb0,b.cx+1.25,.81,b.cz+.1,{use:U('Planos enrollados','Planos de una torre con una bobina gigante, firmados por N. T. Entre ellos, cartas de amor en inglés de 1895.')}).rotation.z=Math.PI/2;
+
+light(b.cx+1.6,b.cz-.2,0xa0ffa0,.8,8,1.4);
+cols.push([b.cx+.58,b.cx+1.42,b.cz-1.52,b.cz-.68]);
+const bibU=U('Biblioteca','Física cuántica, electricidad, alquimia. Un libro subrayado: el experimento de Aspect. Nota al margen: «El tiempo también se puede entrelazar».');for(let i=0;i<3;i++){const z=b.z0+1.5+i*1.5;cols.push([b.x1-.6,b.x1,z-.7,z+.7])}
+B(.8,.9,.7,0x2a2c30,b.x0+.6,0,b.z1-.6,{col:1,use:U('Caja fuerte','',()=>{if(G.corona)return show('Caja fuerte','Vacía. Ya tienes la llave de la corona.');openPad()})});
+C(.3,.3,.02,0xb89040,b.x0+1.01,.45,b.z1-.6).rotation.z=Math.PI/2;
+S(.3,0x2a5a7a,b.x0+1,1.1,b.z0+1,{use:U('Globo terráqueo','Hay una chincheta en el Amazonas y otra en Chicago. Un hilo rojo las une.')});C(.04,.12,.8,0x3a2010,b.x0+1,0,b.z0+1);
+windowAt(b.x0+3,b.z1-.03,Math.PI);
+light(b.cx,b.cz,0xffb070,.5,10);
+
+const amb=new T.AmbientLight(0x30385a,.35);scene.add(amb);
+const flash=new T.SpotLight(0xfff0d8,1.6,16,.42,.55,1.2);flash.position.set(.15,-.1,0);cam.add(flash);const ft=new T.Object3D();ft.position.set(0,-.05,-1);cam.add(ft);flash.target=ft;
+
+/* dibujos de niños */
+function cr(g,col,lw,pts){g.strokeStyle=col;g.lineWidth=lw;g.lineCap=g.lineJoin='round';for(let p=0;p<2;p++){g.beginPath();pts.forEach(([x,y],i)=>{const jx=x+(Math.random()-.5)*3,jy=y+(Math.random()-.5)*3;i?g.lineTo(jx,jy):g.moveTo(jx,jy)});g.stroke()}}
+function ring(g,col,lw,x,y,r,fill){g.beginPath();g.arc(x,y,r,0,7);if(fill){g.fillStyle=col;g.fill()}else{g.strokeStyle=col;g.lineWidth=lw;g.stroke()}}
+function kid(g,x,y,s,col){ring(g,'#222',3,x,y,8*s);cr(g,col,4,[[x,y+8*s],[x,y+30*s]]);cr(g,col,4,[[x-12*s,y+16*s],[x+12*s,y+16*s]]);cr(g,'#222',3,[[x-8*s,y+44*s],[x,y+30*s],[x+8*s,y+44*s]])}
+function sun(g){ring(g,'#f0b800',0,34,34,16,1);for(let a=0;a<6.3;a+=.8)cr(g,'#f0b800',3,[[34+Math.cos(a)*20,34+Math.sin(a)*20],[34+Math.cos(a)*30,34+Math.sin(a)*30]])}
+function txt(g,s,x,y,col='#c02030'){g.font='bold 20px "Comic Sans MS",cursive';g.fillStyle=col;g.fillText(s,x,y)}
+const KD=[
+ g=>{sun(g);cr(g,'#b03020',5,[[90,120],[90,80],[130,50],[170,80],[170,120],[90,120]]);cr(g,'#2050c0',4,[[118,120],[118,98],[138,98],[138,120]]);cr(g,'#30a040',6,[[0,170],[256,170]]);kid(g,195,100,1,'#e04080');kid(g,225,104,.9,'#2060d0')},
+ g=>{cr(g,'#30a040',6,[[0,175],[256,175]]);g.fillStyle='#111';g.fillRect(150,30,34,120);ring(g,'#111',0,167,26,17,1);ring(g,'#e01030',0,161,24,3,1);ring(g,'#e01030',0,173,24,3,1);kid(g,50,110,.8,'#e08020');kid(g,85,112,.8,'#8030c0');txt(g,'LA SEÑORA',20,40,'#111')},
+ g=>{const cs=['#e02020','#f08000','#f0d000','#30a040','#2060d0','#8030c0'];cs.forEach((c,i)=>{g.beginPath();g.arc(128,170,100-i*10,Math.PI,0);g.strokeStyle=c;g.lineWidth=9;g.stroke()});ring(g,'#f0d000',0,60,150,14,1);ring(g,'#f0d000',0,72,138,9,1);cr(g,'#f08000',4,[[80,138],[90,141]])},
+ g=>{cr(g,'#806020',6,[[70,160],[70,60],[186,60],[186,160]]);for(let i=0;i<5;i++)cr(g,'#806020',3,[[70,70+i*20],[186,70+i*20]]);cr(g,'#f0d000',5,[[128,10],[112,40],[136,40],[118,70]]);kid(g,128,95,.9,'#2060d0');txt(g,'NO',20,40)},
+ g=>{const n=['L','M','S','L'];n.forEach((l,i)=>{kid(g,48+i*54,70,1.1,['#e04080','#2060d0','#8030c0','#30a040'][i]);txt(g,l,42+i*54,170,'#222')});for(let i=0;i<3;i++)cr(g,'#222',3,[[61+i*54,88],[88+i*54,88]])},
+ g=>{ring(g,'#222',5,128,90,55);ring(g,'#fff8e0',0,128,90,52,1);ring(g,'#222',5,128,90,55);cr(g,'#222',5,[[128,90],[128,45]]);cr(g,'#222',4,[[128,90],[128,130]]);txt(g,'QUIERO IR A CASA',30,180,'#2050c0')}];
+const DTX=KD.map(f=>ctex((g,w,h)=>{g.fillStyle='#efe8d6';g.fillRect(0,0,w,h);f(g);g.fillStyle='rgba(230,215,170,.8)';g.fillRect(8,0,34,12);g.fillRect(w-42,0,34,12);grain(g,w,h,.08)},1,1,256,192));
+const DU=[U('Dibujo','Una casa, un sol y dos niños. Está firmado: «Sophie, 7 años». Tú no recuerdas haberlo hecho.'),U('Dibujo','Una señora muy alta, negra, con ojos rojos. Debajo, con letra temblorosa: «LA SEÑORA».'),U('Dibujo','Un arcoíris y un patito amarillo. Detrás pone: «Para mamá».'),U('Dibujo','Una niña dentro de una caja con rayos. Al lado, en rojo: «NO».'),U('Dibujo','Cuatro niños de la mano: L, M, S y L. Laia, Mikey, Sophie… ¿y el otro?'),U('Dibujo','Un reloj que marca las 6. Abajo: «QUIERO IR A CASA».')];
+function pic(k,x,z,ry,y=1.45){const m=M(new T.PlaneGeometry(.42,.32),0,x,y+(Math.random()-.5)*.2,z,{mat:L({map:DTX[k]}),use:DU[k]});m.rotation.set(0,ry,(Math.random()-.5)*.14)}
+{const l=BB.L,p=BB.P,N=.015;
+ pic(0,3.2,l.z0+N,0);pic(4,4.6,l.z0+N,0,1.6);pic(2,11.6,l.z0+N,0);pic(5,13,l.z0+N,0,1.3);
+ pic(1,l.x0+N,4,Math.PI/2);pic(3,l.x0+N,10.2,Math.PI/2,1.3);pic(0,l.x1-N,4.2,-Math.PI/2);pic(2,l.x1-N,11.2,-Math.PI/2,1.6);
+ pic(4,4,l.z1-N,Math.PI);pic(1,10.5,l.z1-N,Math.PI,1.3);pic(5,12.6,l.z1-N,Math.PI);
+ pic(3,10,p.z0+N,0);pic(0,12,p.z0+N,0,1.3);pic(5,19.5,p.z0+N,0);pic(2,27,p.z0+N,0,1.6);pic(1,35,p.z0+N,0);
+ pic(4,4.5,p.z1-N,Math.PI);pic(3,14,p.z1-N,Math.PI,1.3);pic(0,20.5,p.z1-N,Math.PI);pic(5,26,p.z1-N,Math.PI,1.6);pic(1,43,p.z1-N,Math.PI)}
+
+/* modelos 3D (Poly Haven, CC0) */
+const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
+const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
+function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`:'Entrar'}
+function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
+  gl.load(`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
+function prop(n,x,y,z,o={}){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
+  if(o.col&&MD[n]&&!o.p){let[w,d]=MD[n];if(o.s){w*=o.s;d*=o.s}if(Math.abs(Math.sin(o.ry||0))>.7)[w,d]=[d,w];cols.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+  if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c)});return g}
+{let b=BB.L;
+ const deskU=U('Pupitres','Pupitres de colegio, en fila, mirando a la pizarra que ya no está. En uno hay grabado con la punta de un compás: «Leo estuvo aquí».');
+ for(const z of[8.1,9.7])for(const x of[6.4,8.2,10])prop('SchoolDesk_01',x,0,z,{col:1,ry:Math.PI,use:deskU}),prop('SchoolChair_01',x,0,z+.55,{col:1,ry:Math.PI,use:deskU});
+ prop('SchoolChair_01',12.6,0,6.2,{ry:2.2,col:1});
+ prop('CoffeeTable_01',4.6,0,6.1,{col:1,use:U('Mesita de té','Cuatro tazas pequeñas. En una todavía queda té, y está templado.')});
+ prop('tea_set_01',4.6,.525,6.1,{use:U('Juego de té','Un juego de té de porcelana para niñas. Alguien lo ha puesto para cuatro.')});
+ const duck=U('Patito de goma','Un patito de goma. Al apretarlo no suena… pero cuando lo sueltas, sí.');
+ prop('rubber_duck_toy',b.x0+1.4,.6,b.z1-1.15,{ry:.6,use:duck});prop('rubber_duck_toy',9.4,1.15,b.z0+.62,{s:.5,use:duck});prop('rubber_duck_toy',12.8,0,8.3,{ry:-2,use:duck});
+ prop('dirty_football',12.8,0,11.3,{use:U('Balón','Un balón viejo y desinflado. Tiene escrito con rotulador: «MIKEY».')});
+ b=BB.C;for(const[x,z,r]of CHAIRS)prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','Seis sillas. Una está caliente, como si alguien acabara de levantarse.')});
+ prop('Television_01',b.cx-.3,.95,b.z0+.33,{use:U('Televisor antiguo','Una tele de los 80, apagada. En la pantalla polvorienta alguien ha dibujado con el dedo una carita triste.')});
+ b=BB.D;prop('dining_chair_02',b.x0+1.1,0,b.z0+1.6,{ry:-Math.PI/2,col:1});
+ b=BB.P;prop('fire_alarm',20.5,2.05,b.z0+.01,{use:U('Alarma de incendios','Una alarma antigua. Alguien ha escrito encima, a lápiz: «1895». Como el año del incendio del laboratorio.')});
+ prop('WoodenTable_02',b.x0+1.2,0,b.z1-.4,{col:1});prop('rubber_duck_toy',b.x0+1.2,.42,b.z1-.4,{s:.6,ry:1,use:duck});
+ b=BB.S;const cl=U('Productos de limpieza','Lejía, desatascador, quitamanchas… Todo para borrar huellas. Las etiquetas son de 1984.');
+ prop('drain_cleaner',b.x0+1.15,1.02,b.z1-.8,{ry:.4,use:cl});prop('multi_cleaner_bottle',b.x1-1.4,.64,b.z0+2.4,{use:cl});
+ prop('television_02',b.x0+2.6,0,b.z0+.5,{col:1,use:U('Televisor roto','Una tele con la pantalla rajada. Detrás, una cinta de vídeo con una etiqueta: «Transferencia nº 6».')});
+ prop('small_plastic_torch',b.cx,0,b.cz+1,{ry:.8,use:U('Linterna de plástico','Una linterna de niño, sin pilas. Tiene una pegatina: «LEO».')});
+ prop('dirty_football',b.x1-3,0,b.z1-.8,{use:U('Balón','Otro balón, más viejo todavía.')});
+ b=BB.M;{const wbU=U('Banco de trabajo','Cajas de madera apiladas que hacen de mesa. Encima: herramientas, un soldador y planos de la máquina con anotaciones en francés.');for(const x of[b.x1-4.15,b.x1-3.0])for(const y of[0,.45])prop('wooden_crate_02',x,y,b.z0+.45,{ry:Math.PI/2,use:wbU});cols.push([b.x1-4.75,b.x1-2.4,b.z0,b.z0+.75])}
+ prop('classic_laptop',b.x1-4.1,.905,b.z0+.5,{s:.6,use:U('Ordenador portátil','Un portátil de 1984. En la pantalla: «A. ASPEKT — SUJETO 4: SOPHIE — 9 AÑOS — PENDIENTE».')});
+ prop('circuit_board',b.x1-3.2,.905,b.z0+.55,{ry:.3,use:U('Placa de circuitos','Una placa quemada por un lado. Huele a ozono.')});
+ prop('vintage_video_camera',b.x1-2.9,.905,b.z0+.45,{ry:Math.PI*.85,use:U('Cámara de vídeo','Una cámara que apunta a las cápsulas. La luz roja de grabación está encendida.')});
+ prop('propane_torch_02',b.x1-4.4,.905,b.z0+.35,{});
+ for(const x of[b.cx-3,b.cx+3])prop('metal_stool_03',x,0,b.z0+2.6,{col:1});
+ b=BB.E;prop('CoffeeTable_01',b.cx-2.4,0,b.cz,{ry:Math.PI/2,col:1});
+ prop('filmstrip_projector_8mm',b.cx-2.4,.525,b.cz,{ry:-Math.PI/2,use:U('Proyector de 8 mm','',()=>{if(pjOn){pjStop();return show('Proyector de 8 mm','Lo apagas. En la pared queda un momento la silueta de la luz.')}if(!G.bobina)return show('Proyector de 8 mm','Un proyector antiguo apuntando a la pared. Le falta la bobina de película.');pjPlay()})});
+ prop('digital_wrist_watch',b.cx+1.3,.795,b.cz+.25,{ry:.5,use:U('Reloj digital','Un reloj de 1984 con la correa rota. La pantalla parpadea: 06:06.')});
+ /* tea set moved */}
+ {b=BB.L;
+  for(let i=0;i<4;i++)prop('wooden_display_shelves_01',b.cx-1.65+i*1.1,0,b.z0+.2,{ry:Math.PI/2,use:shelfU});
+  for(let s=0;s<3;s++)for(let j=0;j<4;j++){if(s===1&&j===1)continue;prop('doll',b.cx-1.65+j*1.1+(Math.random()-.5)*.25,.39+s*.38,b.z0+.2,{s:.3,ry:(Math.random()-.5)*.6,use:shelfU})}
+  prop('doll',0,0,0,{s:.3,p:dollHead,use:dollU});prop('doll',0,0,0,{s:.3,p:watcher,use:shelfU});
+  prop('teddy',b.x0+1.2,0,b.z0+2.2,{s:.15,ry:.7,use:teddyU});
+  const horse=prop('rocking_horse',b.x0+1.4,0,b.cz+2.6,{s:.2,ry:Math.PI/2,use:U('Caballito de balancín','Se balancea solo. Despacio. Como si alguien acabara de bajarse.')});
+  anim.push(t=>horse.rotation.z=Math.sin(t*1.5)*.1);cols.push([b.x0+.9,b.x0+1.9,b.cz+2.1,b.cz+3.1]);
+  prop('cardboard_box_01',b.x0+1,0,b.z1-1,{ry:.3,use:toyU});
+  prop('treasure_chest',b.x1-1,0,b.z0+1.3,{ry:Math.PI,use:baulU});
+  const rock=prop('Rockingchair_01',b.x1-2.4,0,b.z1-2,{ry:-2.4,use:U('Mecedora','Se balancea sola. Despacio. Como si alguien acabara de levantarse.')});
+  anim.push(t=>rock.rotation.x=Math.sin(t*1.3)*.09);cols.push([b.x1-2.85,b.x1-1.95,b.z1-2.45,b.z1-1.55]);
+  b=BB.C;prop('dining_table',b.cx,0,b.cz,{use:tU});
+  prop('brass_candleholders',b.cx,.795,b.cz,{s:.6,use:tU});
+  prop('ClassicConsole_01',b.cx,0,b.z0+.36,{use:apU});
+  prop('Chandelier_03',b.cx,3,b.cz);
+  b=BB.D;prop('ClassicNightstand_01',b.x1-4.4,0,b.z0+.3,{use:U('Mesilla','Dentro hay una foto de un bebé y una pulsera de hospital diminuta con un nombre: «Sophie».')});cols.push([b.x1-4.7,b.x1-4.1,b.z0,b.z0+.55]);
+  prop('GothicBed_01',b.x1-3,0,b.z0+1.07,{use:bedU});
+  prop('GothicCabinet_01',b.x1-.47,0,b.cz+1.5,{ry:-Math.PI/2,use:armU});
+  prop('GothicCommode_01',b.x0+.3,0,b.z0+1.6,{ry:Math.PI/2,use:tocU});
+ prop('radio',b.x0+.3,1.212,b.z0+1.85,{s:.2,ry:Math.PI/2+.15,use:U('Radio antigua','',()=>{noise(1.6,.05,900);show('Radio antigua','Giras el dial. Entre interferencias, una voz de mujer tararea una nana… y dice tu nombre. Luego, solo ruido.')})});
+  prop('ornate_mirror_01',b.x0+.02,1.95,b.z0+1.6,{ry:Math.PI/2,use:mirU});
+  b=BB.P;prop('vintage_grandfather_clock_01',15,0,b.z0+.2,{use:clockU});
+  prop('fancy_picture_frame_01',34,1.75,b.z0+.01,{use:U('Cuadro','Un paisaje de Chicago de noche, con la noria de la Exposición iluminada.')});
+  prop('fancy_picture_frame_02',29.6,1.75,b.z1-.01,{ry:Math.PI,use:U('Cuadro','Un barco de vapor llegando a Nueva York. En una esquina, a lápiz: «N. — 1890».')});
+  prop('wheelchair_01',4.2,0,b.z0+.7,{ry:Math.PI/2+.3,col:0,use:U('Silla de ruedas','Una silla de ruedas vieja, de hospital. Cuando no la miras, juraría que cambia de sitio.')});cols.push([3.7,4.7,14.2,15.2]);
+  b=BB.S;for(const[n,x,y,z,r]of CR)prop(n,x,y,z,{ry:r,use:crU});
+  const cl2=U('Productos de limpieza','Lejía y quitamanchas. Todo para borrar huellas.');prop('bleach_bottle',b.x0+2.8,0,b.z1-.35,{use:cl2});prop('all_purpose_cleaner',b.x0+3.1,0,b.z1-.4,{ry:1,use:cl2});
+  prop('barrel_stove',b.x1-1.2,0,b.z1-1.4,{use:stoveU});
+  prop('modular_pipes',b.cx,0,b.z0+.15,{});
+  RACKQ.forEach(f=>f());PQ.forEach(f=>f());
+  b=BB.M;{const insU=U('Aparatos de medida','Osciloscopios de válvulas, todavía calientes. En las pantallas tiembla una línea verde, como un latido muy lento.');
+  for(const[tx,list]of[[b.cx-4.4,[['osc_tek',-.25,.28,0],['osc_dumont',.35,.093,.2]]],[b.cx+4.4,[['osc_graph',-.3,.0142,-.15],['osc_310a',.3,1.15,.15]]]]){
+    const tz=b.z1-3.4;for(const y of[0,.45])prop('wooden_crate_02',tx,y,tz,{ry:Math.PI/2,use:insU});cols.push([tx-.6,tx+.6,tz-.28,tz+.28]);const ll=new T.PointLight(0xffd9a0,1.3,4.5,1.6);ll.position.set(tx,1.9,tz-.3);scene.add(ll);C(.012,.012,.9,0x222222,tx,1.95,tz-.3);const sh=M(new T.ConeGeometry(.16,.14,16,1,true),0x2a3a2a,tx,1.88,tz-.3,{emi:0x1a1a00});const bulb=S(.04,0xffffff,tx,1.83,tz-.3,{emi:0xffd080});
+    for(const[n,dx,sc,ry]of list)prop(n,tx+dx,.905,tz,{s:sc,ry:Math.PI+ry,use:insU})}}
+  b=BB.M;for(const x of[b.x0+.55,b.x0+1.5])prop('worn_metal_rack',x,0,b.z1-.33,{ry:Math.PI,col:1,use:U('Estantería metálica','Cajas de válvulas, rollos de cable y frascos con etiquetas en francés. Todo cubierto de polvo.')});
+  prop('old_military_crate',b.x1-.8,0,b.z1-.5,{ry:Math.PI,col:1,use:U('Caja militar','Una caja del ejército. Dentro, piezas de radio y una placa: «PROPRIÉTÉ DE N.».')});
+  prop('wooden_crate_02',b.x1-.4,0,b.z1-1.8,{ry:Math.PI/2+.1,col:1});prop('television_02',b.x1-.42,.44,b.z1-1.8,{ry:-Math.PI/2,use:U('Monitor viejo','Un monitor apagado. En el cristal, una huella de mano pequeña.')});
+  prop('power_box_01',b.cx+2.4,1.3,b.z0+.06,{use:U('Cuadro eléctrico','Un cuadro eléctrico de los 80. Una etiqueta escrita a mano: «NO DESCONECTAR — 6 SUJETOS EN CURSO».')});
+  prop('vintage_microscope',b.x1-3.6,.905,b.z0+.3,{use:U('Microscopio','Bajo la lente, un cabello blanco y otro negro. Pertenecen a la misma persona.')});
+  prop('portable_cassette_player',b.x1-2.75,.905,b.z0+.75,{ry:.4,use:U('Casete','Una cinta etiquetada «Here you are». Al darle al play solo se oye una nana tarareada.')});
+  b=BB.E;for(let i=0;i<3;i++){const z=b.z0+1.5+i*1.5;prop('wooden_bookshelf_worn',b.x1-.3,0,z,{ry:-Math.PI/2,use:bibU});for(const y of[.65,1.25])prop('book_encyclopedia_set_01',b.x1-.32,y,z-.27,{ry:-Math.PI/2,use:bibU})}
+  prop('ArmChair_01',b.cx+1,0,b.cz-1.1,{use:U('Sillón','El sillón de Niebla. Todavía conserva la forma de alguien sentado.')});
+  prop('vintage_oil_lamp',b.cx+1.65,.795,b.cz-.25,{s:.6});
+  prop('vintage_pocket_watch',b.cx+.3,.80,b.cz+.25,{ry:.6,use:U('Reloj de bolsillo','Grabado en la tapa: «To N., who stole my light. — N. T., 1895». Las agujas giran hacia atrás.')});
+  prop('mantel_clock_01',b.x0+.6,.9,b.z1-.6,{ry:Math.PI/2,use:U('Reloj de sobremesa','Marca las 6:06. Debajo hay una nota: «La caja guarda el año de las luces».')})}
+
+/* ===== vídeos: tele del pasillo + proyector de Niebla ===== */
+const RECUERDOS=[]; // aquí irán los clips de Flow: 'video/recuerdo_1.mp4', …
+const TVCLIPS=['video/tv_1.mp4','video/tv_2.mp4','video/tv_3.mp4','video/tv_4.mp4','video/tv_5.mp4','video/tv_6.mp4'];
+const SCRVS=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+function hash(){return `float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`}
+const tvMat=new T.ShaderMaterial({uniforms:{map:{value:null},has:{value:0},t:{value:0},mix_:{value:1}},vertexShader:SCRVS,fragmentShader:`uniform sampler2D map;uniform float has,t,mix_;varying vec2 vUv;${hash()}
+void main(){vec2 uv=vUv;uv.x+=sin(uv.y*80.+t*20.)*.002*mix_;float n=h(floor(uv*vec2(96.,72.))+floor(t*14.));vec3 c=vec3(n*.8);
+if(has>.5){vec3 v=texture2D(map,uv).rgb;float sl=.86+.14*sin(uv.y*480.);v*=sl;v+=(h(uv*500.+t)-.5)*.12;c=mix(v,c,mix_);}
+vec2 d=vUv-.5;c*=1.-dot(d,d)*1.4;gl_FragColor=vec4(c,1.);}`});
+const filmMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{map:{value:null},t:{value:0},a:{value:0},sep:{value:1}},vertexShader:SCRVS,fragmentShader:`uniform sampler2D map;uniform float t,a,sep;varying vec2 vUv;${hash()}
+void main(){float ft=floor(t*18.);vec2 uv=vUv+vec2(h(vec2(ft,1.))-.5,h(vec2(ft,2.))-.5)*.004;vec3 c=texture2D(map,uv).rgb;
+float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l*1.08,l*.92,l*.7),sep);
+c*=.86+.14*h(vec2(ft,3.));
+float sx=h(vec2(floor(t*3.),4.));if(abs(vUv.x-sx)<.0015&&h(vec2(ft,5.))>.4)c*=.45;
+if(h(floor(vUv*vec2(160.,120.))+ft)>.9985)c=vec3(.05);
+vec2 d=vUv-.5;float v=1.-dot(d,d)*2.2;c*=v;float edge=smoothstep(0.,.03,vUv.x)*smoothstep(0.,.03,1.-vUv.x)*smoothstep(0.,.03,vUv.y)*smoothstep(0.,.03,1.-vUv.y);
+gl_FragColor=vec4(c*1.15,a*edge);}`});
+anim.push(t=>{tvMat.uniforms.t.value=t;filmMat.uniforms.t.value=t});
+let duckN=0;function duck(on){duckN+=on?1:-1;bso.volume=duckN>0?.1:.35}
+/* --- tele --- */
+scr.material=tvMat;const tvV=document.createElement('video');tvV.playsInline=true;tvV.preload='auto';const tvVT=new T.VideoTexture(tvV);tvVT.minFilter=T.LinearFilter;
+let tvOn=false,tvI=0,tvLast=0;
+function tvPlay(auto){if(tvOn)return;tvOn=true;tvLast=performance.now();tvV.src=TVCLIPS[tvI++%TVCLIPS.length];tvV.volume=auto?.35:.6;tvV.currentTime=0;
+  tvMat.uniforms.map.value=tvVT;let st=performance.now();const ok=()=>{tvMat.uniforms.has.value=1;duck(true)};
+  tvV.play().then(ok).catch(()=>{tvOn=false});
+  const fade=()=>{if(!tvOn)return;const e=(performance.now()-st)/1000,dur=tvV.duration||8;tvMat.uniforms.mix_.value=e<.5?1-e*1.6:(dur-e<.5?.2+(.5-(dur-e))*1.6:.18+Math.random()*.1*(Math.random()<.05));requestAnimationFrame(fade)};fade();
+  tvV.onended=()=>{tvOn=false;tvMat.uniforms.has.value=0;tvMat.uniforms.mix_.value=1;duck(false)}}
+function tvStop(){if(!tvOn)return;tvV.pause();tvV.onended()}
+tvU.act=()=>{if(tvOn){tvStop();return show('Televisor','La apagas. La nieve vuelve enseguida, como si la tele no quisiera dejar de mirarte.')}tvPlay(false);
+  if(!G.tvSeen){G.tvSeen=1;show('Televisor','La pantalla se aclara sola. No son programas de la tele… son cosas que pasaron. O que van a pasar.')}};
+tvU.p='';
+anim.push(()=>{if(!started||gp||tvOn||G.over)return;const dx=P.x-scr.position.x,dz=P.z-scr.position.z;if(dx*dx+dz*dz<30&&performance.now()-tvLast>40000&&Math.random()<.002)tvPlay(true)});
+/* --- proyector --- */
+const PJ={x:BB.E.cx-2.4-.16,y:.66,z:BB.E.cz},WALLX=BB.E.x0+.03,SW=2.1,SH=1.575,SY=1.5;
+const filmScr=new T.Mesh(new T.PlaneGeometry(SW,SH),filmMat);filmScr.position.set(WALLX,SY,PJ.z);filmScr.rotation.y=Math.PI/2;filmScr.renderOrder=2;scene.add(filmScr);
+const beamG=new T.BufferGeometry();{const L=PJ.x-WALLX,dy=SY-PJ.y,v=[0,0,0, -L,dy+SH/2,SW/2, -L,dy+SH/2,-SW/2, -L,dy-SH/2,-SW/2, -L,dy-SH/2,SW/2];const ix=[0,1,2,0,2,3,0,3,4,0,4,1];beamG.setAttribute('position',new T.Float32BufferAttribute(v,3));beamG.setIndex(ix)}
+const beam=new T.Mesh(beamG,new T.MeshBasicMaterial({color:0xfff1d0,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
+beam.position.set(PJ.x,PJ.y,PJ.z);scene.add(beam);
+const pjL=new T.PointLight(0xffe6b0,0,5,1.5);pjL.position.set(WALLX+.6,SY,PJ.z);scene.add(pjL);
+/* bobina en el proyector */
+const reelMat=L({color:0x8a8f96});const reelOn=new T.Group();reelOn.position.set(PJ.x+.1,.95,PJ.z);reelOn.visible=false;scene.add(reelOn);
+function reelModel(g){const d=M(new T.CylinderGeometry(.1,.1,.012,24),0,0,0,0,{mat:reelMat,p:g});d.rotation.x=Math.PI/2;const f=M(new T.CylinderGeometry(.07,.07,.03,24),0x2a1a10,0,0,0,{p:g});f.rotation.x=Math.PI/2;
+  for(let i=0;i<5;i++){const h=M(new T.CylinderGeometry(.018,.018,.014,10),0x111111,Math.cos(i*1.256)*.045,Math.sin(i*1.256)*.045,.001,{p:g});h.rotation.x=Math.PI/2}return g}
+reelModel(reelOn);reelOn.rotation.y=-Math.PI/2;
+/* canvas de recuerdo provisional (película muda) */
+const fc=document.createElement('canvas');fc.width=640;fc.height=480;const fg=fc.getContext('2d'),fTex=new T.CanvasTexture(fc);
+const fV=document.createElement('video');fV.playsInline=true;const fVT=new T.VideoTexture(fV);fVT.minFilter=T.LinearFilter;
+function card(lines,sub){fg.fillStyle='#0c0a08';fg.fillRect(0,0,640,480);fg.strokeStyle='#d8cfb8';fg.lineWidth=3;fg.strokeRect(40,40,560,400);fg.lineWidth=1;fg.strokeRect(52,52,536,376);
+  for(const[x,y]of[[52,52],[588,52],[52,428],[588,428]]){fg.beginPath();fg.arc(x,y,14,0,7);fg.stroke()}
+  fg.fillStyle='#ece3cc';fg.textAlign='center';fg.font='italic 38px Georgia,serif';lines.forEach((l,i)=>fg.fillText(l,320,220+i*50-(lines.length-1)*25));
+  if(sub){fg.font='20px Georgia,serif';fg.fillStyle='#b8ad94';fg.fillText(sub,320,390)}}
+function leader(n,f){fg.fillStyle='#8a857a';fg.fillRect(0,0,640,480);fg.strokeStyle='#222';fg.lineWidth=3;fg.beginPath();fg.arc(320,240,170,0,7);fg.stroke();fg.beginPath();fg.arc(320,240,140,0,7);fg.stroke();
+  fg.fillStyle='rgba(0,0,0,.35)';fg.beginPath();fg.moveTo(320,240);fg.arc(320,240,170,-Math.PI/2,-Math.PI/2+f*6.283);fg.fill();fg.beginPath();fg.moveTo(0,240);fg.lineTo(640,240);fg.moveTo(320,0);fg.lineTo(320,480);fg.stroke();
+  fg.fillStyle='#111';fg.font='bold 200px Georgia,serif';fg.textAlign='center';fg.fillText(n,320,310)}
+function coil(t){fg.fillStyle='#080706';fg.fillRect(0,0,640,480);const g=fg.createRadialGradient(320,140,10,320,140,300);g.addColorStop(0,'rgba(255,250,230,.35)');g.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=g;fg.fillRect(0,0,640,480);
+  fg.fillStyle='#1a1714';fg.fillRect(296,170,48,250);fg.beginPath();fg.ellipse(320,150,70,32,0,0,7);fg.fill();fg.fillRect(0,420,640,60);
+  fg.strokeStyle='#fff';fg.lineWidth=2;for(let k=0;k<5;k++){if(Math.random()<.35)continue;fg.beginPath();let x=320,y=150,a=Math.random()*6.28;fg.moveTo(x,y);for(let s=0;s<9;s++){a+=(Math.random()-.5)*1.2;x+=Math.cos(a)*22;y+=Math.sin(a)*22;fg.lineTo(x,y)}fg.stroke()}
+  fg.fillStyle='#050404';const by=420;fg.beginPath();fg.ellipse(150,by-150,13,15,0,0,7);fg.fill();fg.fillRect(136,by-136,28,136);fg.beginPath();fg.moveTo(128,by-128);fg.lineTo(172,by-128);fg.lineTo(178,by-60);fg.lineTo(122,by-60);fg.fill();
+  fg.beginPath();fg.ellipse(205,by-120,11,13,0,0,7);fg.fill();fg.beginPath();fg.moveTo(195,by-106);fg.lineTo(215,by-106);fg.lineTo(240,by);fg.lineTo(170,by);fg.fill()}
+const FILM=[[2.4,e=>leader(e<.8?5:e<1.6?4:3,(e%.8)/.8)],[3.2,()=>card(['Chicago, 1893'],'Exposición Universal')],[6,coil],[3.4,()=>card(['«La noche en que','encendieron todas las luces»'])],
+  [3.6,()=>card(['Él la llamaba','«mi pequeña niebla»'])],[3.2,()=>card(['Colorado Springs, 1895'])],[4,e=>{coil(e);fg.fillStyle=`rgba(255,120,30,${Math.min(.85,e/3)})`;fg.fillRect(0,0,640,480)}],[3.4,()=>card(['…y le robó la luz.'],'N. T.')],[1.4,()=>{fg.fillStyle='#f4efe2';fg.fillRect(0,0,640,480)}]];
+let pjOn=false,rattle=null;
+function rattleOn(on){if(!ac)return;if(on){const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++){const ph=(i/ac.sampleRate*18)%1;d[i]=(Math.random()*2-1)*(ph<.18?.9:.12)}
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;const g=ac.createGain();g.gain.value=.09;s.connect(f);f.connect(g);g.connect(mg);s.start();rattle=s}else if(rattle){try{rattle.stop()}catch(e){}rattle=null}}
+function pjPlay(){if(pjOn)return;pjOn=true;reelOn.visible=true;rattleOn(true);duck(true);let st=performance.now(),useVid=RECUERDOS.length>0,vi=0;
+  const end=()=>{pjOn=false;rattleOn(false);duck(false);fV.pause();filmMat.uniforms.a.value=0;beam.material.opacity=0;pjL.intensity=0;
+    if(!G.pjSeen){G.pjSeen=1;setTimeout(()=>show('Proyector de 8 mm','La película se acaba y la cola de la cinta golpea, tac, tac, tac. Niebla conoció a Tesla. Y algo pasó en 1895.'),400)}};
+  if(useVid){filmMat.uniforms.map.value=fVT;filmMat.uniforms.sep.value=.85;const nx=()=>{if(vi>=RECUERDOS.length)return end();fV.src=RECUERDOS[vi++];fV.play().catch(end)};fV.onended=nx;nx()}
+  else{filmMat.uniforms.map.value=fTex;filmMat.uniforms.sep.value=1}
+  const loop=()=>{if(!pjOn)return;const e=(performance.now()-st)/1000;
+    if(!useVid){let acc=0,k=0;for(;k<FILM.length;k++){if(e<acc+FILM[k][0])break;acc+=FILM[k][0]}if(k>=FILM.length)return end();FILM[k][1](e-acc);fTex.needsUpdate=true}
+    const fl=.85+Math.random()*.15,fade=Math.min(1,e*2);filmMat.uniforms.a.value=fade*fl;beam.material.opacity=.05*fade*fl;pjL.intensity=.9*fade*fl;reelOn.rotation.x=-e*4;requestAnimationFrame(loop)};loop()}
+function pjStop(){if(!pjOn)return;pjOn=false;rattleOn(false);duck(false);fV.pause();filmMat.uniforms.a.value=0;beam.material.opacity=0;pjL.intensity=0}
+/* la bobina se encuentra en la mesilla del dormitorio */
+(function(){const b=BB.D,rg=new T.Group();rg.position.set(b.x1-4.4+.05,.715,b.z0+.3);rg.rotation.x=-Math.PI/2;scene.add(rg);reelModel(rg);
+  const ru=U('Bobina de película','',()=>{rg.visible=false;rg.traverse(o=>{const i=uses.indexOf(o);if(i>=0)uses.splice(i,1)});G.bobina=true;inv();goal('pon la bobina en el proyector del despacho');show('Bobina de película','Una bobina de 8 mm en una lata oxidada. La etiqueta, escrita a mano: «Chicago, 1893. No olvidar».')});
+  rg.traverse(o=>{if(o.isMesh){o.userData.use=ru;uses.push(o)}})})();
+
+/* doors */
+const LOCK={'19,9':'laton'},CLOSED=new Set(['19,9','19,6','3,9']),doors=[];
+MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
+  const ax=at(c-1,r)==='#'&&at(c+1,r)==='#',x0=c*CS,z0=r*CS,k=c+','+r,piv=new T.Group();
+  piv.position.set(ax?x0+.1:x0+CS/2,0,ax?z0+CS/2:z0+.1);scene.add(piv);const w=CS-.2;
+  const d={c,r,piv,open:!CLOSED.has(k),lock:LOCK[k]||null,col:[x0,x0+CS,z0,z0+CS],ci:-1,ang:0};
+  const leaf=ax?B(w,2.25,.08,0x3a2414,w/2,0,0,{p:piv}):B(.08,2.25,w,0x3a2414,0,0,w/2,{p:piv});
+  ax?S(.05,0xc8a04a,w-.18,1.05,.07,{p:piv}):S(.05,0xc8a04a,.07,1.05,w-.18,{p:piv});
+  if(d.lock)leaf.material.color.setHex(0x4a1a14);
+  leaf.userData.use={t:'Puerta',door:d};uses.push(leaf);
+  if(!d.open)d.ci=cols.push(d.col)-1;d.ang=d.open?-Math.PI/2*.95:0;piv.rotation.y=d.ang;doors.push(d)}));
+const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
+function setDoor(d,open){if(!open){if(Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r)return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
+function doorUse(d){if(d.lock&&!G[d.lock])return show('Puerta cerrada','Cerrada con llave. La cerradura es pequeña, de latón. Encima pone «Despacho».');
+  if(d.lock){d.lock=null;setDoor(d,true);goal('abre la caja fuerte del despacho');return show('Despacho de Niebla','La llave de latón gira con un chasquido. La puerta se abre sola.')}
+  setDoor(d,!d.open)}
+
+/* player */
+const P={x:BB.L.cx-.5,z:BB.L.z1-.8,yaw:0,pitch:0,room:''};
+function blocked(x,z){const R=.26;for(const dx of[-R,R])for(const dz of[-R,R])if(at(Math.floor((x+dx)/CS),Math.floor((z+dz)/CS))==='#')return true;
+  for(const c of cols)if(c&&x>c[0]-R&&x<c[1]+R&&z>c[2]-R&&z<c[3]+R)return true;return false}
+
+/* Niebla: model */
+const NB=new Set();for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r);if(ch==='#'||ch==='d')continue;const x=(c+.5)*CS,z=(r+.5)*CS;if(cols.some(k=>k&&x>k[0]-.2&&x<k[1]+.2&&z>k[2]-.2&&z<k[3]+.2))NB.add(c+','+r)}
+const NG=new T.Group();scene.add(NG);NG.visible=false;
+const nm=L({color:0x140c18}),nf=L({color:0xd8cfc8,emissive:0x1a1418});
+M(new T.ConeGeometry(.55,1.5,16,1,true),0,0,.75,0,{p:NG,mat:nm});M(new T.CylinderGeometry(.17,.26,.6,12),0,0,1.75,0,{p:NG,mat:nm});
+S(.15,0,0,2.2,.01,{p:NG,mat:nf});S(.165,0,0,2.24,-.05,{p:NG,mat:L({color:0x07040a})});S(.09,0,0,2.36,-.14,{p:NG,mat:L({color:0x07040a})});
+for(const s of[-1,1]){S(.02,0,s*.05,2.21,.145,{p:NG,emi:0xff2050,mat:L({color:0xff2a55,emissive:0xff2050})});M(new T.CylinderGeometry(.04,.03,.85,8),0,s*.24,1.55,.06,{p:NG,mat:nm}).rotation.x=-.15;S(.04,0,s*.24,1.1,.12,{p:NG,mat:nf})}
+const nl=new T.PointLight(0x8040ff,.7,5,2);nl.position.set(0,1.8,.7);NG.add(nl);
+/* Niebla 3D: modelo propio con esqueleto y animación procedural */
+const NBn={};
+fetch('m/niebla/niebla.json').then(r=>r.json()).then(J=>{
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(J.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(J.nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(J.uv,2));g.setIndex(J.idx);
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(J.si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(J.sw,4));
+  const bones=J.bones.map(([n])=>{const b=new T.Bone();b.name=n;NBn[n]=b;return b});
+  J.bones.forEach(([n,par,p],i)=>{if(par<0)bones[i].position.set(p[0],p[1],p[2]);else{const q=J.bones[par][2];bones[i].position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);bones[par].add(bones[i])}});
+  const tex=new T.TextureLoader().load('m/niebla/niebla_tex.jpg');
+  const mesh=new T.SkinnedMesh(g,new T.MeshLambertMaterial({map:tex,skinning:true}));mesh.frustumCulled=false;
+  mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));
+  const cane=new T.Mesh(new T.CylinderGeometry(.015,.02,1.02,8),new T.MeshLambertMaterial({color:0x3a2412,skinning:false}));cane.position.set(0,-.47,.04);NBn.handR.add(cane);
+  const knob=new T.Mesh(new T.SphereGeometry(.035,8,6),new T.MeshLambertMaterial({color:0x2a180c}));knob.position.set(0,.04,.04);NBn.handR.add(knob);
+  NG.children.filter(c=>c.isMesh).forEach(c=>c.visible=false);NG.add(mesh);
+}).catch(()=>{});
+function animN(dt,t,moving,chase,d){if(!NBn.hips)return;N.wp=(N.wp||0)+dt*(moving?(chase?8.5:5):.6);
+  const s=Math.sin(N.wp),c=Math.cos(N.wp),a=moving?(chase?.6:.42):0;
+  NBn.thighL.rotation.x=s*a;NBn.thighR.rotation.x=-s*a;NBn.shinL.rotation.x=Math.max(0,-s)*a*1.3;NBn.shinR.rotation.x=Math.max(0,s)*a*1.3;
+  NBn.hips.position.y=.95+(moving?Math.abs(c)*.035:0);NBn.hips.rotation.y=s*a*.25;NBn.hips.rotation.z=c*a*.12;
+  NBn.spine.rotation.x=.18;NBn.chest.rotation.x=.38+(chase?.2:0)+Math.sin(t*1.7)*.03;NBn.chest.rotation.y=-s*a*.35;NBn.chest.rotation.z=c*a*.15;
+  NBn.armL.rotation.x=-s*a*.55-.25;NBn.armL.rotation.z=-.12;NBn.foreL.rotation.x=-.7-Math.max(0,s)*a*.3+Math.sin(t*9)*.025;NBn.armR.rotation.x=s*a*.45-.35;NBn.foreR.rotation.x=-.3;if(chase){NBn.armL.rotation.x=-.9+s*.25;NBn.foreL.rotation.x=-.6;NBn.armL.rotation.z=-.25}
+  let hy=Math.sin(t*.6)*.35,hx=-.25;
+  if(d<9){let ang=Math.atan2(P.x-N.x,P.z-N.z)-N.face;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)<1.6){hy=Math.max(-1,Math.min(1,ang));hx=-.35}}
+  NBn.head.rotation.y+=(hy-NBn.head.rotation.y)*Math.min(1,dt*4);NBn.head.rotation.x=hx;NBn.neck.rotation.x=-.1}
+
+/* Niebla: AI */
+const N={st:'away',t:50,x:0,z:0,path:[],rp:0,lost:0,pt:0,face:0,ft:0,hb:0,lx:0,lz:0};
+const SPAWN=[[1,7],[22,8],[2,13],[21,12],[12,1]];
+const cellOf=(x,z)=>[Math.floor(x/CS),Math.floor(z/CS)];
+function bfs(sc,sr,tc,tr){const key=(c,r)=>c+','+r,prev=new Map([[key(sc,sr),null]]),q=[[sc,sr]];
+  while(q.length){const[c,r]=q.shift();if(c===tc&&r===tr){const path=[];let k=key(c,r);while(k&&k!==key(sc,sr)){const[a,b2]=k.split(',').map(Number);path.unshift([a,b2]);k=prev.get(k)}return path}
+    for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr,k=key(nc,nr);if(prev.has(k)||at(nc,nr)==='#')continue;if(NB.has(k)&&!(nc===tc&&nr===tr))continue;prev.set(k,key(c,r));q.push([nc,nr])}}return null}
+function goTo(c,r){const[sc,sr]=cellOf(N.x,N.z);N.path=bfs(sc,sr,c,r)||[]}
+function randomCell(near){const ks=Object.keys(BB),rk=near&&ROOMS[P.room]?P.room:ks[Math.random()*ks.length|0],b2=BB[rk],cells=[];
+  for(let r=b2.r0;r<=b2.r1;r++)for(let c=b2.c0;c<=b2.c1;c++)if(!NB.has(c+','+r))cells.push([c,r]);return cells[Math.random()*cells.length|0]||[1,7]}
+const pd=()=>Math.hypot(P.x-N.x,P.z-N.z);
+function far(){return SPAWN.map(s=>[s,Math.hypot((s[0]+.5)*CS-P.x,(s[1]+.5)*CS-P.z)]).sort((a,b2)=>b2[1]-a[1])[0][0]}
+function spawn(){const s=far();N.x=(s[0]+.5)*CS;N.z=(s[1]+.5)*CS;N.path=[];N.st='patrol';N.pt=40+Math.random()*25;NG.visible=true;alertMsg('Se acercan pasos…',3000);creak(.1)}
+function leave(){N.st='leave';const s=far();goTo(s[0],s[1])}
+function stepN(sp,dt){if(!N.path.length)return true;const[c,r]=N.path[0],tx=(c+.5)*CS,tz=(r+.5)*CS,dx=tx-N.x,dz=tz-N.z,d=Math.hypot(dx,dz);
+  if(d<.08){N.path.shift();return!N.path.length}const m=Math.min(d,sp*dt);N.x+=dx/d*m;N.z+=dz/d*m;N.face=Math.atan2(dx,dz);return false}
+function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.z,d=Math.hypot(dx,dz),range=flash.visible?9:5.5;if(d>range)return false;
+  if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
+  for(let s=.3;s<d;s+=.3){const[c,r]=cellOf(N.x+dx/d*s,N.z+dz/d*s),ch=at(c,r);if(ch==='#')return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
+function nUpdate(dt,t){
+  if(N.st==='away'){N.t-=dt;if(N.t<=0)spawn();return}
+  if(N.st==='caught')return;
+  const see=canSee(),d=pd();
+  if(see&&N.st!=='chase'){N.st='chase';N.lost=0;sting();alertMsg('¡Te ha visto! ¡Corre y escóndete!',2500);$('red').classList.add('on')}
+  if(N.st==='chase'){if(see){N.lost=0;N.lx=P.x;N.lz=P.z}else N.lost+=dt;
+    if(see&&d<2.4){const dx=P.x-N.x,dz=P.z-N.z;N.x+=dx/d*2.5*dt;N.z+=dz/d*2.5*dt;N.face=Math.atan2(dx,dz)}
+    else{N.rp-=dt;if(N.rp<=0){N.rp=.35;const[c,r]=cellOf(N.lx,N.lz);goTo(c,r)}stepN(2.4,dt)}
+    if(see&&d<.75)return caught();
+    if(N.lost>3.5){N.st='patrol';N.path=[];$('red').classList.remove('on')}}
+  else if(N.st==='patrol'){N.pt-=dt;if(N.pt<=0)return leave();if(stepN(1.2,dt)){const[c,r]=randomCell(Math.random()<.45);goTo(c,r)}}
+  else if(N.st==='leave'){if(stepN(1.4,dt)){NG.visible=false;N.st='away';N.t=30+Math.random()*25;$('red').classList.remove('on')}}
+  NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,N.path.length>0||N.st==='chase',N.st==='chase',d);
+  N.ft+=dt*(N.st==='chase'?2:1);if(N.ft>.62){N.ft=0;const v=Math.max(0,1-d/16);if(v>0){nStep(v);setTimeout(()=>tone(1100,.05,'square',.03*v),180)}}
+  if(d<7){N.hb-=dt;if(N.hb<=0){N.hb=N.st==='chase'?.45:.8;heart()}}}
+const LECHE=['video/leche_49.mp4','video/leche_54.mp4','video/leche_50.mp4'];let lecheI=0,svDone=null;
+function scareVideo(next){const v=$('sv'),sc=$('scare');let ended=false;const fin=()=>{if(ended)return;ended=true;svDone=null;v.pause();sc.classList.remove('vid');if(musicOn&&!gp)bso.play().catch(()=>{});next()};
+  v.src=LECHE[lecheI++%LECHE.length];v.currentTime=0;v.volume=1;bso.pause();sc.classList.add('vid');svDone=fin;v.onended=fin;v.onerror=()=>{sc.classList.remove('vid');setTimeout(fin,1300)};
+  v.play().catch(()=>{sc.classList.remove('vid');setTimeout(fin,1300)});setTimeout(fin,9500)}
+addEventListener('keydown',e=>{if(svDone&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'||e.code==='Escape')){e.stopImmediatePropagation();svDone()}},true);
+addEventListener('pointerdown',()=>{if(svDone)svDone()},true);
+function caught(){N.st='caught';if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
+  scareVideo(()=>{$('scare').classList.remove('on');$('fadeT').textContent='La Señora Niebla te arrastra hasta la sala de la máquina…';$('fade').classList.add('on');G.age=Math.min(99,G.age+12);drawAge(G.age);hum(1);
+  setTimeout(()=>{if(G.age>=99)return over();capEnter();NG.visible=false;N.st='away';N.t=30;$('fade').classList.remove('on');
+    show('Dentro de la cápsula',`Despiertas encerrada en una cápsula. El cristal está empañado y fuera todo se ve borroso. Te duelen las manos. Tienes ${G.age} años. Pulsa ${touch?'Usar':'E'} para empujar la puerta.`+(G.cap?' Usa una cápsula de antimateria en la cápsula derecha para recuperar 6 años.':' Busca cápsulas de antimateria por la casa.'))},3300)})}
+
+/* input */
+const K={};
+addEventListener('keydown',e=>{K[e.code]=1;if(!started||G.over)return;if(e.code==='KeyP'||(e.code==='Escape'&&!msgOpen&&!padOpen&&!hidden)){pause(!gp);return}if(gp)return;if(e.code==='KeyE'||e.code==='Enter')use();if(e.code==='KeyF')toggle();if(e.code==='KeyN'&&N.st==='away'){N.t=0}if(e.code==='KeyM')music();if(e.code==='Escape'){closeMsg();closePad()}});
+addEventListener('keyup',e=>K[e.code]=0);
+const cv=$('cv');const lock=()=>{if(!touch&&started&&!padOpen)try{const p=cv.requestPointerLock&&cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+cv.addEventListener('mousedown',()=>{dragging=true;lock()});
+addEventListener('mouseup',()=>dragging=false);
+addEventListener('mousemove',e=>{if(!started||padOpen||gp)return;if(document.pointerLockElement===cv||dragging){P.yaw-=e.movementX*.0026;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-e.movementY*.0026))}});
+const joy={id:null,ox:0,oy:0,dx:0,dy:0},look={id:null,x:0,y:0};
+cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.style.display='block'}else if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
+const tend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none';$('knob').style.transform=''}if(t.identifier===look.id)look.id=null}};
+cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
+$('bUse').onclick=()=>use();$('bLight').onclick=()=>toggle();$('bMus').onclick=()=>music();
+document.querySelectorAll('#cover .lk').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t);t.hidden=!t.hidden});
+{const hud=document.querySelector('.hud');let ht;document.querySelector('.age').addEventListener('click',e=>{e.stopPropagation();hud.classList.toggle('on');clearTimeout(ht);if(hud.classList.contains('on'))ht=setTimeout(()=>hud.classList.remove('on'),9000)});
+ const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,bf=$('bFull'),cf=$('cFull');if(!rq)cf.style.display='none';else cf.onclick=e=>{e.stopPropagation();bf.onclick(e)};
+ if(!rq)bf.style.display=cf.style.display='none';else bf.onclick=e=>{e.stopPropagation();const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{try{const p=rq.call(el);p&&p.catch&&p.catch(()=>{bf.style.display=cf.style.display='none'})}catch(_){bf.style.display=cf.style.display='none'}}};
+ if(!rq)document.body.classList.add('nofs')}
+$('bRun').onclick=()=>{run=!run;$('bRun').style.background=run?'rgba(0,234,255,.35)':''};
+$('mc').onclick=()=>closeMsg();
+function toggle(){flash.visible=!flash.visible;click()}
+function pause(on){if(!started||G.over)return;gp=on;$('pause').style.display=on?'flex':'none';if(on){bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}else{if(musicOn)bso.play().catch(()=>{});lock()}try{if(ac)on?ac.suspend():ac.resume()}catch(e){}}
+$('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);$('pRst').onclick=()=>location.reload();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!gp)pause(true)});
+
+/* UI */
+function goal(t){$('goal').textContent='Objetivo: '+t}
+function inv(){$('inv').innerHTML=(G.laton?'<i>Llave de latón</i>':'')+(G.corona?'<i>Llave de la corona</i>':'')+(G.bobina?'<i>Bobina de película</i>':'')+(G.cap?`<i>Antimateria ×${G.cap}</i>`:'')}
+let alT;function alertMsg(s,ms){const a=$('alert');a.textContent=s;a.classList.add('on');clearTimeout(alT);alT=setTimeout(()=>a.classList.remove('on'),ms)}
+let agePre=0;function AGEPRE(){if(agePre)return;agePre=1;[15,27,39,51,63,75,87,99].forEach(x=>{new Image().src=`img/sophie${x}.jpg`})}
+function drawAge(a){const k=(a-9)/90;$('ring').style.strokeDashoffset=295*(1-k);$('num').textContent=a+' años';const pic=$('pic');AGEPRE();
+  const AG=[15,27,39,51,63,75,87,99];let im='sophie9';for(const x of AG)if(a>=x)im='sophie'+x;pic.style.backgroundImage=`url(img/${im}.jpg)`;pic.style.filter='none';
+  $('cv').style.filter=G.age>=87?'blur(1.4px)':''}
+drawAge(9);{const fr=$('frost');for(let i=0;i<70;i++){const d=document.createElement('i'),r=3+Math.random()*9;d.style.cssText=`left:${20+Math.random()*60}%;top:${8+Math.random()*84}%;width:${r}px;height:${r*1.15}px`;fr.appendChild(d)}}
+function show(t,p){$('mt').textContent=t;$('mp').textContent=p;$('msg').style.display='block';msgOpen=true;click()}
+function closeMsg(){$('msg').style.display='none';msgOpen=false}
+function takeCap(g,t,yes,no){if(g.visible){g.visible=false;G.cap++;inv();show(t,yes)}else show(t,no)}
+function hide(u){if(N.st==='chase'&&pd()<3)return caught();hidden=true;$('hidT').textContent=u.p+' · '+(touch?'Usar':'E')+' para salir';$('hid').classList.add('on');click()}
+function unhide(){hidden=false;$('hid').classList.remove('on')}
+
+/* keypad */
+const code=[0,0,0,0];$('digits').innerHTML=code.map((_,i)=>`<div class="dg"><button data-i="${i}" data-d="1" aria-label="Subir">▲</button><b id="dg${i}">0</b><button data-i="${i}" data-d="-1" aria-label="Bajar">▼</button></div>`).join('');
+$('digits').querySelectorAll('button').forEach(b2=>b2.onclick=()=>{const i=+b2.dataset.i;code[i]=(code[i]+ +b2.dataset.d+10)%10;$('dg'+i).textContent=code[i];click()});
+function openPad(){padOpen=true;$('pad').classList.add('on');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}
+function closePad(){padOpen=false;$('pad').classList.remove('on')}
+$('pout').onclick=closePad;
+$('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv();goal('¡corre a la puerta principal, al final del pasillo!');zap();show('Caja fuerte','Clac. Dentro hay una llave pesada con forma de corona… y una foto de un bebé con una fecha escrita detrás.')}
+  else{const p=$('pad');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');creak(.15);if(N.st==='away')N.t=Math.min(N.t,5);else if(N.st==='patrol'){const e=BB.E;goTo(e.c0+2,e.r0+2)}}};
+
+/* interaction */
+const ray=new T.Raycaster();ray.far=2.6;let target=null;
+function pick(){target=null;if(!hidden&&!msgOpen&&!padOpen){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(uses,false)[0];target=h?h.object.userData.use:null}
+  $('cross').classList.toggle('on',!!target);const pr=$('prompt');
+  if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=(touch?'Usar: ':'[E] ')+t;pr.style.display='block'}else pr.style.display='none'}
+function use(){if(G.over||padOpen||gp)return;if(msgOpen)return closeMsg();if(hidden)return unhide();if(G.inCap)return capExit();if(!target)return;const u=target;
+  if(u.door)return doorUse(u.door);if(u.hide)return hide(u);if(u.act)return u.act();show(u.t,u.p)}
+
+/* audio: BSO + efectos */
+const bso=new Audio('audio/bso_scary.mp3');bso.loop=true;bso.volume=.35;let musicOn=true;
+function music(){musicOn=!musicOn;if(musicOn)bso.play().catch(()=>{});else bso.pause();$('bMus').textContent=musicOn?'🔊':'🔇'}
+let ac,mg,boxG,humG;
+function audio(){if(musicOn)bso.play().catch(()=>{});if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.8;mg.connect(ac.destination);
+  boxG=ac.createGain();boxG.connect(mg);humG=ac.createGain();humG.gain.value=0;humG.connect(mg);
+  for(const f of[55,110.5,165]){const o=ac.createOscillator();o.type=f===55?'sawtooth':'sine';o.frequency.value=f;const g=ac.createGain();g.gain.value=f===55?.05:.08;o.connect(g);g.connect(humG);o.start()}
+  const notes=[880,1047,988,784,880,659,784,698];let i=0;setInterval(()=>tone(notes[i++%8],1.4,'triangle',.05,boxG),700);
+  const rb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),rc=rb.getChannelData(0);for(let k=0;k<rc.length;k++)rc[k]=Math.random()*2-1;
+  const rs=ac.createBufferSource(),rf=ac.createBiquadFilter(),rg=ac.createGain();rs.buffer=rb;rs.loop=true;rf.type='bandpass';rf.frequency.value=1400;rf.Q.value=.6;rg.gain.value=.05;rs.connect(rf);rf.connect(rg);rg.connect(mg);rs.start();
+  setInterval(()=>{if(Math.random()<.35)creak(.04)},9000)}catch(e){}}
+function tone(f,d,type,v,out){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out||mg);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,fq,delay=0){if(!ac)return;const t=ac.currentTime+delay,bf=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=bf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=fq;g.gain.value=v;s.buffer=bf;s.connect(f);f.connect(g);g.connect(mg);s.start(t)}
+const click=()=>tone(1400,.08,'square',.03);
+function creak(v=.04){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.linearRampToValueAtTime(140,t+1.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.3);g.gain.linearRampToValueAtTime(0,t+1.3);o.connect(g);g.connect(mg);o.start(t);o.stop(t+1.4)}
+function nStep(v){noise(.14,.45*v,200);tone(48,.18,'sine',.2*v)}
+function heart(){tone(52,.18,'sine',.28);setTimeout(()=>tone(46,.2,'sine',.22),220)}
+function sting(){if(!ac)return;const t=ac.currentTime;for(const f of[220,233,311]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g);g.connect(mg);o.start(t);o.stop(t+1.5)}}
+function shriek(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(1400,t+.5);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g);g.connect(mg);o.start(t);o.stop(t+1.2);noise(.9,.5,3000)}
+function zap(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1800,t+.6);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(mg);o.start(t);o.stop(t+1)}
+function hum(v){if(humG)humG.gain.value=v}
+
+/* lightning */
+let boltT=12;
+function bolt(){winMats.forEach(m=>m.emissive.setHex(0xc8d8ff));amb.intensity=1.4;setTimeout(()=>{winMats.forEach(m=>m.emissive.setHex(0x0a1428));amb.intensity=.35},110);setTimeout(()=>{amb.intensity=1;winMats.forEach(m=>m.emissive.setHex(0x8090c0))},200);setTimeout(()=>{amb.intensity=.35;winMats.forEach(m=>m.emissive.setHex(0x0a1428))},280);noise(2.6,.6,140,1.1)}
+
+/* end screens */
+function endScreen(h,p){G.over=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}let im='sophie9';for(const x of[15,27,39,51,63,75,87,99])if(G.age>=x)im='sophie'+x;$('cover').innerHTML=`<img src="img/${im}.jpg" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:2px solid #c9a96a;margin-bottom:14px"><h1>${h}</h1><p>${p}</p><button id="again">Jugar otra vez</button>`;$('cover').style.display='flex';$('again').onclick=()=>location.reload()}
+function win(){const a=G.age;endScreen('HAS<br>ESCAPADO',a===9?'Sales a la lluvia sin haber perdido ni un solo año. Final secreto: en algún lugar, tu padre te está buscando.':a<=21?`Sales a la lluvia con ${a} años. La Señora Niebla te ha robado parte de tu vida… pero sigues siendo tú.`:`Sales a la lluvia con ${a} años. Ya no reconoces tus manos. ¿Volverás a por los años que te robó?`)}
+function over(){endScreen('FIN DE<br>LA PARTIDA','La Señora Niebla sonríe, joven y radiante. En el cristal de la máquina se refleja la cara de Sophie, con 99 años.')}
+
+/* minimap */
+const mm=$('mm'),mx2=mm.getContext('2d'),MC=10,RC={L:'#2c4a3c',C:'#4a1e28',D:'#4a3650',P:'#3a3226',S:'#2a2c2a',M:'#1c2a40',E:'#1c3226',d:'#3a3226'};
+function drawMap(){mx2.clearRect(0,0,240,160);MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{let col=ch==='#'?'#0a0d14':RC[ch];if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)col=o.lock?'#8a2030':'#6a4a2a'}mx2.fillStyle=col;mx2.fillRect(c*MC,r*MC,MC,MC)}));
+  mx2.fillStyle='#d8b048';mx2.fillRect(0,7*MC,MC*.5,MC*2);
+  const px=P.x/CS*MC,pz=P.z/CS*MC;mx2.fillStyle='#E53DFF';mx2.beginPath();mx2.arc(px,pz,4,0,7);mx2.fill();mx2.strokeStyle='#00EAFF';mx2.lineWidth=2;mx2.beginPath();mx2.moveTo(px,pz);mx2.lineTo(px-Math.sin(P.yaw)*12,pz-Math.cos(P.yaw)*12);mx2.stroke()}
+
+/* film grain */
+{const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);$('grain').style.background=`url(${c.toDataURL()})`}
+
+/* loop */
+let last=performance.now(),stepT=0,roomT=null;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(started&&!G.over&&!gp){const paused=msgOpen||padOpen||N.st==='caught';
+    let f=0,s=0;if(!hidden&&!paused&&N.st!=='caught'&&!G.inCap){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;f-=joy.dy;s+=joy.dx}
+    if(K.ArrowLeft)P.yaw+=1.8*dt;if(K.ArrowRight)P.yaw-=1.8*dt;
+    const mag=Math.min(1,Math.hypot(f,s)),slow=G.age>=87?.5:G.age>=69?.6:G.age>=51?.75:1;
+    if(mag>.08){const sp=(K.ShiftLeft||K.ShiftRight||run?3.1:1.7)*slow*dt,n=Math.hypot(f,s)||1;f/=n;s/=n;
+      const vx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*mag,vz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*sp*mag;
+      if(!blocked(P.x+vx,P.z))P.x+=vx;if(!blocked(P.x,P.z+vz))P.z+=vz;
+      stepT+=sp;if(stepT>.75){stepT=0;noise(.09,.18,260);tone(70,.12,'sine',.08)}}
+    const bob=mag>.08?Math.sin(t*(run?13:9))*.025:0,sh=G.age>=75?(Math.random()-.5)*.006:0;
+    cam.position.set(P.x,(hidden?.45:EYE)+bob,P.z);cam.rotation.set(P.pitch+sh,P.yaw+sh,0);
+    const ch=at(Math.floor(P.x/CS),Math.floor(P.z/CS));
+    if(ROOMS[ch]&&ch!==P.room){P.room=ch;$('where').textContent=ROOMS[ch];const r=$('room');r.textContent=ROOMS[ch];r.classList.add('on');clearTimeout(roomT);roomT=setTimeout(()=>r.classList.remove('on'),1600)}
+    if(ac){const dL=Math.hypot(P.x-BB.L.cx,P.z-BB.L.cz),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/22)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}
+    if(!paused)nUpdate(dt,t);
+    boltT-=dt;if(boltT<=0){boltT=18+Math.random()*20;bolt()}
+    watcher.rotation.y=Math.atan2(cam.position.x-watcher.position.x,cam.position.z-watcher.position.z);pick();drawMap()}
+  for(const d of doors){const tg=d.open?-Math.PI/2*.95:0;d.ang+=(tg-d.ang)*Math.min(1,dt*5);d.piv.rotation.y=d.ang}
+  anim.forEach(a=>a(t));ren.render(scene,cam);requestAnimationFrame(frame)}
+cam.position.set(P.x,EYE,P.z);
+if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
+const go=$('play');go.disabled=false;go.textContent='Entrar';prog();
+const begin=()=>{started=true;$('cover').style.display='none';lock();show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')};
+go.onclick=()=>{audio();const iv=$('introV'),ib=$('intro');let done=false;
+  const fin=(gesture)=>{if(done)return;done=true;iv.pause();ib.style.display='none';if(musicOn)bso.play().catch(()=>{});if(gesture)begin();else{started=true;$('cover').style.display='none';show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')}};
+  bso.pause();ib.style.display='block';iv.currentTime=0;iv.onended=()=>fin(false);iv.play().catch(()=>fin(true));
+  ib.onclick=()=>fin(true);const k=e=>{if(done){removeEventListener('keydown',k,true);return}if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();removeEventListener('keydown',k,true);fin(true)}};addEventListener('keydown',k,true)};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
