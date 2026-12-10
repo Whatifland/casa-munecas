@@ -876,6 +876,7 @@ function applySave(sv){G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.co
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
 function setDif(e){EASY=e;try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
 document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
+if(location.hash==='#dbg')window.__dbg={DRW,P,cam,drawerUse,BB,get target(){return target}};
 const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
 if(SV){const nb=document.createElement('button');nb.className='lk';nb.textContent='Empezar de nuevo';nb.onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};document.querySelector('#cover .cact').insertBefore(nb,go.nextSibling)}
