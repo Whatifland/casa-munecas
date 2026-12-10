@@ -150,8 +150,15 @@ let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=fal
 
 const scene=new T.Scene();scene.background=new T.Color(0x04060b);scene.fog=new T.FogExp2(0x04060b,.085);
 const cam=new T.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';scene.add(cam);
-const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:!touch});ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:1.5));
+const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:!touch});
+/* calidad automática: baja resolución y distancia de dibujo si el aparato va lento */
+const QPR=[Math.min(devicePixelRatio,touch?1.25:1.5),1,.8,.65],QFAR=[60,60,24,16];let QL=(()=>{try{return Math.min(3,+localStorage.getItem('casaMunecas.q')||0)}catch(e){return 0}})();
+function applyQ(){ren.setPixelRatio(QPR[QL]);cam.far=QFAR[QL];if(QL>=2)scene.fog.density=Math.max(scene.fog.density,.11);cam.updateProjectionMatrix();if(typeof size==='function')size()}
+ren.setPixelRatio(QPR[QL]);
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+if(QL)setTimeout(applyQ,0);
+let qN=0,qT=0,qWait=4;function qTick(dt,busy){if(busy||document.hidden||dt>=.2){qN=0;qT=0;return}qN++;qT+=dt;if(qT<3)return;const fps=qN/qT;qN=0;qT=0;if(qWait>0){qWait-=3;return}
+  if(fps<27&&QL<3){QL++;applyQ();qWait=3;try{localStorage.setItem('casaMunecas.q',QL)}catch(e){}}}
 addEventListener('resize',size);size();
 
 /* textures */
@@ -798,7 +805,7 @@ function drawMap(){mx2.clearRect(0,0,240,160);MAP.forEach((row,r)=>[...row].forE
 
 /* loop */
 let last=performance.now(),stepT=0,roomT=null;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;const t=now/1000;qTick(Math.min(rdt,.2),!started||G.over||gp);
   if(started&&!G.over&&!gp){const paused=msgOpen||padOpen||N.st==='caught';
     let f=0,s=0;if(!hidden&&!paused&&N.st!=='caught'&&!G.inCap){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;f-=joy.dy;s+=joy.dx}
     if(K.ArrowLeft)P.yaw+=1.8*dt;if(K.ArrowRight)P.yaw-=1.8*dt;
