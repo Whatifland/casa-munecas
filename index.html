@@ -89,7 +89,7 @@ button{font:inherit;cursor:pointer}
 #cover small{color:var(--dim);display:block;max-width:none}
 #cover button#play{font:900 clamp(15px,1.8vw,21px) Orbitron,sans-serif;background:var(--mag);color:#050d19;border:0;border-radius:14px;padding:12px 34px;min-height:48px;box-shadow:0 0 22px rgba(229,61,255,.45)}
 #cover button:disabled{opacity:.5}
-#cover .lk{font:600 13px sans-serif;background:transparent;border:1px solid var(--dim);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:0}
+#dif{display:flex;border:1px solid var(--dim);border-radius:999px;overflow:hidden}#dif button{background:transparent;border:0;color:var(--dim);font:700 13px sans-serif;padding:8px 14px;min-height:0;border-radius:0}#dif button.on{background:var(--cy);color:#050d19}#cover .lk{font:600 13px sans-serif;background:transparent;border:1px solid var(--dim);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:0}
 #cover br.m{display:inline}
 #cover #cFull{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;min-height:0;padding:0;background:rgba(5,13,25,.7);border:1px solid var(--dim);color:var(--ink);border-radius:50%;font:18px sans-serif}
 @media (max-aspect-ratio:1/1){#cover .chero{min-height:68vh;align-items:flex-end;background:linear-gradient(to bottom,rgba(2,5,11,0) 45%,rgba(2,5,11,.75) 85%,#02050b 100%),url(img/portada.jpg) 50% 30%/cover #02050b}#cover h1{font-size:clamp(26px,8.5vw,46px)}#cover br.m{display:inline}#cover .cact{width:100%}#cover button#play{flex:1 1 100%}}
@@ -113,7 +113,7 @@ button{font:inherit;cursor:pointer}
 <div id="fx"></div>
 <div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><img id="sface" src="img/niebla_cara.jpg" alt=""></div>
 <div id="fade"><span id="fadeT"></span></div>
-<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará 12 años.</p><div class="cact"><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0)</small></div></div></div>
+<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará años (12 en normal, 6 en fácil).</p><div class="cact"><div id="dif" role="radiogroup" aria-label="Dificultad"><button type="button" data-e="1">Fácil</button><button type="button" data-e="0">Normal</button></div><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0)</small></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -144,6 +144,7 @@ const BB={};MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!ROOMS[ch])return;
 for(const k in BB){const b=BB[k];b.x0=b.c0*CS;b.x1=(b.c1+1)*CS;b.z0=b.r0*CS;b.z1=(b.r1+1)*CS;b.cx=(b.x0+b.x1)/2;b.cz=(b.z0+b.z1)/2}
 
 /* game state */
+let EASY=(()=>{try{const v=localStorage.getItem('casaMunecas.easy');return v===null?true:v==='1'}catch(e){return true}})();const DIF=()=>EASY?{sp:.72,steal:6,see:.78,away:1.5}:{sp:1,steal:12,see:1,away:1};
 const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false};const REG={};
 let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=false,run=false;
 
@@ -645,7 +646,7 @@ function spawn(){const s=far();N.x=(s[0]+.5)*CS;N.z=(s[1]+.5)*CS;N.path=[];N.st=
 function leave(){N.st='leave';const s=far();goTo(s[0],s[1])}
 function stepN(sp,dt){if(!N.path.length)return true;const[c,r]=N.path[0],tx=(c+.5)*CS,tz=(r+.5)*CS,dx=tx-N.x,dz=tz-N.z,d=Math.hypot(dx,dz);
   if(d<.08){N.path.shift();return!N.path.length}const m=Math.min(d,sp*dt);N.x+=dx/d*m;N.z+=dz/d*m;N.face=Math.atan2(dx,dz);return false}
-function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.z,d=Math.hypot(dx,dz),range=flash.visible?9:5.5;if(d>range)return false;
+function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.z,d=Math.hypot(dx,dz),range=(flash.visible?9:5.5)*DIF().see;if(d>range)return false;
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
   for(let s=.3;s<d;s+=.3){const[c,r]=cellOf(N.x+dx/d*s,N.z+dz/d*s),ch=at(c,r);if(ch==='#')return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
 function nUpdate(dt,t){
@@ -654,12 +655,12 @@ function nUpdate(dt,t){
   const see=canSee(),d=pd();
   if(see&&N.st!=='chase'){N.st='chase';N.lost=0;sting();setTimeout(()=>voice(0),350);N.vt=5+Math.random()*3;$('red').classList.add('on')}
   if(N.st==='chase'){if(see){N.lost=0;N.lx=P.x;N.lz=P.z}else N.lost+=dt;
-    if(see&&d<2.4){const dx=P.x-N.x,dz=P.z-N.z;N.x+=dx/d*2.5*dt;N.z+=dz/d*2.5*dt;N.face=Math.atan2(dx,dz)}
-    else{N.rp-=dt;if(N.rp<=0){N.rp=.35;const[c,r]=cellOf(N.lx,N.lz);goTo(c,r)}stepN(2.4,dt)}
+    if(see&&d<2.4){const dx=P.x-N.x,dz=P.z-N.z;N.x+=dx/d*2.5*DIF().sp*dt;N.z+=dz/d*2.5*DIF().sp*dt;N.face=Math.atan2(dx,dz)}
+    else{N.rp-=dt;if(N.rp<=0){N.rp=.35;const[c,r]=cellOf(N.lx,N.lz);goTo(c,r)}stepN(2.4*DIF().sp,dt)}
     if(see&&d<.75)return caught();
     if(N.lost>3.5){N.st='patrol';N.path=[];$('red').classList.remove('on')}}
-  else if(N.st==='patrol'){N.pt-=dt;if(N.pt<=0)return leave();if(stepN(1.2,dt)){const[c,r]=randomCell(Math.random()<.45);goTo(c,r)}}
-  else if(N.st==='leave'){if(stepN(1.4,dt)){NG.visible=false;flick(99);N.st='away';N.t=30+Math.random()*25;$('red').classList.remove('on')}}
+  else if(N.st==='patrol'){N.pt-=dt;if(N.pt<=0)return leave();if(stepN(1.2*DIF().sp,dt)){const[c,r]=randomCell(Math.random()<.45);goTo(c,r)}}
+  else if(N.st==='leave'){if(stepN(1.4,dt)){NG.visible=false;flick(99);N.st='away';N.t=(30+Math.random()*25)*DIF().away;$('red').classList.remove('on')}}
   NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,N.path.length>0||N.st==='chase',N.st==='chase',d);
   N.ft+=dt*(N.st==='chase'?2:1);if(N.ft>.62){N.ft=0;const v=Math.pow(Math.max(0,1-d/20),1.2);if(v>0)nStep(v*(N.st==='chase'?1.25:1))}
   N.vt-=dt;if(N.vt<=0&&N.st!=='leave'){N.vt=N.st==='chase'?6+Math.random()*4:16+Math.random()*14;if(d<17)voice(N.st==='chase'?Math.random()<.5?0:1:1)}
@@ -676,9 +677,9 @@ function scareVideo(next){const v=$('sv'),sc=$('scare');let ended=false;const fi
 addEventListener('keydown',e=>{if(svDone&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'||e.code==='Escape')){e.stopImmediatePropagation();svDone()}},true);
 addEventListener('pointerdown',()=>{if(svDone)svDone()},true);
 function caught(){N.st='caught';if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
-  scareVideo(()=>{$('scare').classList.remove('on');$('fadeT').textContent='La Señora Niebla te arrastra hasta la sala de la máquina…';$('fade').classList.add('on');G.age=Math.min(99,G.age+12);drawAge(G.age);hum(1);
+  scareVideo(()=>{$('scare').classList.remove('on');$('fadeT').textContent='La Señora Niebla te arrastra hasta la sala de la máquina…';$('fade').classList.add('on');G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age);hum(1);
   setTimeout(()=>{if(G.age>=99)return over();capEnter();NG.visible=false;N.st='away';N.t=30;$('fade').classList.remove('on');
-    show('Dentro de la cápsula',`Despiertas encerrada en una cápsula. El cristal está empañado y fuera todo se ve borroso. Te duelen las manos. Tienes ${G.age} años. Pulsa ${touch?'Usar':'E'} para empujar la puerta.`+(G.cap?' Usa una cápsula de antimateria en la cápsula derecha para recuperar 6 años.':' Busca cápsulas de antimateria por la casa.'))},3300)})}
+    show('Dentro de la cápsula',`Despiertas encerrada en una cápsula. El cristal está empañado y fuera todo se ve borroso. Te duelen las manos. Tienes ${G.age} años. ${touch?'Toca la pantalla':'Pulsa E'} para empujar la puerta.`+(G.cap?' Usa una cápsula de antimateria en la cápsula derecha para recuperar 6 años.':' Busca cápsulas de antimateria por la casa.'))},3300)})}
 
 /* input */
 const K={};
@@ -834,7 +835,7 @@ function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimater
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
 REG.moreHint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
 let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
-function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,t:Date.now(),age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,easy:EASY,t:Date.now(),age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
   caps:[cap1,cap2,cap3].map(c=>c.visible),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
 setInterval(saveGame,10000);addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
@@ -846,7 +847,9 @@ function applySave(sv){G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.co
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
   if(sv.pos){P.x=sv.pos[0];P.z=sv.pos[1];P.yaw=sv.pos[2]||0;cam.position.set(P.x,EYE,P.z)}
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
-const SV=loadSave();if(SV)REG.label=`Continuar (${SV.age} años)`;
+function setDif(e){EASY=e;try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
+document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
+const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
 if(SV){const nb=document.createElement('button');nb.className='lk';nb.textContent='Empezar de nuevo';nb.onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};document.querySelector('#cover .cact').insertBefore(nb,go.nextSibling)}
 const begin=()=>{started=true;$('cover').style.display='none';lock();show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')};
