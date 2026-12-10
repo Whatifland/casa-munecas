@@ -431,16 +431,16 @@ function prop(n,x,y,z,o={}){const g=new T.Group();g.position.set(x,y,z);g.rotati
   if(o.col&&MD[n]&&!o.p){let[w,d]=MD[n];if(o.s){w*=o.s;d*=o.s}if(Math.abs(Math.sin(o.ry||0))>.7)[w,d]=[d,w];cols.push([x-w/2,x+w/2,z-d/2,z+d/2])}
   if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr)});return g}
 /* cajones que se abren */
-const DRW=[],drwMat=new T.MeshStandardMaterial({color:0x4a2f1c,roughness:.75}),drwIn=new T.MeshStandardMaterial({color:0x2a1a10,roughness:.9}),knobMat=new T.MeshStandardMaterial({color:0xb08a3c,metalness:.7,roughness:.35});
+const DRW=[],drwMat=new T.MeshStandardMaterial({color:0x4a2f1c,roughness:.75}),drwIn=new T.MeshStandardMaterial({color:0x1c120b,roughness:.95}),knobMat=new T.MeshStandardMaterial({color:0xb08a3c,metalness:.7,roughness:.35});
 const DMSG=['Vacío. Solo polvo y una pelusa gris.','Botones sueltos, un dedal y un carrete de hilo rojo.','Cartas sin abrir, todas para «Señora Niebla». Matasellos de 1893, 1925 y 1984.','Fotos de niños sonriendo. Detrás de cada una, un número a lápiz: «7», «12», «12»…','Una llave diminuta. No parece abrir nada de esta casa.','Un reloj de bolsillo parado a las 3:15.','Un sonajero de bebé. Cuando lo mueves, suena… aunque está vacío por dentro.','Peines con pelo blanco. Mucho pelo blanco.','Una lista de nombres de niños. El último está a medio escribir: «Soph…».'];
 let dmi=Math.floor(Math.random()*DMSG.length);
 function dItem(kind,tray,w,dp){const it=new T.Group();if(kind==='head'){const h=new T.Mesh(new T.SphereGeometry(.055,14,10),new T.MeshStandardMaterial({color:0xf0dccb,roughness:.5}));h.position.y=.055;it.add(h);for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.009,8,6),new T.MeshBasicMaterial({color:0x111111}));e.position.set(sx*.02,.065,.048);it.add(e)}}
   else{const n=new T.Mesh(new T.BoxGeometry(Math.min(.12,w*.5),.004,Math.min(.09,dp*.5)),new T.MeshStandardMaterial({color:0xe8dfc8,roughness:.95}));n.position.y=.004;n.rotation.y=.3;it.add(n)}
   it.position.set((Math.random()-.5)*w*.3,.012,-dp*.45);tray.add(it)}
 function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);
-  bb.min.sub(g.position);bb.max.sub(g.position);const W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2;let k=0;
+  bb.min.sub(g.position);bb.max.sub(g.position);let mm=null;c.traverse(m=>{if(!mm&&m.isMesh)mm=m.material});const fMat=mm||drwMat;const W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2;let k=0;
   for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006);g.add(dg);
-    const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),drwMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
+    const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),fMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
     const dp=Math.min(D*.75,.42),tray=new T.Group();tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
     for(const[gw,gh,gd,px,py,pz]of[[tw,.012,dp,0,0,-dp/2],[.012,hh*.55,dp,-tw/2,hh*.27,-dp/2],[.012,hh*.55,dp,tw/2,hh*.27,-dp/2],[tw,hh*.55,.012,0,hh*.27,-dp]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),drwIn);m.position.set(px,py,pz);tray.add(m)}
     const own=spec.fx&&spec.fx[idx];let kind=own?'note':(Math.random()<.14?'head':(Math.random()<.5?'note':null));if(kind)dItem(kind,tray,tw,dp);
