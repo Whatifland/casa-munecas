@@ -581,13 +581,13 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
 
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
-   ['vintage_suitcase',13.1,4.2,-Math.PI/2,'Maleta',.5,.25,.4],['cardboard_box_01',2.8,3.1,.4,'Caja de cartón',.85,.3,.3],
-   ['wooden_crate_02',17.1,11,0,'Caja de madera',.88,.3,.6],['vintage_suitcase',31,3.1,Math.PI,'Maleta',.5,.4,.25],
-   ['vintage_suitcase',35.3,11.2,0,'Maleta',.5,.4,.25],['cardboard_box_01',45.2,11.2,.2,'Caja de cartón',.85,.3,.3],
-   ['wooden_crate_01',19.2,17.4,0,'Caja de madera',.88,.42,.22],['cardboard_box_01',34,14.6,-.3,'Caja de cartón',.85,.3,.3],['vintage_suitcase',44.6,17.3,0,'Maleta',.5,.4,.25],
+   ['vintage_suitcase',11.35,2.55,0,'Maleta',.5,.85,.3],['cardboard_box_01',2.8,3.1,.4,'Caja de cartón',.85,.3,.3],
+   ['wooden_crate_02',17.1,11,0,'Caja de madera',.88,.3,.6],['vintage_suitcase',31,3.1,Math.PI,'Maleta',.5,.85,.3],
+   ['vintage_suitcase',35.3,11.2,0,'Maleta',.5,.85,.3],['cardboard_box_01',45.2,11.2,.2,'Caja de cartón',.85,.3,.3],
+   ['wooden_crate_01',19.2,17.4,0,'Caja de madera',.88,.42,.22],['cardboard_box_01',34,14.6,-.3,'Caja de cartón',.85,.3,.3],['vintage_suitcase',44.6,17.3,0,'Maleta',.5,.85,.3],
    ['wooden_crate_02',8,29.4,Math.PI/2,'Caja de madera',.88,.6,.28],['cardboard_box_01',9,20.7,.6,'Caja de cartón',.85,.3,.3],
    ['old_military_crate',25,22.6,0,'Caja militar',.8,.92,.5],
-   ['vintage_suitcase',35.3,21,0,'Maleta',.5,.4,.25],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
+   ['vintage_suitcase',35.3,21,0,'Maleta',.5,.85,.3],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
     const c=chestSpot(t,'');prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid||undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   RACKQ.forEach(f=>f());PQ.forEach(f=>f());
