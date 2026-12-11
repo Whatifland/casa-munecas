@@ -626,11 +626,13 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('pb_chair',b.x0+1.0,0,6.6,{ry:Math.PI/2,use:U('Silla','')});cols.push([b.x0+.77,b.x0+1.23,6.37,6.83]);
   /* caja de juguetes: la tapa se abre, y dentro está la llave */
   {const g=grp(2.95,b.z1-.27,Math.PI),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
-   const base=prop('tb_base',0,0,0,{p:g,use:toyU}),lidW=prop('tb_lid',0,0,0,{p:g,use:toyU}),piv=new T.Group();g.add(piv);let fit=false;
-   const lbox=(o)=>{const r=new T.Box3();g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert();o.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();r.union(m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)))}});return r};
-   anim.push(()=>{if(!fit&&base.children.length&&lidW.children.length){fit=true;const bb=lbox(base);let bx=0,bz=0,bh=1e9;const tryR=(ax,az)=>{lidW.rotation.set(ax,0,az);const l=lbox(lidW),h=l.max.y-l.min.y;if(h<bh){bh=h;bx=ax;bz=az}};for(let ax=-.8;ax<=.8;ax+=.05)for(let az=-.8;az<=.8;az+=.05)tryR(ax,az);const cx0=bx,cz0=bz;for(let ax=cx0-.05;ax<=cx0+.05;ax+=.005)for(let az=cz0-.05;az<=cz0+.05;az+=.005)tryR(ax,az);
-      lidW.rotation.set(bx,0,bz);let l=lbox(lidW);lidW.position.x+=(bb.min.x+bb.max.x)/2-(l.min.x+l.max.x)/2;lidW.position.y+=bb.max.y-l.min.y-.004;lidW.position.z+=(bb.min.z-.004)-l.min.z;
-      piv.position.set(0,bb.max.y,bb.min.z);piv.attach(lidW)}
+   const base=prop('tb_base',0,0,0,{p:g,use:toyU}),piv=new T.Group();g.add(piv);let fit=false;
+   anim.push(()=>{if(!fit&&base.children.length){fit=true;g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),bb=new T.Box3();let mat=null;
+      base.traverse(m=>{if(m.isMesh){if(!mat)mat=m.material;m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)))}});
+      const W=bb.max.x-bb.min.x+.03,D=bb.max.z-bb.min.z+.03;piv.position.set((bb.min.x+bb.max.x)/2,bb.max.y,bb.min.z-.015);
+      const lm=new T.MeshLambertMaterial({color:0xf2efea});const lid=new T.Mesh(new T.BoxGeometry(W,.035,D),lm);lid.position.set(0,.0175,D/2);piv.add(lid);
+      const rim=new T.Mesh(new T.BoxGeometry(W-.06,.012,D-.06),lm);rim.position.set(0,.04,D/2);piv.add(rim);const kn=new T.Mesh(new T.BoxGeometry(.12,.02,.03),new T.MeshLambertMaterial({color:0xd9d2c8}));kn.position.set(0,.01,D+.01);piv.add(kn);
+      for(const m of[lid,rim,kn]){m.userData.use=toyU;uses.push(m)}}
      O.o+=(O.t-O.o)*.12;piv.rotation.x=-1.35*O.o});cols.push([2.53,3.37,b.z1-.52,b.z1])}
   prop('cat_dresser',7.35,0,b.z1-.29,{ry:Math.PI,use:U('Cómoda',''),dr:{t:'Cajón',rows:[[.12,.32,1],[.33,.53,1],[.54,.74,1],[.75,.95,1]],quiet:1,w:.86}});cols.push([6.88,7.82,b.z1-.6,b.z1]);
   prop('doll',7.15,.83,b.z1-.3,{s:.28,ry:Math.PI,use:shelfU});
