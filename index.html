@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer}
 #frost{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s;-webkit-backdrop-filter:blur(7px) saturate(.6) brightness(.85);backdrop-filter:blur(7px) saturate(.6) brightness(.85);background:radial-gradient(ellipse 30% 44% at 50% 50%,rgba(200,230,245,.18) 0%,rgba(170,205,225,.32) 72%,rgba(6,10,14,.97) 100%)}#frost.on{opacity:1}#frost i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(200,230,255,.08) 60%,transparent 70%)}
 #hid{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 42% 30% at 50% 55%,transparent 55%,rgba(0,0,0,.96) 75%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:110px}
 #hid.on{opacity:1}#hid span{background:rgba(5,13,25,.85);border:1px solid var(--cy);border-radius:10px;padding:6px 14px;font-weight:600;max-width:90vw;text-align:center}
-#mimg{display:none;width:100%;max-height:48vh;object-fit:contain;margin:8px 0 2px;border-radius:8px;border:1px solid #6b5a3e}#msg{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;z-index:6;display:none;padding:16px 20px;border:3px solid var(--mag);border-radius:18px;background:rgba(5,13,25,.94)}
+body.nrm #goal,body.nrm #hint{display:none!important}#mimg{display:none;width:100%;max-height:48vh;object-fit:contain;margin:8px 0 2px;border-radius:8px;border:1px solid #6b5a3e}#msg{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;z-index:6;display:none;padding:16px 20px;border:3px solid var(--mag);border-radius:18px;background:rgba(5,13,25,.94)}
 #msg h3{margin:0;font:900 clamp(13px,1.8vw,20px) Orbitron,sans-serif;color:var(--mag)}
 #msg p{margin:6px 0 4px;font-size:clamp(16px,2vw,21px);font-weight:500}
 #msg button{background:none;border:0;color:var(--cy);font-weight:700;padding:8px 0;min-height:44px}
@@ -113,7 +113,7 @@ button{font:inherit;cursor:pointer}
 <div id="fx"></div>
 <div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><img id="sface" src="img/niebla_cara.jpg" alt=""></div>
 <div id="fade"><span id="fadeT"></span></div>
-<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará años (12 en normal, 6 en fácil).</p><div class="cact"><div id="dif" role="radiogroup" aria-label="Dificultad"><button type="button" data-e="1">Fácil</button><button type="button" data-e="0">Normal</button></div><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0). «Vintage Ornamental Skeleton Key», de DOM, en Sketchfab (CC BY 4.0). La foto de Chicago 1893 es una recreación de ficción hecha con IA</small></div></div></div>
+<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Escapa de la casa de la Señora Niebla. La puerta principal está al final del pasillo… pero necesitarás su llave. Si oyes pasos, escóndete. Cada vez que te atrape, te robará años (12 en normal, 6 en fácil).</p><div class="cact"><div id="dif" role="radiogroup" aria-label="Dificultad"><button type="button" data-e="1">Fácil</button><button type="button" data-e="0" title="Sin pistas ni objetivos">Normal</button></div><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · F linterna · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · botones Usar, Luz y Correr<br>Con la linterna encendida te ve desde más lejos.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0). «Vintage Ornamental Skeleton Key», de DOM, en Sketchfab (CC BY 4.0). La foto de Chicago 1893 es una recreación de ficción hecha con IA</small></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -150,7 +150,7 @@ const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false,play:0,caps:
 const GC='casamunecas';const TRK={};function track(ev,once){try{if(once){if(TRK[ev])return;TRK[ev]=1}if(!/github\.io$/.test(location.hostname))return;new Image().src='https://'+GC+'.goatcounter.com/count?p='+encodeURIComponent('/juego/'+ev)+'&t='+encodeURIComponent(ev)+'&e=true&rnd='+Math.random()}catch(e){}}
 /* finales y logros (se guardan en este aparato) */
 const FINALES=[['secreto','Secreto','Escapa con 9 años'],['serie','De la serie','Escapa con 21 años o menos'],['agridulce','Agridulce','Escapa con más de 21'],['derrota','Derrota','Llega a los 99']];
-const LOGROS=[['intocable','Intocable','Escapa sin que te atrape'],['antimateria','Coleccionista','Encuentra 3 cápsulas de antimateria'],['rapida','Veloz','Escapa en menos de 10 minutos'],['cajonera','Cotilla','Abre todos los cajones'],['normal','Valiente','Escapa en modo normal'],['cabeza','Sin miedo','Abre el cajón de la muñeca'],['foto','Detective','Encuentra la foto de 1893']];
+const LOGROS=[['intocable','Intocable','Escapa sin que te atrape'],['antimateria','Coleccionista','Encuentra 3 cápsulas de antimateria'],['rapida','Veloz','Escapa en menos de 10 minutos'],['cajonera','Cotilla','Abre todos los cajones'],['normal','Valiente','Escapa en modo normal'],['cabeza','Sin miedo','Abre el cajón de la muñeca'],['foto','Detective','Encuentra la foto de 1893'],['cajas','Rebuscadora','Abre todas las cajas, maletas y baúles']];
 function recs(){try{return JSON.parse(localStorage.getItem('casaMunecas.recs')||'{}')}catch(e){return{}}}
 function addRec(k){const r=recs();if(r[k])return false;r[k]=Date.now();try{localStorage.setItem('casaMunecas.recs',JSON.stringify(r))}catch(e){}track('logro-'+k);return true}
 function recSummary(){const r=recs();return{f:FINALES.filter(x=>r['f-'+x[0]]).length,l:LOGROS.filter(x=>r['l-'+x[0]]).length}}
@@ -226,8 +226,8 @@ const dollU=U('Muñeca de espaldas','',()=>{if(G.doll)return show('Muñeca de es
 const dollHead=new T.Group();dollHead.position.set(b.cx-1.65+1.1,.77,b.z0+.2);dollHead.rotation.y=Math.PI;scene.add(dollHead);
 const watcher=new T.Group();watcher.position.set(b.cx+1.08,1.52,b.z0+.2);scene.add(watcher);
 
-const cap1=capsule(b.x0+1.1,.4,b.z1-1);
-const toyU=(U('Caja de juguetes','',()=>takeCap(cap1,'Caja de juguetes','Entre peonzas y bloques hay una cápsula que brilla en cian. Pone ANTIMATERIA. Te la guardas.','Solo quedan peonzas y bloques rotos.')));cols.push([b.x0+.75,b.x0+1.25,b.z1-1.3,b.z1-.7]);
+const cap1=capsule(b.x0+1.1,.4,b.z1-1);cap1.visible=false;
+const toyU=(U('Caja de juguetes','',()=>openCh(SPOT.toy)));cols.push([b.x0+.75,b.x0+1.25,b.z1-1.3,b.z1-.7]);
 const baulU=Hd('Baúl','Dentro del baúl, entre disfraces viejos. Huele a naftalina.');cols.push([b.x1-1.5,b.x1-.5,b.z0+1.03,b.z0+1.57]);
 
 
@@ -238,7 +238,15 @@ const baulU=Hd('Baúl','Dentro del baúl, entre disfraces viejos. Huele a naftal
 const teddyU=U('Osito de peluche','Le falta un ojo. En la etiqueta, con letra de niña: «Laia».');
 const rug=new T.Mesh(new T.CircleGeometry(2,32),L({color:0x3a2440}));rug.rotation.x=-Math.PI/2;rug.position.set(b.cx,.01,b.cz+.5);rug.visible=false;
 windowAt(b.x0+.03,b.cz,Math.PI/2);
-const lL=light(b.cx,b.cz,0xffc890,1.1,13);anim.push(t=>lL.intensity=Math.random()<.015?.15:1.1);
+const lL=light(b.cx,b.cz,0xeef4ff,2.1,18,2.8);anim.push(t=>lL.intensity=Math.random()<.012?.5:2.1);
+/* PRUEBA: ludoteca con luz blanca de día, fría, y polvo en el aire */
+const lW=light(b.x0+.9,b.cz,0xdfe8ff,1.8,11,1.8),lW2=light(b.cx+3,b.z0+1.2,0xe6eeff,1.1,12,2.6);
+{const n=380,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=b.x0+Math.random()*(b.x1-b.x0);pos[i*3+1]=Math.random()*2.8;pos[i*3+2]=b.z0+Math.random()*(b.z1-b.z0)}
+ const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(pos,3));const dust=new T.Points(dg,new T.PointsMaterial({color:0xffffff,size:.025,transparent:true,opacity:.55,depthWrite:false}));scene.add(dust);
+ anim.push(t=>{const a=dg.attributes.position.array;for(let i=0;i<n;i++){a[i*3+1]-=.0009;a[i*3]+=Math.sin(t*.3+i)*.0006;if(a[i*3+1]<0)a[i*3+1]=2.8}dg.attributes.position.needsUpdate=true})}
+const FOG0=new T.Color(0x04060b),FOGL=new T.Color(0x8e979f),BG0=new T.Color(0x04060b);let lk=0;
+anim.push(()=>{const inL=at(Math.floor(P.x/CS),Math.floor(P.z/CS))==='L'?1:0;if(!inL&&lk<.001){if(lk){lk=0;scene.fog.color.copy(FOG0);scene.background.copy(BG0);scene.fog.density=QL>=2?.11:.085;amb.intensity=.35}return}
+  lk+=(inL-lk)*.06;scene.fog.color.copy(FOG0).lerp(FOGL,lk);scene.background.copy(scene.fog.color);scene.fog.density=(QL>=2?.11:.085)*(1-lk)+.028*lk;amb.intensity=.35+lk*.85;amb.color.setHex(0x30385a).lerp(new T.Color(0xc8d0dc),lk);if(winMats[0])winMats[0].emissive.setHex(0x0a1428).lerp(new T.Color(0xe8f0ff),lk)});
 S(.12,0xfff0c0,b.cx,2.75,b.cz,{emi:0xffd890});
 
 /* Comedor */
@@ -259,8 +267,8 @@ function tableSet(px,pz,gx,gz){const TT=.874;
   const plate=new T.Mesh(PLATE_G,PLATE_M);plate.position.set(px,TT,pz);scene.add(plate);plate.userData.use=tU;uses.push(plate);
   const glass=new T.Mesh(GLASS_G,GLASS_M);glass.position.set(gx,TT,gz);scene.add(glass);
   const fork=new T.Mesh(new T.BoxGeometry(.012,.004,.17),CUT_M);fork.position.set(px-.2,TT+.002,pz);scene.add(fork)}
-const cap2=capsule(b.cx+.5,.98,b.z0+.3);
-const apU=(U('Aparador','',()=>takeCap(cap2,'Aparador','En un cajón, recortes de periódico: «Desaparecidos cuatro niños — 1984». Debajo, otra cápsula de antimateria. Te la guardas.','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».')));cols.push([b.cx-.8,b.cx+.8,b.z0,b.z0+.6]);
+const cap2=capsule(b.cx+.5,.98,b.z0+.3);cap2.visible=false;
+const apU=(U('Aparador','',()=>openCh(SPOT.apa)));cols.push([b.cx-.8,b.cx+.8,b.z0,b.z0+.6]);
 
 
 windowAt(b.x1-2.5,b.z0+.03,0);
@@ -304,8 +312,8 @@ for(const x of[10,26,40]){light(x,b.cz,0xffc080,.7,9,2.7);S(.08,0xfff0c0,x,2.8,b
 b=BB.S;
 const crU=Hd('Cajas de madera','Agachada entre cajas con etiquetas a rotulador: «Muñecas — 1984».');
 const CR=[['wooden_crate_01',b.x0+1,0,b.z1-.8,0],['wooden_crate_01',b.x0+1,.34,b.z1-.8,.3],['cardboard_box_01',b.x0+1,.68,b.z1-.8,.5],['wooden_crate_02',b.x0+2.3,0,b.z1-1,Math.PI/2],['wooden_crate_02',b.x0+.6,0,b.z1-2.2,0],['old_military_crate',b.x1-1.6,0,b.z0+2.4,0],['wooden_crate_01',b.x1-1.6,.3,b.z0+2.4,-.2],['cardboard_box_01',b.x1-3,0,b.z0+2.3,1]];for(const[n,x,y,z,r]of CR)if(y===0){const big=n==='old_military_crate'?[.92,.5]:n==='wooden_crate_02'?(r?[.6,.28]:[.28,.6]):[.42,.22];cols.push([x-big[0],x+big[0],z-big[1],z+big[1]])}
-const cap3=capsule(b.x1-.35,.2,b.z1-.4);
-const stoveU=(U('Estufa de hierro','',()=>takeCap(cap3,'Estufa de hierro','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos». Detrás brilla algo cian: otra cápsula de antimateria. Te la guardas.','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».')));cols.push([b.x1-1.5,b.x1-.9,b.z1-1.7,b.z1-1.1]);
+const cap3=capsule(b.x1-.35,.2,b.z1-.4);cap3.visible=false;
+const stoveU=(U('Estufa de hierro','',()=>openCh(SPOT.est)));cols.push([b.x1-1.5,b.x1-.9,b.z1-1.7,b.z1-1.1]);
 
 const lS=light(b.cx,b.cz,0x90c890,.6,10,2.4);anim.push(t=>lS.intensity=.5+Math.sin(t*9)*.05+(Math.random()<.02?-.4:0));
 S(.07,0xd8ffd0,b.cx,2.5,b.cz,{emi:0x90c890});
@@ -459,7 +467,35 @@ function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorl
     for(const gr of grp){const A=[],B=[];for(let i=gr.start/3;i<(gr.start+gr.count)/3&&i<n;i++){const y=(pos.getY(i*3)+pos.getY(i*3+1)+pos.getY(i*3+2))/3;(y>cut?B:A).push(i)}
       const mt=mats?mats[gr.materialIndex]:m.material;const base=new T.Mesh(mk(A),mt),lid=new T.Mesh(mk(B),mt);lid.position.set(0,-cut,-hz);base.userData.use=lid.userData.use=m.userData.use;g.add(base);piv.add(lid);if(m.userData.use)uses.push(base,lid)}
     m.visible=false;const ui=uses.indexOf(m);if(ui>=0)uses.splice(ui,1)}
-  L.piv=piv;L.o=0;L.t=0;anim.push(()=>{L.o+=(L.t-L.o)*.12;piv.rotation.x=L.o*(L.back>0?1.25:-1.25)})}
+  L.piv=piv;L.o=L.t||0;L.t=L.t||0;anim.push(()=>{L.o+=(L.t-L.o)*.12;piv.rotation.x=L.o*(L.back>0?1.25:-1.25)})}
+
+/* contenido de cajas */
+const CNOTE=['Un dibujo infantil: cuatro niños de la mano y una mujer muy alta detrás. Alguien ha tachado la cara de la mujer.',
+ 'Una carta sin enviar: «Mamá, aquí nos dan leche caliente todas las noches. Después tengo mucho sueño. Laia».',
+ 'Una lista escrita con letra elegante: «Leo ✓ · Laia ✓ · Mikey ✓ · Batora …». La última casilla está vacía.',
+ 'Una foto de clase de 1984. Doce niños sonríen. Ocho tienen un círculo rojo alrededor de la cara.',
+ 'El cuaderno de dibujo de Mikey: cohetes, dinosaurios… y en la última página, la máquina, con «NO» escrito muchas veces.',
+ 'Un diario con el candado roto: «Día 3. Leo dice que si nos portamos bien nos dejarán salir. Yo no me lo creo».',
+ 'Un recorte amarillento: «Se busca a la niña Batora, 9 años. Vista por última vez en el jardín de su casa».'];
+const CTOY=['Un oso de peluche con un ojo de botón suelto. Lleva una etiqueta: «Propiedad de la Sra. N.».',
+ 'Canicas de colores. Una sale rodando por el suelo… hacia la puerta.',
+ 'Una caja de música. Suena una nana, cada vez más despacio, hasta que se para.'];
+const CSCARE=['¡Una polilla enorme sale volando hacia tu cara! Se pierde en la oscuridad.',
+ '¡Un muñeco de resorte salta con un chirrido! Se queda mirándote, balanceándose.'];
+const CEMPTY=['Está vacía. Solo hay polvo.','Vacía. Al fondo, un lazo rosa.','Nada. Huele a naftalina.','Vacía. Alguien llegó antes que tú.','Vacía, salvo por una canica que rueda hasta el fondo.'];
+const CH=[],SPOT={};
+function chestSpot(t,base,key){const c={t,base,k:'e0',op:false,lid:null};CH.push(c);if(key)SPOT[key]=c;return c}
+chestSpot('Caja de juguetes','Peonzas y bloques rotos.','toy');chestSpot('Aparador','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».','apa');chestSpot('Estufa de hierro','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».','est');
+function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const ks=['cap','cap','cap',...sh(CNOTE.map((_,i)=>'n'+i)).slice(0,5),...CTOY.map((_,i)=>'t'+i),...CSCARE.map((_,i)=>'s'+i)].slice(0,CH.length);
+  let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
+function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})[k[0]][i]}
+function openCh(c){if(c.lid)c.lid.t=1;const pre=c.base?c.base+' ':'';
+  if(c.op)return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)));
+  c.op=true;creak(.05);
+  if(c.k==='cap'){G.cap++;G.caps++;inv();track('capsula',false);show(c.t,pre+'Dentro brilla una cápsula cian. Pone ANTIMATERIA. Te la guardas.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
+  else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
+  if(CH.every(x=>x.op)&&addRec('l-cajas')){track('logro-cajas');setTimeout(()=>alertMsg('🏅 Logro: Rebuscadora',3000),1500)}}
 /* cajones que se abren */
 const DRW=[],drwMat=new T.MeshStandardMaterial({color:0x4a2f1c,roughness:.75}),drwIn=new T.MeshStandardMaterial({color:0x1c120b,roughness:.95}),knobMat=new T.MeshStandardMaterial({color:0xb08a3c,metalness:.7,roughness:.35});
 const DMSG=['Vacío. Solo polvo y una pelusa gris.','Botones sueltos, un dedal y un carrete de hilo rojo.','Cartas sin abrir, todas para «Señora Niebla». Matasellos de 1893, 1925 y 1984.','Fotos de niños sonriendo. Detrás de cada una, un número a lápiz: «7», «12», «12»…','Una llave diminuta. No parece abrir nada de esta casa.','Un reloj de bolsillo parado a las 3:15.','Un sonajero de bebé. Cuando lo mueves, suena… aunque está vacío por dentro.','Peines con pelo blanco. Mucho pelo blanco.','Una lista de nombres de niños. El último está a medio escribir: «Soph…».'];
@@ -541,6 +577,18 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   const cl2=U('Productos de limpieza','Lejía y quitamanchas. Todo para borrar huellas.');prop('bleach_bottle',b.x0+2.8,0,b.z1-.35,{use:cl2});prop('all_purpose_cleaner',b.x0+3.1,0,b.z1-.4,{ry:1,use:cl2});
   prop('barrel_stove',b.x1-1.2,0,b.z1-1.4,{use:stoveU});
   prop('modular_pipes',b.cx,0,b.z0+.15,{});
+
+  /* Cajas, maletas y baúles con contenido al azar en cada partida */
+  for(const[n,x,z,ry,t,fr,hw,hd]of[
+   ['vintage_suitcase',13.1,4.2,-Math.PI/2,'Maleta',.5,.25,.4],['cardboard_box_01',2.8,3.1,.4,'Caja de cartón',.85,.3,.3],
+   ['wooden_crate_02',17.1,11,0,'Caja de madera',.88,.3,.6],['vintage_suitcase',31,3.1,Math.PI,'Maleta',.5,.4,.25],
+   ['vintage_suitcase',35.3,11.2,0,'Maleta',.5,.4,.25],['cardboard_box_01',45.2,11.2,.2,'Caja de cartón',.85,.3,.3],
+   ['wooden_crate_01',19.2,17.4,0,'Caja de madera',.88,.42,.22],['cardboard_box_01',34,14.6,-.3,'Caja de cartón',.85,.3,.3],['vintage_suitcase',44.6,17.3,0,'Maleta',.5,.4,.25],
+   ['wooden_crate_02',8,29.4,Math.PI/2,'Caja de madera',.88,.6,.28],['cardboard_box_01',9,20.7,.6,'Caja de cartón',.85,.3,.3],
+   ['old_military_crate',25,22.6,0,'Caja militar',.8,.92,.5],
+   ['vintage_suitcase',35.3,21,0,'Maleta',.5,.4,.25],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
+    const c=chestSpot(t,'');c.lid={frac:fr,back:1};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid});cols.push([x-hw,x+hw,z-hd,z+hd])}
+  assignCh();
   RACKQ.forEach(f=>f());PQ.forEach(f=>f());
   b=BB.M;{const insU=U('Aparatos de medida','Osciloscopios de válvulas, todavía calientes. En las pantallas tiembla una línea verde, como un latido muy lento.');
   for(const[tx,list]of[[b.cx-4.4,[['osc_tek',-.25,.28,0],['osc_dumont',.35,.093,.2]]],[b.cx+4.4,[['osc_graph',-.3,.0142,-.15],['osc_310a',.3,1.15,.15]]]]){
@@ -899,26 +947,26 @@ const HINTS=[
  ['Ya tienes la llave de la corona. ¡Corre a la puerta principal!','La puerta principal es la puerta grande de roble del extremo izquierdo del pasillo. En el mapa, la raya de la izquierda del pasillo.']];
 let hintS=-1,hintL=0,stageT=0,nudged=-1;
 function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimateria. Métete en la cápsula derecha de la sala de la máquina para recuperar 6 años.';
-  if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Brillan en cian y están escondidas en muebles.';
+  if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Están dentro de cajas, maletas y baúles, y cambian de sitio en cada partida.';
   if(stage()<=1)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
 REG.moreHint=()=>{track('pista-etapa-'+stage()+'-'+(hintL+1),true);const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
 let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;track('etapa-'+st,true);return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
 function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,ludo:!!G.ludo,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
-  caps:[cap1,cap2,cap3].map(c=>c.visible),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
+  caps:[0,0,0],ch:CH.map(c=>c.k+(c.op?'!':'')),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
 setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(started&&!G.over)track('sale-etapa-'+stage()+'-min-'+Math.ceil(G.play/60),true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 {const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
 function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(3,6);if(G.ludo&&dl&&(sv.ludo===undefined||sv.doors[doors.indexOf(dl)]))dl.lock=null;if(G.ludo&&REG.keyG)REG.keyG.visible=false}G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
-  if(G.doll)dollHead.rotation.y=0;[cap1,cap2,cap3].forEach((c,i)=>c.visible=sv.caps[i]);if(G.bobina&&REG.bob)REG.bob();
+  if(G.doll)dollHead.rotation.y=0;if(sv.ch&&sv.ch.length===CH.length)CH.forEach((c,i)=>{const v=sv.ch[i];c.op=v.endsWith('!');c.k=v.replace('!','');if(c.op&&c.lid)c.lid.t=1});if(G.bobina&&REG.bob)REG.bob();
   const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
   if(sv.pos){P.x=sv.pos[0];P.z=sv.pos[1];P.yaw=sv.pos[2]||0;cam.position.set(P.x,EYE,P.z)}
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
-function setDif(e){EASY=e;try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
+function setDif(e){EASY=e;document.body.classList.toggle('nrm',!e);try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
 document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
-if(location.hash==='#dbg')window.__dbg={DRW,P,cam,drawerUse,BB,baulU,get target(){return target}};
+if(location.hash==='#dbg')window.__dbg={DRW,P,cam,drawerUse,BB,baulU,cols,doors,G,get target(){return target}};
 {const rs=recSummary();if(rs.f||rs.l){const e=document.createElement('p');e.className='crec';e.innerHTML=`Has descubierto <b>${rs.f}/${FINALES.length} finales</b> y <b>${rs.l}/${LOGROS.length} logros</b>.`;document.querySelector('#cover .cinfo').appendChild(e)}}
 const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
