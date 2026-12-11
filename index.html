@@ -246,8 +246,8 @@ const lW=light(b.x0+.9,b.cz,0xdfe8ff,1.0,10,1.8),lW2=light(b.cx+3,b.z0+1.2,0xe6e
  const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(pos,3));const dust=new T.Points(dg,new T.PointsMaterial({color:0xffffff,size:.025,transparent:true,opacity:.55,depthWrite:false}));scene.add(dust);
  anim.push(t=>{const a=dg.attributes.position.array;for(let i=0;i<n;i++){a[i*3+1]-=.0009;a[i*3]+=Math.sin(t*.3+i)*.0006;if(a[i*3+1]<0)a[i*3+1]=2.8}dg.attributes.position.needsUpdate=true})}
 const FOG0=new T.Color(0x04060b),FOGL=new T.Color(0x5f676e),BG0=new T.Color(0x04060b);let lk=0;
-anim.push(()=>{const inL=at(Math.floor(P.x/CS),Math.floor(P.z/CS))==='L'?1:0;if(!inL&&lk<.001){if(lk){lk=0;scene.fog.color.copy(FOG0);scene.background.copy(BG0);scene.fog.density=QL>=2?.11:.085;amb.intensity=.35}return}
-  lk+=(inL-lk)*.06;scene.fog.color.copy(FOG0).lerp(FOGL,lk);scene.background.copy(scene.fog.color);scene.fog.density=(QL>=2?.11:.085)*(1-lk)+.045*lk;amb.intensity=.35+lk*.4;amb.color.setHex(0x30385a).lerp(new T.Color(0xc8d0dc),lk);if(winMats[0])winMats[0].emissive.setHex(0x0a1428).lerp(new T.Color(0xe8f0ff),lk)});
+anim.push(()=>{const inL=at(Math.floor(P.x/CS),Math.floor(P.z/CS))==='L'?1:0;if(!inL&&lk<.001){if(lk){lk=0;scene.fog.color.copy(FOG0);scene.background.copy(BG0);scene.fog.density=QL>=2?.11:.085;amb.intensity=.35;flash.intensity=1.6}return}
+  lk+=(inL-lk)*.06;scene.fog.color.copy(FOG0).lerp(FOGL,lk);scene.background.copy(scene.fog.color);scene.fog.density=(QL>=2?.11:.085)*(1-lk)+.045*lk;amb.intensity=.35+lk*.4;flash.intensity=1.6*(1-.85*lk);amb.color.setHex(0x30385a).lerp(new T.Color(0xc8d0dc),lk);if(winMats[0])winMats[0].emissive.setHex(0x0a1428).lerp(new T.Color(0xe8f0ff),lk)});
 S(.12,0xfff0c0,b.cx,2.75,b.cz,{emi:0xffd890});
 
 /* Comedor */
