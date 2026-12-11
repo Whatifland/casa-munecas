@@ -588,7 +588,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    ['wooden_crate_02',8,29.4,Math.PI/2,'Caja de madera',.88,.6,.28],['cardboard_box_01',9,20.7,.6,'Caja de cartón',.85,.3,.3],
    ['old_military_crate',25,22.6,0,'Caja militar',.8,.92,.5],
    ['vintage_suitcase',35.3,21,0,'Maleta',.5,.4,.25],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
-    const c=chestSpot(t,'');if(fr<.7||n==='wooden_crate_01')fr=0;if(fr)c.lid={frac:fr,back:1};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid||undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
+    const c=chestSpot(t,'');if(fr)c.lid={frac:fr,back:1};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid||undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   RACKQ.forEach(f=>f());PQ.forEach(f=>f());
   b=BB.M;{const insU=U('Aparatos de medida','Osciloscopios de válvulas, todavía calientes. En las pantallas tiembla una línea verde, como un latido muy lento.');
