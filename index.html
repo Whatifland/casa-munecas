@@ -471,7 +471,7 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
       let axis='z',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;if(Math.abs(dx)>Math.abs(dz)){axis='x';fr=dx>=0?1:-1}else fr=dz>=0?1:-1}
       if(axis==='z'){H.set(cc.x,b.min.y,fr>0?b.min.z:b.max.z);ax='x';ang=-fr*1.2}else{H.set(fr>0?b.min.x:b.max.x,b.min.y,cc.z);ax='z';ang=fr*1.2}
       alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}}
-    else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.max.z:b.min.z);ax='y';ang=sd*fr*1.4}
+    else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
   g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.o=O.t||0;O.t=O.t||0;
   anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;const far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
