@@ -457,11 +457,11 @@ function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoad
   gl.load(`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userData.noRx=1;g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
   if(o.col&&MD[n]&&!o.p){let[w,d]=MD[n];if(o.s){w*=o.s;d*=o.s}if(Math.abs(Math.sin(o.ry||0))>.7)[w,d]=[d,w];cols.push([x-w/2,x+w/2,z-d/2,z+d/2])}
-  if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
+  if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.only){const rm=[];c.traverse(m=>{if(m.name&&/_0\d_/.test(m.name)&&!o.only.test(m.name))rm.push(m)});rm.forEach(m=>m.parent&&m.parent.remove(m));const bb=new T.Box3().setFromObject(c),cc=bb.getCenter(new T.Vector3());c.position.x-=cc.x;c.position.z-=cc.z}if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
 
 /* tapas y puertas reales de los modelos (nodos *_lid, *_top, *_door) */
 function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const sc=g.scale.x||1;
-  const box=o=>{const b=new T.Box3().setFromObject(o);b.min.sub(g.position).divideScalar(sc);b.max.sub(g.position).divideScalar(sc);return b};
+  const box=o=>{const b=new T.Box3().setFromObject(o);b.min.sub(g.position).divideScalar(sc).sub(c.position);b.max.sub(g.position).divideScalar(sc).sub(c.position);return b};
   const nodes=[];c.traverse(o=>{if(o.name&&o!==c)nodes.push(o)});const body=box(c),bc=body.getCenter(new T.Vector3());
   const key=n=>n.replace(/(lid|top|handle|clasp|latch|lock|loop|bottom|cloth)/g,'');const sel=new Set(),parts=[];
   for(const nd of nodes){const nm=nd.name.toLowerCase();let kind=/_lid(_|$)|_top(_|$)/.test(nm)?'lid':/_door\d*$/.test(nm)?'door':null;if(!kind)continue;
@@ -473,7 +473,7 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
       alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}}
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
-  g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.o=O.t||0;O.t=O.t||0;
+  g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.g=g;O.ins=new T.Vector3(bc.x,body.min.y+(body.max.y-body.min.y)*.22,bc.z).add(c.position);if(O.onReady)O.onReady();O.o=O.t||0;O.t=O.t||0;
   anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;const far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
 /* tapa que se abre (baúl): parte la malla por altura y la gira sobre la bisagra */
 function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);bb.min.sub(g.position);bb.max.sub(g.position);
@@ -487,6 +487,20 @@ function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorl
     m.visible=false;const ui=uses.indexOf(m);if(ui>=0)uses.splice(ui,1)}
   L.piv=piv;L.o=L.t||0;L.t=L.t||0;anim.push(()=>{L.o+=(L.t-L.o)*.12;piv.rotation.x=L.o*(L.back>0?1.25:-1.25)})}
 
+
+/* lo que hay dentro de cada caja se ve */
+function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){c.vis=1;return}const G0=new T.Group();G0.position.copy(O.ins);O.g.add(G0);c.vis=G0;const k=c.k,M=(col,o={})=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.8},o));
+  const add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);G0.add(m);return m};
+  if(k==='cap'){const cp=add(new T.CylinderGeometry(.035,.035,.13,14),capMat(),0,.04,0,0,0,Math.PI/2);c.capM=cp;const gl=new T.PointLight(0x00eaff,.8,1.2,2);gl.position.y=.15;G0.add(gl);c.capL=gl}
+  else if(k[0]==='n'){add(new T.BoxGeometry(.21,.003,.15),M(0xe9e0c8,{roughness:.95}),0,.005,0,0,.35,0);if(k==='n3'||k==='n6'){add(new T.BoxGeometry(.13,.004,.09),M(0x8a7a62),.04,.01,.02,0,-.2,0)}}
+  else if(k==='t0'){const br=M(0x7a4a2a);add(new T.SphereGeometry(.07,12,10),br,0,.07,0);add(new T.SphereGeometry(.05,12,10),br,0,.16,.01);for(const sx of[-1,1])add(new T.SphereGeometry(.02,8,6),br,sx*.04,.2,.01)}
+  else if(k==='t1'){const cs=[0xd23a3a,0x2f7fd0,0x3bb04a,0xe0c030,0xffffff];cs.forEach((cl,i)=>add(new T.SphereGeometry(.018,10,8),M(cl,{roughness:.2,metalness:.1}),(i-2)*.04,.018,(i%2)*.04-.02))}
+  else if(k==='t2'){add(new T.BoxGeometry(.14,.07,.1),M(0x6b3b2a),0,.035,0);add(new T.CylinderGeometry(.03,.03,.01,16),M(0xd8c28a,{metalness:.6,roughness:.3}),0,.075,0)}
+  else if(k==='s1'){add(new T.CylinderGeometry(.03,.03,.16,10,1,true),M(0x999999,{metalness:.7,roughness:.3,wireframe:true}),0,.08,0);const hd=add(new T.SphereGeometry(.05,12,10),M(0xf0dccb),0,.2,0);add(new T.ConeGeometry(.05,.08,10),M(0xc02040),0,.27,0);c.jack=hd}
+  else if(k==='e1'){add(new T.TorusGeometry(.04,.012,8,16),M(0xe06aa0),0,.01,0,Math.PI/2,0,0)}
+  if(k==='s1'){G0.scale.y=.1;let t0=performance.now();const f=()=>{const tt=(performance.now()-t0)/1000;G0.scale.y=Math.min(1.3,.1+tt*8)-(tt>.15?Math.sin((tt-.15)*20)*.15*Math.exp(-(tt-.15)*3):0);if(tt<2)requestAnimationFrame(f)};f()}
+  if(k==='cap'&&c.op){/* ya cogida */}
+}
 /* contenido de cajas */
 const CNOTE=['Un dibujo infantil: cuatro niños de la mano y una mujer muy alta detrás. Alguien ha tachado la cara de la mujer.',
  'Una carta sin enviar: «Mamá, aquí nos dan leche caliente todas las noches. Después tengo mucho sueño. Laia».',
@@ -508,10 +522,10 @@ function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floo
   const ks=['cap','cap','cap',...sh(CNOTE.map((_,i)=>'n'+i)).slice(0,5),...CTOY.map((_,i)=>'t'+i),...CSCARE.map((_,i)=>'s'+i)].slice(0,CH.length);
   let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
 function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})[k[0]][i]}
-function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid)c.lid.t=1;const pre=c.base?c.base+' ':'';
+function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid){c.lid.t=1;chVis(c)}const pre=c.base?c.base+' ':'';
   if(c.op)return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)));
   c.op=true;creak(.05);
-  if(c.k==='cap'){G.cap++;G.caps++;inv();track('capsula',false);show(c.t,pre+'Dentro brilla una cápsula cian. Pone ANTIMATERIA. Te la guardas.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
+  if(c.k==='cap'){setTimeout(()=>{if(c.capM){c.capM.visible=false;c.capL.intensity=0}},1500);G.cap++;G.caps++;inv();track('capsula',false);show(c.t,pre+'Dentro brilla una cápsula cian. Pone ANTIMATERIA. Te la guardas.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
   else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
   if(CH.every(x=>x.op)&&addRec('l-cajas')){track('logro-cajas');setTimeout(()=>alertMsg('🏅 Logro: Rebuscadora',3000),1500)}}
 
@@ -618,7 +632,13 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('Chandelier_03',b.cx,3,b.cz);
   b=BB.D;{const mU=U('Mesilla','Dentro hay una foto de un bebé y una pulsera de hospital diminuta con un nombre: «Sophie».');prop('ClassicNightstand_01',b.x1-4.4,0,b.z0+.3,{use:mU,dr:{t:'Cajón de la mesilla',rows:[[.60,.80,1]],fx:{0:()=>show(mU.t,mU.p)}}})}cols.push([b.x1-4.7,b.x1-4.1,b.z0,b.z0+.55]);
   prop('GothicBed_01',b.x1-3,0,b.z0+1.07,{use:bedU});
-  {const A={};armU.lid=A;prop('GothicCabinet_01',b.x1-.47,0,b.cz+1.5,{ry:-Math.PI/2,use:armU,opn:A})}
+  {const A={};armU.lid=A;const AG=prop('GothicCabinet_01',b.x1-.47,0,b.cz+1.5,{ry:-Math.PI/2,use:armU,opn:A});
+   const rod=new T.Mesh(new T.CylinderGeometry(.012,.012,1.4,8),new T.MeshStandardMaterial({color:0x8a7a5a,metalness:.6,roughness:.4}));rod.rotation.z=Math.PI/2;rod.position.set(0,2.05,0);AG.add(rod);
+   for(const[dx,col,len,sh]of[[-.5,0x2b1d2e,.68,.19],[-.38,0x5a1f2a,.64,.17],[.36,0xc98aa0,.58,.15],[.5,0x2fa0c8,.55,.16]]){const dr=new T.Group();dr.position.set(dx,2.04,0);AG.add(dr);
+     const hg=new T.Mesh(new T.TorusGeometry(.03,.004,6,12,Math.PI),new T.MeshStandardMaterial({color:0x777777,metalness:.7}));hg.position.y=.01;dr.add(hg);
+     const body=new T.Mesh(new T.CylinderGeometry(.06,sh,len,12,1,true),new T.MeshStandardMaterial({color:col,roughness:.95,side:T.DoubleSide}));body.scale.z=.35;body.position.y=-.06-len/2;dr.add(body);
+     anim.push(t=>{dr.rotation.x=Math.sin(t*.7+dx*9)*.02})}
+   for(const[dz,col]of[[-.3,0x6b2a2a],[.25,0x2a2a2a]]){const sh=new T.Mesh(new T.BoxGeometry(.12,.06,.22),new T.MeshStandardMaterial({color:col,roughness:.5}));sh.position.set(dz,.36,.02);AG.add(sh)}}
   prop('GothicCommode_01',b.x0+.3,0,b.z0+1.6,{ry:Math.PI/2,use:tocU,dr:{t:'Cajón del tocador',rows:[[.12,.34,1],[.37,.59,1],[.62,.84,2]],fx:{3:()=>show(tocU.t,tocU.p)}}});
  prop('radio',b.x0+.3,1.212,b.z0+1.85,{s:.2,ry:Math.PI/2+.15,use:U('Radio antigua','',()=>{noise(1.6,.05,900);show('Radio antigua','Giras el dial. Entre interferencias, una voz de mujer tararea una nana… y dice tu nombre. Luego, solo ruido.')})});
   prop('ornate_mirror_01',b.x0+.02,1.95,b.z0+1.6,{ry:Math.PI/2,use:mirU});
@@ -633,14 +653,14 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
 
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
-   ['vintage_suitcase',11.35,2.55,0,'Maleta',.5,.85,.3],['wooden_crate_01',2.9,3.0,0,'Caja de madera',0,.42,.22],
-   ['wooden_crate_02',17.1,11,0,'Caja de madera',.88,.3,.6],['vintage_suitcase',31,3.1,Math.PI,'Maleta',.5,.85,.3],
-   ['vintage_suitcase',35.3,11.2,0,'Maleta',.5,.85,.3],['wooden_crate_02',45.2,10.9,0,'Caja de madera',0,.28,.6],
-   ['wooden_crate_01',19.2,17.4,0,'Caja de madera',.88,.42,.22],['wooden_crate_01',34,14.5,0,'Caja de madera',0,.42,.22],['vintage_suitcase',44.6,17.3,0,'Maleta',.5,.85,.3],
+   ['vintage_suitcase',11.35,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',2.9,3.0,0,'Caja de madera',0,.42,.22],
+   ['wooden_crate_02',17.1,11,0,'Caja de madera',.88,.3,.6],['vintage_suitcase',31,3.1,Math.PI,'Maleta',.5,.45,.3],
+   ['vintage_suitcase',35.3,11.2,0,'Maleta',.5,.45,.3],['wooden_crate_02',45.2,10.9,0,'Caja de madera',0,.28,.6],
+   ['wooden_crate_01',19.2,17.4,0,'Caja de madera',.88,.42,.22],['wooden_crate_01',34,14.5,0,'Caja de madera',0,.42,.22],['vintage_suitcase',44.6,17.3,0,'Maleta',.5,.45,.3],
    ['wooden_crate_02',8,29.4,Math.PI/2,'Caja de madera',.88,.6,.28],['wooden_crate_01',9,20.5,0,'Caja de madera',0,.42,.22],
    ['old_military_crate',25,22.6,0,'Caja militar',.8,.92,.5],
-   ['vintage_suitcase',35.3,21,0,'Maleta',.5,.85,.3],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
-    const c=chestSpot(t,'');c.lid={};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),opn:c.lid});cols.push([x-hw,x+hw,z-hd,z+hd])}
+   ['vintage_suitcase',35.3,21,0,'Maleta',.5,.45,.3],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
+    const c=chestSpot(t,'');c.lid={};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   RACKQ.forEach(f=>f());PQ.forEach(f=>f());
   b=BB.M;{const insU=U('Aparatos de medida','Osciloscopios de válvulas, todavía calientes. En las pantallas tiembla una línea verde, como un latido muy lento.');
