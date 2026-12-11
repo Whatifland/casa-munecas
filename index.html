@@ -113,7 +113,7 @@ body.nrm #goal,body.nrm #hint{display:none!important}#mimg{display:none;width:10
 <div id="fx"></div>
 <div id="intro" style="display:none;position:fixed;inset:0;background:#000;z-index:60;cursor:pointer"><video id="introV" src="video/intro.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><div style="position:absolute;right:20px;bottom:16px;color:#fff9;font:14px sans-serif">Clic o espacio para saltar</div></div><div id="scare"><video id="sv" playsinline preload="auto"></video><div id="skipv">Clic o espacio para continuar</div><img id="sface" src="img/niebla_cara.jpg" alt=""></div>
 <div id="fade"><span id="fadeT"></span></div>
-<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Estás encerrada en la casa de la señora Niebla. Abre todo, encuentra las llaves y escapa sin que te vea. Si te atrapa, te roba años.</p><div class="cact"><div id="dif" role="radiogroup" aria-label="Dificultad"><button type="button" data-e="1">Fácil</button><button type="button" data-e="0" title="Sin pistas ni objetivos">Normal</button></div><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · toca las cosas para abrirlas<br>Si corres cerca de la señora Niebla, te oye.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0). «Vintage Ornamental Skeleton Key», de DOM, en Sketchfab (CC BY 4.0). La foto de Chicago 1893 es una recreación de ficción hecha con IA</small></div></div></div>
+<div id="cover"><button id="cFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><div class="chero"><div class="ctop"><h1>LA CASA <br class="m">DE LAS <br class="m">MUÑECAS</h1><div class="univ"><span>del universo</span><img src="img/logo_wil.png" alt="WhatifLand" onerror="this.replaceWith('WhatifLand')"></div></div></div><div class="cinfo"><p class="cdesc">Estás encerrada en la casa de la señora Niebla. Abre todo, encuentra las llaves y escapa sin que te vea. Si te atrapa, te roba años.</p><div class="cact"><div id="dif" role="radiogroup" aria-label="Dificultad"><button type="button" data-e="1">Fácil</button><button type="button" data-e="0" title="Sin pistas ni objetivos">Normal</button></div><button id="play" disabled>Cargando…</button><button class="lk" data-t="cHow">Cómo se juega</button><button class="lk" data-t="cCred">Créditos</button></div><div class="cpan"><p class="keys" id="cHow" hidden>Ordenador: WASD o flechas para andar · clic y ratón para mirar · Mayús correr · E usar o esconderse · M música · P pausa<br>Móvil: joystick con el pulgar izquierdo · arrastra a la derecha para mirar · toca las cosas para abrirlas<br>Si corres cerca de la señora Niebla, te oye.</p><small id="cCred" hidden>Prototipo 3D · música: «Here You Are (Scary)», BSO de WhatifLand<br>Modelos: Poly Haven (CC0) · «Cursed Porcelain Doll – Antique Horror Prop» de Pigcraft, «Teddy bear» de firmasyahh y «Rocking horse» de Dmytro Nikonov, «Tektronix RM565 Oscilloscope» de Thusko, «DuMont Lab Oscilloscope» de eastcoastinteractive, «oscillograph» de maxdragonn y «Oscillscope310a» de hughzey3, «Vintage radio» de Loïc, «Server - Mainframe Model» de Ahmed Kassem, «IBM 1401 - Mainframe» de museudocomputador, en Sketchfab (CC BY 4.0). «Vintage Ornamental Skeleton Key», de DOM, en Sketchfab (CC BY 4.0). Cuarto de Sophie: «Pink bedroom» de dasy444, «Cat-Lover Girls Room» de mysticalzelda, «Toy Box» de Hayley Jacka, «ABC Cube Toy» y «Toy Dog with Wheels» de 99 NAMES, «Wooden Toy Train with Trailer» de JaaLyy y «Penguin Alarm Clock» de ellieharrodine, en Sketchfab (CC BY 4.0). La foto de Chicago 1893 es una recreación de ficción hecha con IA</small></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -426,8 +426,9 @@ function pic(k,x,z,ry,y=1.45){const m=M(new T.PlaneGeometry(.42,.32),0,x,y+(Math
 const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
 const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
 function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?(REG.label?`${REG.label} · cargando ${mLoaded}/${mTotal}`:`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`):(REG.label||'Entrar')}
+const M2=new Set(['pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
 function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
-  gl.load(`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
+  gl.load(M2.has(n)?`m2/${n}.glb`:`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userData.noRx=1;g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
   if(o.col&&MD[n]&&!o.p){let[w,d]=MD[n];if(o.s){w*=o.s;d*=o.s}if(Math.abs(Math.sin(o.ry||0))>.7)[w,d]=[d,w];cols.push([x-w/2,x+w/2,z-d/2,z+d/2])}
   if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.only){const rm=[];c.traverse(m=>{if(m.name&&/_0\d_/.test(m.name)&&!o.only.test(m.name))rm.push(m)});rm.forEach(m=>m.parent&&m.parent.remove(m));const bb=new T.Box3().setFromObject(c),cc=bb.getCenter(new T.Vector3());c.position.x-=cc.x;c.position.z-=cc.z}if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
@@ -555,7 +556,7 @@ function dItem(kind,tray,w,dp){const it=new T.Group();if(kind==='head'){const h=
   it.position.set((Math.random()-.5)*w*.3,.012,-dp*.45);tray.add(it)}
 function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);
   bb.min.sub(g.position);bb.max.sub(g.position);let mm=null;c.traverse(m=>{if(!mm&&m.isMesh)mm=m.material});const fMat=mm||drwMat;const W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2;let k=0;
-  for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006);g.add(dg);
+  for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx+(spec.ox||0)*W-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006);g.add(dg);
     const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),fMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
     const dp=Math.min(D*.75,.42),tray=new T.Group();{const cb=new T.Mesh(new T.BoxGeometry(cw*.97,.014,Math.min(D*.75,.42)+.01),fMat);cb.position.set(x,yc+hh*.47,bb.max.z-Math.min(D*.75,.42)/2);g.add(cb);const bk=new T.Mesh(new T.BoxGeometry(cw*.97,hh*.95,.014),fMat);bk.position.set(x,yc,bb.max.z-Math.min(D*.75,.42)-.01);g.add(bk)}tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
     for(const[gw,gh,gd,px,py,pz]of[[tw,.012,dp,0,0,-dp/2],[.012,hh*.55,dp,-tw/2,hh*.27,-dp/2],[.012,hh*.55,dp,tw/2,hh*.27,-dp/2],[tw,hh*.55,.012,0,hh*.27,-dp]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),drwIn);m.position.set(px,py,pz);tray.add(m)}
@@ -595,27 +596,6 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* baldas de flor sobre la cama y la mesilla */
   for(const[x,y,c]of[[5.1,1.95,PK],[5.75,2.2,LI],[6.45,1.85,PK]]){const sh=new T.Mesh(new T.CylinderGeometry(.26,.26,.03,6),c);sh.scale.z=.55;sh.position.set(x,y,b.z0+.14);scene.add(sh);const g=grp(x,b.z0+.12,0);g.position.y=y+.015;books(g,-.15,.12,0,0,.14,bookU,.18)}
 
-  /* cama de niña */
-  {const g=grp(7.38,b.z0,0),duv=ctex((c,w,h)=>{c.fillStyle='#fbeef3';c.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,r=3+Math.random()*4;c.fillStyle=['#e98bb0','#b993de','#f4c0d4','#9fc8ef'][i%4];for(let k=0;k<5;k++){c.beginPath();c.arc(x+Math.cos(k*1.26)*r,y+Math.sin(k*1.26)*r,r*.7,0,7);c.fill()}c.fillStyle='#fff3a8';c.beginPath();c.arc(x,y,r*.5,0,7);c.fill()}},2,2);
-   const DV=new T.MeshStandardMaterial({map:duv,roughness:.9});
-   for(const[x,z]of[[-.47,.08],[.47,.08],[-.47,1.97],[.47,1.97]])bx(g,.06,.14,.06,WH,x,0,z,bedU);
-   bx(g,1.04,.28,2.0,LI,0,.12,1.02,bedU);bx(g,.96,.2,1.92,WH,0,.4,1.02,bedU);
-   bx(g,1.0,.07,1.36,DV,0,.58,1.3,bedU);for(const sd of[-1,1])bx(g,.03,.3,1.36,DV,sd*.515,.33,1.3,bedU);bx(g,1.06,.3,.03,DV,0,.33,1.99,bedU);
-   const pil=bx(g,.62,.12,.36,lac(0xffffff),0,.58,.3,bedU);pil.scale.set(1,1,1);
-   bx(g,1.08,.95,.06,PK,0,0,.03,bedU);{const top=new T.Mesh(new T.CylinderGeometry(.54,.54,.06,24,1,false,0,Math.PI),PK);top.rotation.set(Math.PI/2,0,Math.PI/2);top.scale.set(1,1,.35);top.position.set(0,.95,.03);g.add(top);top.userData.use=bedU;uses.push(top)}
-   bx(g,1.08,.62,.06,PK,0,0,2.03,bedU);
-   prop('teddy',7.2,.62,b.z0+.45,{s:.11,ry:.5,use:teddyU});
-   /* banderines */
-   for(let i=0;i<7;i++){const t=new T.Mesh(new T.ConeGeometry(.07,.16,3),BM[i]);t.rotation.x=Math.PI;t.position.set(6.95+i*.14,2.05-Math.sin(i/6*Math.PI)*.08,b.z0+.03);t.scale.z=.15;scene.add(t)}
-   cols.push([6.86,7.92,b.z0,b.z0+2.08])}
-
-  /* mesilla con dos cajones */
-  {const g=grp(6.45,b.z0+.22,0),c=new T.Group();g.add(c);bx(c,.42,.05,.36,PK,0,0,0);bx(c,.46,.55,.4,WH,0,.05,-.01);
-   addDrawers(g,c,{t:'Cajón',rows:[[.12,.55,1],[.55,.97,1]],quiet:1,w:.9});
-   C(.04,.06,.2,WH,-.1,.6,0,{p:g});const sh=C(.07,.12,.14,PK2,-.1,.8,0,{p:g});sh.material=new T.MeshLambertMaterial({color:0xf8d0dd,emissive:0x6a4048});
-   S(.045,0xf7c9d8,.1,.645,.05,{p:g,use:U('Despertador','')});bx(g,.16,.03,.22,BM[1],.08,.6,-.06,bookU);
-   cols.push([6.2,6.7,b.z0,b.z0+.44])}
-
   /* armario de dos puertas (pared este): se abre, y dentro te puedes esconder */
   {const A={t:0,o:0};armU.lid=A;const g=grp(b.x1-.3,5.15,-Math.PI/2),W=1.3,Hh=2.15,D=.58,t=.025;
    const armDoor=U('Armario','',()=>{A.t=A.t?0:1;creak(.05)});
@@ -626,73 +606,41 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      anim.push(()=>{dr.rotation.x=Math.sin(performance.now()/1400+dx*9)*.015*A.o})}
    for(const[x,col]of[[-.3,0xf06a90],[-.15,0xfafafa],[.25,0xb07ad0]])bx(g,.12,.07,.24,lac(col),x,.08,.02,armU);
    bx(g,.4,.25,.3,PK2,.3,1.83,0,armU);
-   const doors=[];for(const sd of[-1,1]){const piv=new T.Group();piv.position.set(sd*W/2,.08,D/2+(sd>0?.004:0));g.add(piv);const dw=W/2+.004;
+   const doors=[];for(const sd of[-1,1]){const piv=new T.Group();piv.position.set(sd*W/2,.08,D/2);g.add(piv);const dw=W/2-.005;
      bx(piv,dw,Hh-.1,.025,sd<0?PK2:PK2,-sd*dw/2,0,.0125,armDoor);bx(piv,dw-.12,Hh-.4,.006,WH,-sd*dw/2,.15,.028,armDoor);
      const hd=C(.012,.012,.28,0xd0b070,-sd*(dw-.06),1.0,.05,{p:piv});hd.material=new T.MeshStandardMaterial({color:0xd8c080,metalness:.7,roughness:.3});hd.userData.use=armDoor;uses.push(hd);
-     if(sd>0){const mr=new T.Mesh(new T.CircleGeometry(.2,28),new T.MeshLambertMaterial({color:0xb8ccd8,emissive:0x2a3640}));mr.scale.y=1.8;mr.position.set(-dw/2,1.15,.033);piv.add(mr);mr.userData.use=mirU;uses.push(mr)}
+     if(sd>0){const mr=new T.Mesh(new T.CircleGeometry(.2,28),new T.MeshStandardMaterial({color:0xcfe0ea,roughness:.08,metalness:.85}));mr.scale.y=1.8;mr.position.set(-dw/2,1.15,.033);piv.add(mr);mr.userData.use=mirU;uses.push(mr)}
      doors.push([piv,sd])}
    anim.push(()=>{A.o+=(A.t-A.o)*.12;for(const[p,sd]of doors)p.rotation.y=sd*1.75*A.o});
    cols.push([b.x1-.62,b.x1,4.48,5.82])}
 
-  /* sinfonier (pared sur) */
-  {const g=grp(7.42,b.z1-.24,Math.PI),c=new T.Group();g.add(c);bx(c,.52,.06,.4,PK,0,0,0);bx(c,.56,1.26,.44,WH,0,.06,-.01);
-   addDrawers(g,c,{t:'Cajón',rows:[[.08,.23,1],[.23,.38,1],[.38,.53,1],[.53,.68,1],[.68,.83,1],[.83,.98,1]],quiet:1,w:.9});
-   const mb=bx(g,.2,.11,.14,PK,.1,1.32,0,U('Caja de música',''));bx(g,.21,.02,.15,LI,.1,1.43,0,mb.userData.use);
-   bx(g,.14,.18,.02,WH,-.14,1.32,-.12,U('Foto',''));
-   cols.push([7.14,7.7,b.z1-.48,b.z1])}
-
-  /* escritorio bajo la ventana, con cajonera rosa y silla */
-  {const g=grp(b.x0+.3,5.0,Math.PI/2),W=1.25,D=.58;const desk=U('Escritorio','');
-   bx(g,W,.035,D,WH,0,.71,0,desk);bx(g,.03,.71,D-.04,WH,-W/2+.03,0,0,desk);
-   const c=new T.Group();c.position.x=W/2-.2;g.add(c);bx(c,.36,.05,D-.06,PK,0,0,0);bx(c,.38,.66,D-.04,WH,0,.05,-.01);
-   addDrawers(g,c,{t:'Cajón',rows:[[.1,.4,1],[.4,.7,1],[.7,.98,1]],quiet:1,w:.9});
-   /* cosas encima */
-   C(.05,.06,.02,WH,-.42,.745,-.12,{p:g});const arm=C(.01,.01,.36,0xf0f0f0,-.42,.765,-.12,{p:g});const sh2=new T.Mesh(new T.ConeGeometry(.09,.13,16,1,true),new T.MeshLambertMaterial({color:0xf3a9c2,emissive:0x5a2838,side:T.DoubleSide}));sh2.position.set(-.38,1.12,-.08);sh2.rotation.z=.4;g.add(sh2);
-   const cup=C(.035,.035,.1,0xb993de,-.2,.745,-.18,{p:g,use:desk});for(let i=0;i<5;i++){const pc=C(.005,.005,.15,BC[i],-.2+(Math.random()-.5)*.03,.8,-.18+(Math.random()-.5)*.03,{p:g});pc.rotation.z=(Math.random()-.5)*.3}
-   bx(g,.3,.01,.21,lac(0xffffff),.02,.745,.05,desk).rotation.y=.2;bx(g,.3,.012,.21,lac(0xf8f0e0),.05,.75,.06,desk).rotation.y=-.1;
-   const sg=grp(0,0,0,g);sg.position.set(.42,.745,-.15);books(sg,-.1,.12,0,0,.2,bookU,.22);
-   cols.push([b.x0,b.x0+.6,4.37,5.63])}
-  {const g=grp(b.x0+.98,4.85,Math.PI/2+.35);g.userData.noRx=0;const su=U('Silla','');
-   C(.21,.21,.06,0xffffff,0,.44,0,{p:g,use:su});bx(g,.4,.36,.05,PK,0,.52,-.2,su);C(.025,.025,.42,0xcccccc,0,.03,0,{p:g,use:su});
-   for(let k=0;k<5;k++){const l=bx(g,.03,.025,.26,lac(0xdddddd),0,.02,0,su);l.position.set(Math.sin(k*1.257)*.13,.03,Math.cos(k*1.257)*.13);l.rotation.y=k*1.257}
-   cols.push([b.x0+.78,b.x0+1.18,4.65,5.05])}
-
-  /* mueble bajo con cestas (pared oeste) */
-  {const g=grp(b.x0+.19,3.2,Math.PI/2),W=1.35,Hh=.68,D=.38,t=.025;
-   bx(g,W,Hh,.01,WH,0,0,-D/2+.005,toyU2);for(const x of[-W/2+t/2,W/2-t/2,-.225,.225])bx(g,t,Hh,D,WH,x,0,0,toyU2);for(const y of[0,.34,Hh-t])bx(g,W,t,D,WH,0,y,0,toyU2);
-   for(const[i,cl]of[[0,0xf3a9c2],[1,0xc9aee6],[2,0xf9e3a8]]){bx(g,.38,.26,.3,lac(cl),-.45+i*.45,.03,.01,toyU2);bx(g,.36,.27,.3,lac(0xf0ece6),-.45+i*.45,.37,.01,bookU)}
-   books(g,-.62,-.25,.37,0,.26,bookU,.28);
-   /* conejito de peluche */
-   const bn=grp(-.35,0,0,g);bn.position.y=Hh;S(.1,0xf4f0f0,0,.1,0,{p:bn,use:U('Peluche','')});S(.07,0xf4f0f0,0,.24,.01,{p:bn,use:U('Peluche','')});for(const sx of[-1,1]){const e=C(.02,.025,.14,0xf4f0f0,sx*.03,.29,0,{p:bn});e.rotation.z=-sx*.2}
-   prop('rubber_duck_toy',b.x0+.2,Hh,3.55,{s:.8,ry:1.5,use:U('Patito','')});
-   cols.push([b.x0,b.x0+.4,2.5,3.9])}
-
-  /* baúl de juguetes (aquí está la llave): se abre y se ve lo que hay */
-  {const g=grp(2.95,b.z1-.25,Math.PI),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
-   const stx=new T.MeshStandardMaterial({roughness:.6,map:ctex((c,w,h)=>{c.fillStyle='#f3a9c2';c.fillRect(0,0,w,h);c.fillStyle='#fff6fb';for(let i=0;i<14;i++){const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*6;c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5,rr=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill()}})});
-   bx(g,.8,.04,.44,PK,0,0,0,toyU);bx(g,.8,.44,.03,stx,0,.04,.205,toyU);bx(g,.8,.44,.03,stx,0,.04,-.205,toyU);for(const sd of[-1,1])bx(g,.03,.44,.44,stx,sd*.385,.04,0,toyU);
-   const piv=new T.Group();piv.position.set(0,.48,-.22);g.add(piv);bx(piv,.84,.05,.46,LI,0,0,.23,toyU);bx(piv,.14,.02,.03,lac(0xf9f6f3),0,.01,.46,toyU);
-   anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.x=-1.25*O.o});
-   cols.push([2.53,3.37,b.z1-.48,b.z1])}
-
-  /* casita de muñecas */
-  {const g=grp(6.55,b.z1-.24,Math.PI);const du=U('Casa de muñecas','');
-   bx(g,.62,.02,.34,WH,0,0,0,du);bx(g,.62,.02,.34,WH,0,.3,0,du);bx(g,.62,.62,.02,lac(0xf8e0ea),0,0,-.16,du);for(const sd of[-1,1])bx(g,.02,.62,.34,WH,sd*.3,0,0,du);bx(g,.02,.3,.34,WH,0,0,0,du);
-   for(const sd of[-1,1]){const rf=bx(g,.4,.025,.38,PK,0,0,0,du);rf.position.set(sd*.16,.74,0);rf.rotation.z=-sd*.62}bx(g,.6,.25,.02,lac(0xf8e0ea),0,.62,-.16,du);
-   for(const[x,y]of[[-.15,.02],[.12,.02],[-.1,.32]]){S(.035,0xf0dccb,x,y+.16,.05,{p:g,use:du});C(.03,.05,.12,[0xe07aa0,0x7ab0e0,0xf0d060][Math.random()*3|0],x,y,.05,{p:g,use:du})}
-   bx(g,.12,.08,.1,BM[4],.15,.32,0,du);
-   cols.push([6.22,6.88,b.z1-.44,b.z1])}
-
-  /* alfombra mullida, puf, mesita de té y juguetes por el suelo */
+  /* ===== muebles y juguetes de galería (Sketchfab, CC BY) ===== */
+  prop('pb_bed',6.9,0,2.99,{use:bedU});cols.push([5.97,7.83,b.z0,3.98]);
+  prop('teddy',6.55,.5,2.55,{s:.11,ry:.5,use:teddyU});
+  for(let i=0;i<7;i++){const t=new T.Mesh(new T.ConeGeometry(.07,.16,3),BM[i]);t.rotation.x=Math.PI;t.position.set(6.45+i*.14,2.15-Math.sin(i/6*Math.PI)*.08,b.z0+.03);t.scale.z=.15;scene.add(t)}
+  prop('pb_night',5.62,0,b.z0+.2,{use:U('Mesilla',''),dr:{t:'Cajón',rows:[[.56,.72,1],[.74,.9,1]],quiet:1,w:.72}});cols.push([5.36,5.88,b.z0,b.z0+.4]);
+  prop('penguin',5.66,.7,b.z0+.2,{ry:.35,use:U('Despertador','')});
+  const deskU=U('Escritorio','');
+  prop('pb_desk',b.x0+.26,0,5.0,{ry:Math.PI/2,use:deskU,dr:{t:'Cajón',rows:[[.3,.52,1],[.55,.78,1]],quiet:1,w:.32,ox:.3}});cols.push([b.x0,b.x0+.5,4.45,5.55]);
+  prop('cat_laptop',b.x0+.24,.86,5.12,{ry:Math.PI/2,use:U('Ordenador','')});
+  prop('pb_chair',b.x0+.85,0,4.95,{ry:-Math.PI/2,use:U('Silla','')});cols.push([b.x0+.62,b.x0+1.08,4.72,5.18]);
+  /* caja de juguetes: la tapa se abre, y dentro está la llave */
+  {const g=grp(2.95,b.z1-.27,Math.PI),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
+   prop('tb_base',0,0,0,{p:g,use:toyU});const piv=new T.Group();piv.position.set(0,.4617,-.2225);g.add(piv);prop('tb_lid',0,-.4617,.2225,{p:piv,use:toyU});
+   anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.x=-1.3*O.o});cols.push([2.53,3.37,b.z1-.52,b.z1])}
+  prop('cat_dresser',7.35,0,b.z1-.29,{ry:Math.PI,use:U('Cómoda',''),dr:{t:'Cajón',rows:[[.12,.32,1],[.33,.53,1],[.54,.74,1],[.75,.95,1]],quiet:1,w:.86}});cols.push([6.88,7.82,b.z1-.6,b.z1]);
+  prop('doll',7.15,.83,b.z1-.3,{s:.28,ry:Math.PI,use:shelfU});
+  prop('tb_bear',b.x0+.32,0,3.25,{ry:Math.PI/2,use:U('Peluche','')});cols.push([b.x0,b.x0+.6,2.95,3.55]);
+  prop('tb_basket',b.x0+.4,0,2.65,{ry:.3,use:toyU2});
+  /* alfombra con merienda de juguete, tren, perrito, cubos y pelota */
   {const rug=new T.Mesh(new T.CircleGeometry(1.25,40),new T.MeshLambertMaterial({map:ctex((c,w,h)=>{c.fillStyle='#d9c9ea';c.fillRect(0,0,w,h);for(let i=0;i<5000;i++){c.fillStyle=`rgba(${Math.random()<.5?255:150},${Math.random()<.5?255:130},255,${Math.random()*.25})`;c.fillRect(Math.random()*w,Math.random()*h,2,1+Math.random()*3)}})}));rug.rotation.x=-Math.PI/2;rug.position.set(5.0,.006,5.3);scene.add(rug)}
-  {const pf=C(.26,.26,.36,0x9d6fd0,5.95,0,6.45,{use:U('Puf','')});pf.material=lac(0x9d6fd0);bx(scene,.3,.02,.2,lac(0xfdf8ef),5.95,.36,6.45,bookU).rotation.y=.4;cols.push([5.7,6.2,6.2,6.7])}
-  {C(.34,.34,.03,0xffffff,4.2,.4,6.0,{use:U('Mesita','')}).material=WH;C(.04,.06,.4,0xffffff,4.2,0,6.0).material=WH;prop('tea_set_01',4.2,.43,6.0,{s:.7,use:U('Juego de té','')});
-   for(const[x,z]of[[3.72,6.0],[4.68,6.0]]){const st=C(.13,.13,.26,0xf3a9c2,x,0,z,{use:U('Taburete','')});st.material=PK}cols.push([3.85,4.55,5.65,6.35])}
+  prop('tea_set_01',4.55,.006,5.75,{s:.7,use:U('Juego de té','')});
+  prop('train',5.55,0,6.15,{ry:.5,use:U('Tren','')});
+  prop('toy_dog',5.7,0,4.55,{ry:2.3,use:U('Perrito','')});
+  prop('abc',4.25,0,6.75,{ry:.3,use:U('Cubos','')});
+  prop('tb_ball',4.35,0,4.45,{use:U('Balón','')});
   const horse=prop('rocking_horse',3.15,0,6.85,{s:.2,ry:Math.PI/2,use:U('Caballito','')});anim.push(t=>horse.rotation.z=Math.sin(t*1.5)*.1);cols.push([2.7,3.6,6.4,7.3]);
-  {const ball=S(.11,0xf06a90,4.95,.11,4.4,{use:U('Balón','')});ball.material=new T.MeshStandardMaterial({roughness:.4,map:ctex((c,w,h)=>{c.fillStyle='#f06a90';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.fillRect(0,h*.42,w,h*.16);c.fillStyle='#7ab0e0';c.fillRect(0,h*.2,w,h*.08);c.fillRect(0,h*.72,w,h*.08)})})}
-  for(let i=0;i<7;i++){bx(scene,.09,.09,.09,BM[(i*3)%BM.length],5.35+(i%3)*.12+(Math.random()-.5)*.05,i>4?.09:0,5.55+Math.floor(i/3)*.13,toyU2).rotation.y=Math.random()}
-  prop('rubber_duck_toy',5.55,0,4.85,{ry:2.2,use:U('Patito','')});
-  prop('doll',6.55,0,b.z1-.62,{s:.28,ry:Math.PI,use:shelfU});
+  prop('rubber_duck_toy',5.2,0,4.75,{ry:2.2,use:U('Patito','')});
   b=BB.P;prop('vintage_grandfather_clock_01',9.8,0,b.z0+.2,{use:clockU});
   prop('fire_alarm',12.2,2.05,b.z0+.01,{use:U('Alarma','')});
   prop('fancy_picture_frame_01',4.2,1.75,b.z1-.01,{ry:Math.PI,use:U('Cuadro','')});
