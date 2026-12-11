@@ -94,7 +94,7 @@ button{font:inherit;cursor:pointer}
 #cover #cFull{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;min-height:0;padding:0;background:rgba(5,13,25,.7);border:1px solid var(--dim);color:var(--ink);border-radius:50%;font:18px sans-serif}
 @media (max-aspect-ratio:1/1){#cover .chero{min-height:68vh;align-items:flex-end;background:linear-gradient(to bottom,rgba(2,5,11,0) 45%,rgba(2,5,11,.75) 85%,#02050b 100%),url(img/portada.jpg) 50% 30%/cover #02050b}#cover h1{font-size:clamp(26px,8.5vw,46px)}#cover br.m{display:inline}#cover .cact{width:100%}#cover button#play{flex:1 1 100%}}
 @media (max-height:480px){#cover .chero{padding:3vh 3vw}#cover .cinfo{gap:8px 3vw}#cover button#play{padding:8px 24px;min-height:40px}#cover h1{font-size:clamp(20px,7vh,34px)}#cover br.m{display:inline}#cover .univ img{height:clamp(30px,10vh,50px)}#cover .cinfo{padding:12px 3vw}#cover .cdesc{font-size:13px}}
-@media (max-height:480px){#cover.end>img:first-child{width:80px!important;height:80px!important;margin-bottom:2px!important}#cover.end{gap:6px!important;padding:2vh 4vw!important}#cover.end h1{font-size:24px!important}#cover.end .univ img{height:32px}#cover.end .univ{padding:4px 20px}}#cover.end{align-items:center;justify-content:safe center;text-align:center;padding:4vh 4vw;gap:10px}#cover.end h1{text-align:center}#cover.end p{margin:0;max-width:62ch;font-size:clamp(15px,2vw,21px)}#cover.end button{font:900 clamp(15px,2vw,22px) Orbitron,sans-serif;background:var(--mag);color:#050d19;border:0;border-radius:14px;padding:14px 36px;min-height:50px}
+@media (max-height:480px){#cover.end>img:first-child{width:80px!important;height:80px!important;margin-bottom:2px!important}#cover.end{gap:6px!important;padding:2vh 4vw!important}#cover.end h1{font-size:24px!important}#cover.end .univ img{height:32px}#cover.end .univ{padding:4px 20px}}#cover .recs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:720px;margin:2px auto;font:600 12px sans-serif;color:var(--dim)}#cover .recs b{color:var(--cy);margin-right:4px}#cover .rc{border:1px solid #ffffff2a;border-radius:999px;padding:3px 9px}#cover .rc.on{border-color:var(--mag);color:#eef2ff}#cover .crec{flex:1 1 100%;font:600 12px sans-serif;color:var(--dim)}#cover .crec b{color:var(--cy)}#cover.end{align-items:center;justify-content:safe center;text-align:center;padding:4vh 4vw;gap:10px}#cover.end h1{text-align:center}#cover.end p{margin:0;max-width:62ch;font-size:clamp(15px,2vw,21px)}#cover.end button{font:900 clamp(15px,2vw,22px) Orbitron,sans-serif;background:var(--mag);color:#050d19;border:0;border-radius:14px;padding:14px 36px;min-height:50px}
 @media (max-height:480px){#msg{padding:10px 16px}#msg p{font-size:15px}#msg button{min-height:36px;padding:4px 0}}.help{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px;color:#eef2ff}.help .d{display:none}body:not(.touch) .help .t{display:none}body:not(.touch) .help .d{display:block}body.nofs .help .t:nth-child(3){display:none}
 </style>
 <canvas id="cv"></canvas>
@@ -145,7 +145,17 @@ for(const k in BB){const b=BB[k];b.x0=b.c0*CS;b.x1=(b.c1+1)*CS;b.z0=b.r0*CS;b.z1
 
 /* game state */
 let EASY=(()=>{try{const v=localStorage.getItem('casaMunecas.easy');return v===null?true:v==='1'}catch(e){return true}})();const DIF=()=>EASY?{sp:.72,steal:6,see:.78,away:1.5}:{sp:1,steal:12,see:1,away:1};
-const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false};const REG={};
+const G={age:9,cap:0,laton:false,corona:false,doll:false,over:false,play:0,caps:0,caught:0};const REG={};
+/* estadísticas anónimas (GoatCounter: sin cookies ni datos personales) */
+const GC='casamunecas';const TRK={};function track(ev,once){try{if(once){if(TRK[ev])return;TRK[ev]=1}if(!/github\.io$/.test(location.hostname))return;new Image().src='https://'+GC+'.goatcounter.com/count?p='+encodeURIComponent('/juego/'+ev)+'&t='+encodeURIComponent(ev)+'&e=true&rnd='+Math.random()}catch(e){}}
+/* finales y logros (se guardan en este aparato) */
+const FINALES=[['secreto','Secreto','Escapa con 9 años'],['serie','De la serie','Escapa con 21 años o menos'],['agridulce','Agridulce','Escapa con más de 21'],['derrota','Derrota','Llega a los 99']];
+const LOGROS=[['intocable','Intocable','Escapa sin que te atrape'],['antimateria','Coleccionista','Encuentra 3 cápsulas de antimateria'],['rapida','Veloz','Escapa en menos de 10 minutos'],['cajonera','Cotilla','Abre todos los cajones'],['normal','Valiente','Escapa en modo normal'],['cabeza','Sin miedo','Abre el cajón de la muñeca']];
+function recs(){try{return JSON.parse(localStorage.getItem('casaMunecas.recs')||'{}')}catch(e){return{}}}
+function addRec(k){const r=recs();if(r[k])return false;r[k]=Date.now();try{localStorage.setItem('casaMunecas.recs',JSON.stringify(r))}catch(e){}track('logro-'+k);return true}
+function recSummary(){const r=recs();return{f:FINALES.filter(x=>r['f-'+x[0]]).length,l:LOGROS.filter(x=>r['l-'+x[0]]).length}}
+function recHTML(){const r=recs();const chip=(on,t,d)=>`<span class="rc${on?' on':''}" title="${d}">${on?'✓':'🔒'} ${on?t:'???'}</span>`;
+  return `<div class="recs"><b>Finales ${FINALES.filter(x=>r['f-'+x[0]]).length}/${FINALES.length}</b>${FINALES.map(x=>chip(r['f-'+x[0]],x[1],x[2])).join('')}</div><div class="recs"><b>Logros ${LOGROS.filter(x=>r['l-'+x[0]]).length}/${LOGROS.length}</b>${LOGROS.map(x=>`<span class="rc${r['l-'+x[0]]?' on':''}" title="${x[2]}">${r['l-'+x[0]]?'✓ '+x[1]:'🔒 '+x[2]}</span>`).join('')}</div>`}
 let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=false,run=false;
 
 const scene=new T.Scene();scene.background=new T.Color(0x04060b);scene.fog=new T.FogExp2(0x04060b,.085);
@@ -443,11 +453,11 @@ function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatri
     const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),fMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
     const dp=Math.min(D*.75,.42),tray=new T.Group();tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
     for(const[gw,gh,gd,px,py,pz]of[[tw,.012,dp,0,0,-dp/2],[.012,hh*.55,dp,-tw/2,hh*.27,-dp/2],[.012,hh*.55,dp,tw/2,hh*.27,-dp/2],[tw,hh*.55,.012,0,hh*.27,-dp]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),drwIn);m.position.set(px,py,pz);tray.add(m)}
-    const own=spec.fx&&spec.fx[idx];let kind=own?'note':(Math.random()<.14?'head':(Math.random()<.5?'note':null));if(kind)dItem(kind,tray,tw,dp);
-    const d={g:dg,o:0,t:0,z0:bb.max.z+.006,out:Math.min(dp*.85,.34),first:true,kind,own,txt:null};
+    const own=spec.fx&&spec.fx[idx];let kind=own?'note':(Math.random()<.14?'head':(Math.random()<.5?'note':null));let capX=null;if(!own&&kind!=='head'&&!DRW.capPlaced&&Math.random()<.3){DRW.capPlaced=1;kind=null;capX=new T.Mesh(new T.CylinderGeometry(.03,.03,.1,12),capMat());capX.rotation.z=Math.PI/2;capX.position.set(0,.04,-dp*.45);tray.add(capX)}if(kind)dItem(kind,tray,tw,dp);
+    const d={g:dg,o:0,t:0,z0:bb.max.z+.006,out:Math.min(dp*.85,.34),first:true,kind,own,txt:null,capX};
     const u=U(spec.t||'Cajón','',()=>drawerUse(d));u.drawer=1;[fr,kn].forEach(m=>{m.userData.use=u;uses.push(m)});DRW.push(d)}}}
 function drawerUse(d){d.t=d.t?0:1;noise(.22,.12,d.t?700:500);if(!d.t)return;
-  if(d.first){d.first=false;if(d.own){setTimeout(()=>d.own(),260);return}if(d.kind==='head'){setTimeout(()=>{sting&&sting();show('Cajón','Una cabeza de muñeca. Tiene los ojos abiertos… y te está mirando.')},300);return}d.txt=DMSG[dmi++%DMSG.length];if(!d.kind&&Math.random()<.5)d.txt='Vacío. Solo huele a lavanda vieja.';setTimeout(()=>show('Cajón',d.txt),260)}}
+  if(d.first){d.first=false;if(DRW.every(x=>!x.first)&&addRec('l-cajonera'))setTimeout(()=>alertMsg('🏅 Logro: Cotilla',3000),1500);if(d.kind==='head')addRec('l-cabeza');if(d.capX){setTimeout(()=>{if(d.capX.visible){d.capX.visible=false;G.cap++;G.caps++;inv();show('Cajón','¡Una cápsula de antimateria escondida entre trapos viejos! Brilla con una luz cian.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}},260);return}if(d.own){setTimeout(()=>d.own(),260);return}if(d.kind==='head'){setTimeout(()=>{sting&&sting();show('Cajón','Una cabeza de muñeca. Tiene los ojos abiertos… y te está mirando.')},300);return}d.txt=DMSG[dmi++%DMSG.length];if(!d.kind&&Math.random()<.5)d.txt='Vacío. Solo huele a lavanda vieja.';setTimeout(()=>show('Cajón',d.txt),260)}}
 anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)<.002?d.t:k;d.g.position.z=d.z0+d.o*d.out}});
 {let b=BB.L;
  const deskU=U('Pupitres','Pupitres de colegio, en fila, mirando a la pizarra que ya no está. En uno hay grabado con la punta de un compás: «Leo estuvo aquí».');
@@ -676,6 +686,10 @@ function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
   for(let s=.3;s<d;s+=.3){const[c,r]=cellOf(N.x+dx/d*s,N.z+dz/d*s),ch=at(c,r);if(ch==='#')return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
 function nUpdate(dt,t){
+  if(N.st==='cameo'){const d=pd();N.x+=1.15*dt;N.face=Math.PI/2;NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,true,false,d);
+    N.ft+=dt;if(N.ft>.62){N.ft=0;const v=Math.pow(Math.max(0,1-d/20),1.2);if(v>0)nStep(v)}flick(d);
+    if(N.x>BB.P.x1-1.2){NG.visible=false;flick(99);N.st='away';N.t=Math.max(N.t,35*DIF().away);track('cameo-visto',true);setTimeout(()=>{if(!G.over&&!msgOpen&&!gp)show('Sophie','¿Qué ha sido eso…? Alguien ha pasado por el pasillo. Unos pasos lentos… y un bastón.')},900)}return}
+  if(N.st==='away'&&N.cameo>0){N.cameo-=dt;if(N.cameo<=0){N.st='cameo';N.x=BB.P.x0+1.2;N.z=BB.P.cz+.3;N.path=[];NG.visible=true;creak(.1);setTimeout(()=>voice(1),2500);return}}
   if(N.st==='away'){N.t-=dt;if(N.t<=0)spawn();return}
   if(N.st==='caught')return;
   const see=canSee(),d=pd();
@@ -702,7 +716,7 @@ function scareVideo(next){const v=$('sv'),sc=$('scare');let ended=false;const fi
   v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{sc.classList.remove('vid');setTimeout(fin,1300)})});setTimeout(fin,9500)}
 addEventListener('keydown',e=>{if(svDone&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'||e.code==='Escape')){e.stopImmediatePropagation();svDone()}},true);
 addEventListener('pointerdown',()=>{if(svDone)svDone()},true);
-function caught(){N.st='caught';if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
+function caught(){N.st='caught';G.caught++;track('atrapada-'+G.caught,true);if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
   scareVideo(()=>{$('scare').classList.remove('on');$('fadeT').textContent='La Señora Niebla te arrastra hasta la sala de la máquina…';$('fade').classList.add('on');G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age);hum(1);
   setTimeout(()=>{if(G.age>=99)return over();capEnter();NG.visible=false;N.st='away';N.t=30;$('fade').classList.remove('on');
     show('Dentro de la cápsula',`Despiertas encerrada en una cápsula. El cristal está empañado y fuera todo se ve borroso. Te duelen las manos. Tienes ${G.age} años. ${touch?'Toca la pantalla':'Pulsa E'} para empujar la puerta.`+(G.cap?' Usa una cápsula de antimateria en la cápsula derecha para recuperar 6 años.':' Busca cápsulas de antimateria por la casa.'))},3300)})}
@@ -744,7 +758,7 @@ function drawAge(a){const k=(a-9)/90;$('ring').style.strokeDashoffset=295*(1-k);
 drawAge(9);{const fr=$('frost');for(let i=0;i<70;i++){const d=document.createElement('i'),r=3+Math.random()*9;d.style.cssText=`left:${20+Math.random()*60}%;top:${8+Math.random()*84}%;width:${r}px;height:${r*1.15}px`;fr.appendChild(d)}}
 function show(t,p){$('mt').textContent=t;$('mp').textContent=p;$('msg').style.display='block';msgOpen=true;click()}
 function closeMsg(){$('msg').style.display='none';msgOpen=false}
-function takeCap(g,t,yes,no){if(g.visible){g.visible=false;G.cap++;inv();show(t,yes)}else show(t,no)}
+function takeCap(g,t,yes,no){if(g.visible){g.visible=false;G.cap++;G.caps++;inv();show(t,yes);track('capsula',false);if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}else show(t,no)}
 function hide(u){if(N.st==='chase'&&pd()<3)return caught();hidden=true;$('hidT').textContent=u.p+' · '+(touch?'Usar':'E')+' para salir';$('hid').classList.add('on');click()}
 function unhide(){hidden=false;$('hid').classList.remove('on')}
 
@@ -809,10 +823,10 @@ let boltT=12;
 function bolt(){winMats.forEach(m=>m.emissive.setHex(0xc8d8ff));amb.intensity=1.4;setTimeout(()=>{winMats.forEach(m=>m.emissive.setHex(0x0a1428));amb.intensity=.35},110);setTimeout(()=>{amb.intensity=1;winMats.forEach(m=>m.emissive.setHex(0x8090c0))},200);setTimeout(()=>{amb.intensity=.35;winMats.forEach(m=>m.emissive.setHex(0x0a1428))},280);noise(2.6,.6,140,1.1)}
 
 /* end screens */
-function endScreen(h,p){G.over=true;try{localStorage.removeItem(SAVEK)}catch(e){}try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}let im='sophie9';for(const x of[15,27,39,51,63,75,87,99])if(G.age>=x)im='sophie'+x;$('cover').classList.add('end');$('cover').innerHTML=`<img src="img/${im}.jpg" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:2px solid #c9a96a;margin-bottom:14px"><h1>${h}</h1><p>${p}</p><button id="again">Jugar otra vez</button><div class="univ" style="margin:10px 0 0;align-items:center"><span>Un juego de Batora Studios · del universo</span><img src="img/logo_wil.png" alt="WhatifLand"></div><a href="https://batorastudios.com" target="_blank" rel="noopener" style="color:var(--cy);font:600 13px sans-serif">batorastudios.com</a>`;$('cover').style.display='flex';$('again').onclick=()=>location.reload()}
+function endScreen(h,p){G.over=true;try{localStorage.removeItem(SAVEK)}catch(e){}try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}let im='sophie9';for(const x of[15,27,39,51,63,75,87,99])if(G.age>=x)im='sophie'+x;$('cover').classList.add('end');$('cover').innerHTML=`<img src="img/${im}.jpg" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:2px solid #c9a96a;margin-bottom:14px"><h1>${h}</h1><p>${p}</p><button id="again">Jugar otra vez</button>${recHTML()}<div class="univ" style="margin:10px 0 0;align-items:center"><span>Un juego de Batora Studios · del universo</span><img src="img/logo_wil.png" alt="WhatifLand"></div><a href="https://batorastudios.com" target="_blank" rel="noopener" style="color:var(--cy);font:600 13px sans-serif">batorastudios.com</a>`;$('cover').style.display='flex';$('again').onclick=()=>location.reload()}
 function win(){const a=G.age;G.over=true;if(a===9)playClip('video/salida2.mp4',()=>playClip('video/padre.mp4',winScreen));else playClip('video/salida2.mp4',winScreen)}
-function winScreen(){const a=G.age;endScreen('HAS<br>ESCAPADO',a===9?'Sales al jardín sin haber perdido ni un solo año. Final secreto: tu padre te estaba buscando… y te ha encontrado.':a<=21?`Sales al jardín con ${a} años. La Señora Niebla te ha robado parte de tu vida… pero sigues siendo tú.`:`Sales al jardín con ${a} años. Ya no reconoces tus manos. ¿Volverás a por los años que te robó?`)}
-function over(){endScreen('FIN DE<br>LA PARTIDA','La Señora Niebla sonríe, joven y radiante. En el cristal de la máquina se refleja la cara de Sophie, con 99 años.')}
+function winScreen(){const a=G.age;const fk=a===9?'secreto':a<=21?'serie':'agridulce';addRec('f-'+fk);if(!G.caught)addRec('l-intocable');if(G.play<600)addRec('l-rapida');if(!EASY)addRec('l-normal');track('escapa-'+a+(EASY?'-facil':'-normal'));track('escapa-min-'+Math.ceil(G.play/60));endScreen('HAS<br>ESCAPADO',a===9?'Sales al jardín sin haber perdido ni un solo año. Final secreto: tu padre te estaba buscando… y te ha encontrado.':a<=21?`Sales al jardín con ${a} años. La Señora Niebla te ha robado parte de tu vida… pero sigues siendo tú.`:`Sales al jardín con ${a} años. Ya no reconoces tus manos. ¿Volverás a por los años que te robó?`)}
+function over(){addRec('f-derrota');track('fin-99');endScreen('FIN DE<br>LA PARTIDA','La Señora Niebla sonríe, joven y radiante. En el cristal de la máquina se refleja la cara de Sophie, con 99 años.')}
 
 /* minimap */
 const mm=$('mm'),mx2=mm.getContext('2d'),MC=10,RC={L:'#2c4a3c',C:'#4a1e28',D:'#4a3650',P:'#3a3226',S:'#2a2c2a',M:'#1c2a40',E:'#1c3226',d:'#3a3226'};
@@ -825,7 +839,7 @@ function drawMap(){mx2.clearRect(0,0,240,160);MAP.forEach((row,r)=>[...row].forE
 
 /* loop */
 let last=performance.now(),stepT=0,roomT=null;
-function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;const t=now/1000;qTick(Math.min(rdt,.2),!started||G.over||gp);
+function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;const t=now/1000;if(started&&!G.over&&!gp)G.play+=dt;qTick(Math.min(rdt,.2),!started||G.over||gp);
   if(started&&!G.over&&!gp){const paused=msgOpen||padOpen||N.st==='caught';
     let f=0,s=0;if(!hidden&&!paused&&N.st!=='caught'&&!G.inCap){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;f-=joy.dy;s+=joy.dx}
     if(K.ArrowLeft)P.yaw+=1.8*dt;if(K.ArrowRight)P.yaw-=1.8*dt;
@@ -860,15 +874,15 @@ function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimater
   if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Brillan en cian y están escondidas en muebles.';
   if(stage()===0)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
-REG.moreHint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
-let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
-function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,easy:EASY,t:Date.now(),age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
+REG.moreHint=()=>{track('pista-etapa-'+stage()+'-'+(hintL+1),true);const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
+let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;track('etapa-'+st,true);return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
   caps:[cap1,cap2,cap3].map(c=>c.visible),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
-setInterval(saveGame,10000);addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
+setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(started&&!G.over)track('sale-etapa-'+stage()+'-min-'+Math.ceil(G.play/60),true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 {const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
-function applySave(sv){G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
+function applySave(sv){G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
   if(G.doll)dollHead.rotation.y=0;[cap1,cap2,cap3].forEach((c,i)=>c.visible=sv.caps[i]);if(G.bobina&&REG.bob)REG.bob();
   const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
@@ -877,12 +891,15 @@ function applySave(sv){G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.co
 function setDif(e){EASY=e;try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
 document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
 if(location.hash==='#dbg')window.__dbg={DRW,P,cam,drawerUse,BB,get target(){return target}};
+{const rs=recSummary();if(rs.f||rs.l){const e=document.createElement('p');e.className='crec';e.innerHTML=`Has descubierto <b>${rs.f}/4 finales</b> y <b>${rs.l}/6 logros</b>.`;document.querySelector('#cover .cinfo').appendChild(e)}}
 const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
 if(SV){const nb=document.createElement('button');nb.className='lk';nb.textContent='Empezar de nuevo';nb.onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};document.querySelector('#cover .cact').insertBefore(nb,go.nextSibling)}
 const begin=()=>{started=true;$('cover').style.display='none';lock();show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')};
 go.onclick=()=>{audio();{const sv=$('sv');sv.src=LECHE[0];sv.muted=true;const pp=sv.play();pp&&pp.then(()=>{sv.pause();sv.muted=false}).catch(()=>{sv.muted=false})}
+  track(SV?'continuar':'inicio-'+(EASY?'facil':'normal'));
   if(SV){applySave(SV);if(musicOn)bso.play().catch(()=>{});started=true;$('cover').style.display='none';lock();show('Sophie',`Sigues aquí, con ${G.age} años. Tengo que salir de esta casa.`);return}
+  N.cameo=24;
   const iv=$('introV'),ib=$('intro');let done=false;
   const fin=(gesture)=>{if(done)return;done=true;iv.pause();ib.style.display='none';if(musicOn)bso.play().catch(()=>{});started=true;$('cover').style.display='none';if(gesture)lock();setTimeout(()=>playClip('video/despertar.mp4',()=>show('Sophie','¿Dónde estoy…? Tengo que salir de aquí. Juraría que la puerta principal está al final del pasillo.')),60)};
   bso.pause();ib.style.display='block';iv.currentTime=0;iv.onended=()=>fin(false);iv.play().catch(()=>fin(true));
