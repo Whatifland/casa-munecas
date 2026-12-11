@@ -454,9 +454,11 @@ function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorl
   const cut=bb.min.y+(bb.max.y-bb.min.y)*L.frac,hz=L.back>0?bb.max.z:bb.min.z,piv=new T.Group();piv.position.set(0,cut,hz);g.add(piv);
   c.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert();const meshes=[];c.traverse(m=>{if(m.isMesh)meshes.push(m)});
   for(const m of meshes){const geo=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());const mat=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld);geo.applyMatrix4(mat);
-    const pos=geo.attributes.position,n=pos.count/3,keepA=[],keepB=[];for(let i=0;i<n;i++){const y=(pos.getY(i*3)+pos.getY(i*3+1)+pos.getY(i*3+2))/3;(y>cut?keepB:keepA).push(i)}
-    const mk=idx=>{const ng=new T.BufferGeometry();for(const k in geo.attributes){const a=geo.attributes[k],sz=a.itemSize,arr=new a.array.constructor(idx.length*3*sz);idx.forEach((t,j)=>{for(let v=0;v<3;v++)for(let q=0;q<sz;q++)arr[(j*3+v)*sz+q]=a.array[(t*3+v)*sz+q]});ng.setAttribute(k,new T.BufferAttribute(arr,sz))}return ng};
-    const base=new T.Mesh(mk(keepA),m.material),lid=new T.Mesh(mk(keepB),m.material);lid.position.set(0,-cut,-hz);base.userData.use=lid.userData.use=m.userData.use;g.add(base);piv.add(lid);if(m.userData.use){uses.push(base,lid)}m.visible=false;const ui=uses.indexOf(m);if(ui>=0)uses.splice(ui,1)}
+    const pos=geo.attributes.position,n=pos.count/3,mats=Array.isArray(m.material)?m.material:null,grp=geo.groups&&geo.groups.length?geo.groups:[{start:0,count:pos.count,materialIndex:0}];
+    const mk=idx=>{const ng=new T.BufferGeometry();for(const k in geo.attributes){const a=geo.attributes[k],sz=a.itemSize,arr=new Float32Array(idx.length*3*sz),G=['getX','getY','getZ','getW'];idx.forEach((t,j)=>{for(let v=0;v<3;v++)for(let q=0;q<sz;q++)arr[(j*3+v)*sz+q]=a[G[q]](t*3+v)});ng.setAttribute(k,new T.BufferAttribute(arr,sz))}return ng};
+    for(const gr of grp){const A=[],B=[];for(let i=gr.start/3;i<(gr.start+gr.count)/3&&i<n;i++){const y=(pos.getY(i*3)+pos.getY(i*3+1)+pos.getY(i*3+2))/3;(y>cut?B:A).push(i)}
+      const mt=mats?mats[gr.materialIndex]:m.material;const base=new T.Mesh(mk(A),mt),lid=new T.Mesh(mk(B),mt);lid.position.set(0,-cut,-hz);base.userData.use=lid.userData.use=m.userData.use;g.add(base);piv.add(lid);if(m.userData.use)uses.push(base,lid)}
+    m.visible=false;const ui=uses.indexOf(m);if(ui>=0)uses.splice(ui,1)}
   L.piv=piv;L.o=0;L.t=0;anim.push(()=>{L.o+=(L.t-L.o)*.12;piv.rotation.x=L.o*(L.back>0?1.25:-1.25)})}
 /* cajones que se abren */
 const DRW=[],drwMat=new T.MeshStandardMaterial({color:0x4a2f1c,roughness:.75}),drwIn=new T.MeshStandardMaterial({color:0x1c120b,roughness:.95}),knobMat=new T.MeshStandardMaterial({color:0xb08a3c,metalness:.7,roughness:.35});
@@ -511,7 +513,11 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   for(let s=0;s<3;s++)for(let j=0;j<4;j++){if(s===1&&j===1)continue;prop('doll',b.cx-1.65+j*1.1+(Math.random()-.5)*.25,.39+s*.38,b.z0+.2,{s:.3,ry:(Math.random()-.5)*.6,use:shelfU})}
   prop('doll',0,0,0,{s:.3,p:dollHead,use:dollU});prop('doll',0,0,0,{s:.3,p:watcher,use:shelfU});
   prop('teddy',b.x0+1.2,0,b.z0+2.2,{s:.15,ry:.7,use:teddyU});
-  const horse=prop('rocking_horse',b.x0+1.4,0,b.cz+2.6,{s:.2,ry:Math.PI/2,use:U('Caballito de balancín','Se balancea solo. Despacio. Como si alguien acabara de bajarse.')});
+  const horse=prop('rocking_horse',b.x0+1.4,0,b.cz+2.6,{s:.2,ry:Math.PI/2,use:U('Caballito de balancín','',()=>show('Caballito de balancín',G.ludo?'Se balancea solo. Despacio. Como si alguien acabara de bajarse.':'Se balancea solo. Despacio. Debajo, entre las patas, algo brilla.'))});
+  {const KG=new T.Group();KG.position.set(b.x0+2.05,.012,b.cz+2.25);KG.rotation.set(-Math.PI/2,0,.7);scene.add(KG);REG.keyG=KG;
+   const keyU=U('Llave de hierro','',()=>{if(G.ludo)return;G.ludo=true;KG.visible=false;inv();track('llave-hierro',true);goal('abre la puerta de la ludoteca');show('Llave de hierro','Una llave antigua de hierro, con el mango lleno de filigranas. Está helada. Debajo del caballito… como si alguien la hubiera escondido ahí.')});
+   prop('llave',0,0,0,{s:.15,p:KG,use:keyU,emi:0x2a2010});
+   const kl=new T.PointLight(0xffd890,.35,1.2,2);kl.position.set(b.x0+2.05,.18,b.cz+2.25);scene.add(kl);anim.push(t=>{kl.intensity=KG.visible?(.2+Math.max(0,Math.sin(t*2.3))*.35):0})}
   anim.push(t=>horse.rotation.z=Math.sin(t*1.5)*.1);cols.push([b.x0+.9,b.x0+1.9,b.cz+2.1,b.cz+3.1]);
   prop('cardboard_box_01',b.x0+1,0,b.z1-1,{ry:.3,use:toyU});
   {const L={frac:.6,back:1};baulU.lid=L;prop('treasure_chest',b.x1-1,0,b.z0+1.3,{ry:Math.PI,use:baulU,lid:L})}
@@ -631,7 +637,7 @@ function pjStop(){if(!pjOn)return;pjOn=false;rattleOn(false);duck(false);fV.paus
   rg.traverse(o=>{if(o.isMesh){o.userData.use=ru;uses.push(o)}});REG.bob=()=>{rg.visible=false;rg.traverse(o=>{const i=uses.indexOf(o);if(i>=0)uses.splice(i,1)})}})();
 
 /* doors */
-const LOCK={'19,9':'laton'},CLOSED=new Set(['19,9','19,6','3,9']),doors=[];
+const LOCK={'19,9':'laton','3,6':'ludo'},CLOSED=new Set(['19,9','19,6','3,9','3,6']),doors=[];
 MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   const ax=at(c-1,r)==='#'&&at(c+1,r)==='#',x0=c*CS,z0=r*CS,k=c+','+r,piv=new T.Group();
   piv.position.set(ax?x0+.1:x0+CS/2,0,ax?z0+CS/2:z0+.1);scene.add(piv);const w=CS-.2;
@@ -643,7 +649,9 @@ MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   if(!d.open)d.ci=cols.push(d.col)-1;d.ang=d.open?-Math.PI/2*.95:0;piv.rotation.y=d.ang;doors.push(d)}));
 const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
 function setDoor(d,open){if(!open){if(Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r)return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
-function doorUse(d){if(d.lock&&!G[d.lock])return show('Puerta cerrada','Cerrada con llave. La cerradura es pequeña, de latón. Encima pone «Despacho».');
+function doorUse(d){if(d.lock==='ludo'&&!G.ludo)return show('Puerta cerrada','Está cerrada con llave. Es una cerradura de hierro, vieja y oxidada. La llave tiene que estar en algún sitio de esta habitación…');
+  if(d.lock==='ludo'){d.lock=null;setDoor(d,true);inv();track('puerta-ludoteca',true);goal('escapa de la casa');return show('Ludoteca','La llave de hierro gira con un chirrido larguísimo. La puerta se abre… y el pasillo está a oscuras.')}
+  if(d.lock&&!G[d.lock])return show('Puerta cerrada','Cerrada con llave. La cerradura es pequeña, de latón. Encima pone «Despacho».');
   if(d.lock){d.lock=null;setDoor(d,true);goal('abre la caja fuerte del despacho');return show('Despacho de Niebla','La llave de latón gira con un chasquido. La puerta se abre sola.')}
   setDoor(d,!d.open)}
 
@@ -704,7 +712,7 @@ function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
   for(let s=.3;s<d;s+=.3){const[c,r]=cellOf(N.x+dx/d*s,N.z+dz/d*s),ch=at(c,r);if(ch==='#')return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
 function nUpdate(dt,t){
-  if(N.st==='cameo'){const d=pd();if(N.cp===undefined&&N.x>6.9){N.cp=2.2}if(N.cp>0){N.cp-=dt;N.face+=(Math.PI-N.face)*Math.min(1,dt*3);NG.position.set(N.x,0,N.z);NG.rotation.y=N.face;animN(dt,t,false,false,d);flick(d);return}N.x+=1.0*dt;N.face+=(Math.PI/2-N.face)*Math.min(1,dt*4);NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,true,false,d);
+  if(N.st==='cameo'){const d=pd();if(N.cp===undefined&&N.x>6.9){N.cp=2.2}if(N.cp>0){N.cp-=dt;N.face+=(Math.PI-N.face)*Math.min(1,dt*3);{const dl=doorAt(3,6);if(dl&&!dl.open){dl.piv.rotation.y=dl.ang+(N.cp>.4?Math.sin(t*38)*.025:0);N.rt=(N.rt||0)-dt;if(N.rt<=0&&N.cp>.4){N.rt=.22;noise(.07,.18,900);tone(160,.05,'square',.03)}}}NG.position.set(N.x,0,N.z);NG.rotation.y=N.face;animN(dt,t,false,false,d);flick(d);return}N.x+=1.0*dt;N.face+=(Math.PI/2-N.face)*Math.min(1,dt*4);NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,true,false,d);
     N.ft+=dt;if(N.ft>.62){N.ft=0;const v=Math.pow(Math.max(0,1-d/20),1.2);if(v>0)nStep(v)}flick(d);
     if(N.x>BB.P.x1-1.2){NG.visible=false;flick(99);N.st='away';N.t=Math.max(N.t,35*DIF().away);track('cameo-visto',true);setTimeout(()=>{if(!G.over&&!msgOpen&&!gp)show('Sophie','¿Qué ha sido eso…? Alguien ha pasado por el pasillo. Unos pasos lentos… y un bastón.')},900)}return}
   if(N.st==='away'&&N.cameo>0){N.cameo-=dt;if(N.cameo<=0){N.st='cameo';N.x=BB.P.x0+1.2;N.z=BB.P.cz+.3;N.path=[];NG.visible=true;creak(.1);setTimeout(()=>voice(1),2500);return}}
@@ -767,7 +775,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!
 
 /* UI */
 function goal(t){$('goal').textContent='Objetivo: '+t}
-function inv(){$('inv').innerHTML=(G.laton?'<i>Llave de latón</i>':'')+(G.corona?'<i>Llave de la corona</i>':'')+(G.bobina?'<i>Bobina de película</i>':'')+(G.cap?`<i>Antimateria ×${G.cap}</i>`:'')}
+function inv(){const dl=doorAt(3,6);$('inv').innerHTML=(G.ludo&&dl&&dl.lock?'<i>Llave de hierro</i>':'')+(G.laton?'<i>Llave de latón</i>':'')+(G.corona?'<i>Llave de la corona</i>':'')+(G.bobina?'<i>Bobina de película</i>':'')+(G.cap?`<i>Antimateria ×${G.cap}</i>`:'')}
 let alT;function alertMsg(s,ms){const a=$('alert');a.textContent=s;a.classList.add('on');clearTimeout(alT);alT=setTimeout(()=>a.classList.remove('on'),ms)}
 let agePre=0;function AGEPRE(){if(agePre)return;agePre=1;[15,27,39,51,63,75,87,99].forEach(x=>{new Image().src=`img/sophie${x}.jpg`})}
 function drawAge(a){const k=(a-9)/90;$('ring').style.strokeDashoffset=295*(1-k);$('num').textContent=a+' años';const pic=$('pic');AGEPRE();
@@ -882,8 +890,9 @@ if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
 
 /* guardar partida y pistas */
 const SAVEK='casaMunecas.v1';
-function stage(){const dd=doorAt(19,9);if(G.corona)return 3;if(dd&&!dd.lock)return 2;if(G.laton)return 1;return 0}
+function stage(){const dd=doorAt(19,9),dl=doorAt(3,6);if(dl&&dl.lock)return 0;if(G.corona)return 4;if(dd&&!dd.lock)return 3;if(G.laton)return 2;return 1}
 const HINTS=[
+ ['La puerta de la ludoteca está cerrada. La llave tiene que estar en esta habitación. Busca algo que brille.','Mira debajo del caballito de balancín. Entre sus patas brilla algo en el suelo.'],
  ['Algo en la ludoteca no encaja. Fíjate bien en las muñecas de la estantería.','En la estantería de la ludoteca hay una muñeca que está de espaldas. Acércate a ella y gírala.'],
  ['La llave de latón pone «Despacho». Busca una puerta con una cerradura pequeña de latón.','El despacho de Niebla es la puerta oscura del fondo del pasillo. Mira el mapa de arriba a la derecha: es la habitación de abajo a la derecha.'],
  ['La caja fuerte pide un año de cuatro cifras. Hay un año que se repite mucho en esta casa.','Mira el retrato rayado del pasillo, el álbum de fotos del despacho o la etiqueta de la bobina. Todos hablan del mismo año: 18…','La combinación es 1893.'],
@@ -891,17 +900,17 @@ const HINTS=[
 let hintS=-1,hintL=0,stageT=0,nudged=-1;
 function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimateria. Métete en la cápsula derecha de la sala de la máquina para recuperar 6 años.';
   if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Brillan en cian y están escondidas en muebles.';
-  if(stage()===0)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
+  if(stage()<=1)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
 REG.moreHint=()=>{track('pista-etapa-'+stage()+'-'+(hintL+1),true);const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
 let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;track('etapa-'+st,true);return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
-function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,ludo:!!G.ludo,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
   caps:[cap1,cap2,cap3].map(c=>c.visible),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
 setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(started&&!G.over)track('sale-etapa-'+stage()+'-min-'+Math.ceil(G.play/60),true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 {const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
-function applySave(sv){G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
+function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(3,6);if(G.ludo&&dl&&(sv.ludo===undefined||sv.doors[doors.indexOf(dl)]))dl.lock=null;if(G.ludo&&REG.keyG)REG.keyG.visible=false}G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
   if(G.doll)dollHead.rotation.y=0;[cap1,cap2,cap3].forEach((c,i)=>c.visible=sv.caps[i]);if(G.bobina&&REG.bob)REG.bob();
   const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
