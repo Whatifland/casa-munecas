@@ -468,7 +468,7 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
     let a=nd.parent,skip=false;while(a){if(sel.has(a))skip=true;a=a.parent}if(skip)continue;sel.add(nd);
     const b=box(nd);if(b.isEmpty())continue;const cc=b.getCenter(new T.Vector3()),H=new T.Vector3();let ax,ang,alt=null;
     if(kind==='lid'){const k=key(nm);let mk=nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/(clasp|latch|lock)/.test(o.name.toLowerCase()))||nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/handle/.test(o.name.toLowerCase()));
-      let axis='z',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;if(Math.abs(dx)>Math.abs(dz)){axis='x';fr=dx>=0?1:-1}else fr=dz>=0?1:-1}
+      let axis=(b.max.x-b.min.x)>=(b.max.z-b.min.z)?'z':'x',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;fr=(axis==='x'?dx:dz)>=0?1:-1}
       if(axis==='z'){H.set(cc.x,b.min.y,fr>0?b.min.z:b.max.z);ax='x';ang=-fr*1.2}else{H.set(fr>0?b.min.x:b.max.x,b.min.y,cc.z);ax='z';ang=fr*1.2}
       alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}}
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
