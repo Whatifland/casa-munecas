@@ -508,7 +508,7 @@ function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floo
   const ks=['cap','cap','cap',...sh(CNOTE.map((_,i)=>'n'+i)).slice(0,5),...CTOY.map((_,i)=>'t'+i),...CSCARE.map((_,i)=>'s'+i)].slice(0,CH.length);
   let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
 function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})[k[0]][i]}
-function openCh(c){if(c.lid)c.lid.t=1;const pre=c.base?c.base+' ':'';
+function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid)c.lid.t=1;const pre=c.base?c.base+' ':'';
   if(c.op)return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)));
   c.op=true;creak(.05);
   if(c.k==='cap'){G.cap++;G.caps++;inv();track('capsula',false);show(c.t,pre+'Dentro brilla una cápsula cian. Pone ANTIMATERIA. Te la guardas.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
@@ -557,7 +557,7 @@ function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatri
   bb.min.sub(g.position);bb.max.sub(g.position);let mm=null;c.traverse(m=>{if(!mm&&m.isMesh)mm=m.material});const fMat=mm||drwMat;const W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2;let k=0;
   for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006);g.add(dg);
     const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),fMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
-    const dp=Math.min(D*.75,.42),tray=new T.Group();tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
+    const dp=Math.min(D*.75,.42),tray=new T.Group();{const cb=new T.Mesh(new T.BoxGeometry(cw*.97,.014,Math.min(D*.75,.42)+.01),fMat);cb.position.set(x,yc+hh*.47,bb.max.z-Math.min(D*.75,.42)/2);g.add(cb);const bk=new T.Mesh(new T.BoxGeometry(cw*.97,hh*.95,.014),fMat);bk.position.set(x,yc,bb.max.z-Math.min(D*.75,.42)-.01);g.add(bk)}tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
     for(const[gw,gh,gd,px,py,pz]of[[tw,.012,dp,0,0,-dp/2],[.012,hh*.55,dp,-tw/2,hh*.27,-dp/2],[.012,hh*.55,dp,tw/2,hh*.27,-dp/2],[tw,hh*.55,.012,0,hh*.27,-dp]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),drwIn);m.position.set(px,py,pz);tray.add(m)}
     const own=spec.fx&&spec.fx[idx];let kind=own?'note':(Math.random()<.14?'head':(Math.random()<.5?'note':null));let capX=null;if(!own&&kind!=='head'&&!DRW.capPlaced&&Math.random()<.3){DRW.capPlaced=1;kind=null;capX=new T.Mesh(new T.CylinderGeometry(.03,.03,.1,12),capMat());capX.rotation.z=Math.PI/2;capX.position.set(0,.04,-dp*.45);tray.add(capX)}if(kind)dItem(kind,tray,tw,dp);
     const d={g:dg,o:0,t:0,z0:bb.max.z+.006,out:Math.min(dp*.85,.34),first:true,kind,own,txt:null,capX};
@@ -1012,7 +1012,7 @@ setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(start
 {const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
 function applySave(sv){G.ludo=sv.ludo!==false;G.torch=sv.torch!==false;if(G.torch){flash.visible=true;$('bLight').style.display='';if(REG.torchG)REG.torchG.visible=false}{const dl=doorAt(3,6);if(G.ludo&&dl&&(sv.ludo===undefined||sv.doors[doors.indexOf(dl)]))dl.lock=null;if(G.ludo&&REG.keyG)REG.keyG.visible=false}G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
-  if(G.doll)dollHead.rotation.y=0;if(sv.ch&&sv.ch.length===CH.length)CH.forEach((c,i)=>{const v=sv.ch[i];c.op=v.endsWith('!');c.k=v.replace('!','');if(c.op&&c.lid)c.lid.t=1});if(G.bobina&&REG.bob)REG.bob();
+  if(G.doll)dollHead.rotation.y=0;if(sv.ch&&sv.ch.length===CH.length)CH.forEach((c,i)=>{const v=sv.ch[i];c.op=v.endsWith('!');c.k=v.replace('!','')});if(G.bobina&&REG.bob)REG.bob();
   const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
   if(sv.pos){P.x=sv.pos[0];P.z=sv.pos[1];P.yaw=sv.pos[2]||0;cam.position.set(P.x,EYE,P.z)}
