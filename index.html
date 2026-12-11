@@ -807,7 +807,8 @@ function doorUse(d){if(d.lock==='ludo'&&!G.ludo){noise(.15,.15,300);return alert
   setDoor(d,!d.open)}
 
 /* player */
-const P={x:4.2,z:6.5,yaw:0,pitch:0,room:''};
+const P={x:5.0,z:7.0,yaw:0,pitch:0,room:''};
+function unstick(){if(typeof started!=='undefined'&&!started||G.over||G.inCap||hidden||!blocked(P.x,P.z))return;for(let r=.2;r<4;r+=.2)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!blocked(x,z)){P.x=x;P.z=z;return}}}setInterval(()=>{try{unstick()}catch(e){}},700);
 function blocked(x,z){const R=.26;for(const dx of[-R,R])for(const dz of[-R,R])if(at(Math.floor((x+dx)/CS),Math.floor((z+dz)/CS))==='#')return true;
   for(const c of cols)if(c&&x>c[0]-R&&x<c[1]+R&&z>c[2]-R&&z<c[3]+R)return true;return false}
 
