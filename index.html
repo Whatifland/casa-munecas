@@ -411,7 +411,7 @@ anim.push(()=>{if(leds.length&&Math.random()<.3){const m=leds[Math.random()*leds
 b=BB.E;
 const deskU=Hd('Escritorio','Bajo el escritorio. Huele a tinta y a lavanda.');
 {const dx=b.cx+1,dz=b.cz;PQ.push(()=>prop('dining_table',dx,0,dz,{use:deskU}));cols.push([dx-1.13,dx+1.13,dz-.7,dz+.7])}
-B(.5,.06,.36,0x6a1a2a,b.cx+.7,.795,b.cz,{use:U('Álbum de fotos','',()=>{show('Álbum de fotos','Chicago, 1893. Una joven junto a un hombre alto y delgado, frente a unas máquinas eléctricas. Detrás, a lápiz: «Con N. T., la noche de las luces». ¿Quién es esta mujer…? Tiene la misma mirada que la señora Niebla.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})});
+B(.5,.06,.36,0x6a1a2a,b.cx+.7,.795,b.cz,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(fv?cb=>playClip('video/tesla.mp4',cb):cb=>cb())(()=>{show('Álbum de fotos','Chicago, 1893. Una joven junto a un hombre alto y delgado, frente a unas máquinas eléctricas. Detrás, a lápiz: «Con N. T., la noche de las luces». ¿Quién es esta mujer…? Tiene la misma mirada que la señora Niebla.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
 C(.04,.04,.5,0xd8ccb0,b.cx+1.25,.81,b.cz+.1,{use:U('Planos enrollados','Planos de una torre con una bobina gigante, firmados por N. T. Entre ellos, cartas de amor en inglés de 1895.')}).rotation.z=Math.PI/2;
 
 light(b.cx+1.6,b.cz-.2,0xa0ffa0,.8,8,1.4);
@@ -588,7 +588,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    ['wooden_crate_02',8,29.4,Math.PI/2,'Caja de madera',.88,.6,.28],['cardboard_box_01',9,20.7,.6,'Caja de cartón',.85,.3,.3],
    ['old_military_crate',25,22.6,0,'Caja militar',.8,.92,.5],
    ['vintage_suitcase',35.3,21,0,'Maleta',.5,.4,.25],['wooden_crate_01',44.4,29.3,.2,'Caja de madera',.88,.42,.22]]){
-    const c=chestSpot(t,'');if(fr)c.lid={frac:fr,back:1};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid||undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
+    const c=chestSpot(t,'');prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),lid:c.lid||undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   RACKQ.forEach(f=>f());PQ.forEach(f=>f());
   b=BB.M;{const insU=U('Aparatos de medida','Osciloscopios de válvulas, todavía calientes. En las pantallas tiembla una línea verde, como un latido muy lento.');
