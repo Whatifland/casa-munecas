@@ -238,15 +238,16 @@ const baulU=Hd('Baúl','Dentro del baúl, entre disfraces viejos. Huele a naftal
 const teddyU=U('Osito de peluche','Le falta un ojo. En la etiqueta, con letra de niña: «Laia».');
 const rug=new T.Mesh(new T.CircleGeometry(2,32),L({color:0x3a2440}));rug.rotation.x=-Math.PI/2;rug.position.set(b.cx,.01,b.cz+.5);rug.visible=false;
 windowAt(b.x0+.03,b.cz,Math.PI/2);
-const lL=light(b.cx,b.cz,0xeef4ff,2.1,18,2.8);anim.push(t=>lL.intensity=Math.random()<.012?.5:2.1);
+const lL=light(b.cx,b.cz,0xeef4ff,1.25,16,2.8);anim.push(t=>lL.intensity=Math.random()<.012?.35:1.25);
 /* PRUEBA: ludoteca con luz blanca de día, fría, y polvo en el aire */
-const lW=light(b.x0+.9,b.cz,0xdfe8ff,1.8,11,1.8),lW2=light(b.cx+3,b.z0+1.2,0xe6eeff,1.1,12,2.6);
+const lW=light(b.x0+.9,b.cz,0xdfe8ff,1.0,10,1.8),lW2=light(b.cx+3,b.z0+1.2,0xe6eeff,.55,10,2.6);
+{const cl=new T.Mesh(new T.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),L({map:ctex((g,w,h)=>{g.fillStyle='#6d6a66';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle='rgba(70,60,40,'+(.08+Math.random()*.12)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,8+Math.random()*40,0,7);g.fill()}grain(g,w,h,.4)},3,2)}));cl.rotation.x=Math.PI/2;cl.position.set(b.cx,H-.005,b.cz);scene.add(cl)}
 {const n=380,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=b.x0+Math.random()*(b.x1-b.x0);pos[i*3+1]=Math.random()*2.8;pos[i*3+2]=b.z0+Math.random()*(b.z1-b.z0)}
  const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(pos,3));const dust=new T.Points(dg,new T.PointsMaterial({color:0xffffff,size:.025,transparent:true,opacity:.55,depthWrite:false}));scene.add(dust);
  anim.push(t=>{const a=dg.attributes.position.array;for(let i=0;i<n;i++){a[i*3+1]-=.0009;a[i*3]+=Math.sin(t*.3+i)*.0006;if(a[i*3+1]<0)a[i*3+1]=2.8}dg.attributes.position.needsUpdate=true})}
-const FOG0=new T.Color(0x04060b),FOGL=new T.Color(0x8e979f),BG0=new T.Color(0x04060b);let lk=0;
+const FOG0=new T.Color(0x04060b),FOGL=new T.Color(0x5f676e),BG0=new T.Color(0x04060b);let lk=0;
 anim.push(()=>{const inL=at(Math.floor(P.x/CS),Math.floor(P.z/CS))==='L'?1:0;if(!inL&&lk<.001){if(lk){lk=0;scene.fog.color.copy(FOG0);scene.background.copy(BG0);scene.fog.density=QL>=2?.11:.085;amb.intensity=.35}return}
-  lk+=(inL-lk)*.06;scene.fog.color.copy(FOG0).lerp(FOGL,lk);scene.background.copy(scene.fog.color);scene.fog.density=(QL>=2?.11:.085)*(1-lk)+.028*lk;amb.intensity=.35+lk*.85;amb.color.setHex(0x30385a).lerp(new T.Color(0xc8d0dc),lk);if(winMats[0])winMats[0].emissive.setHex(0x0a1428).lerp(new T.Color(0xe8f0ff),lk)});
+  lk+=(inL-lk)*.06;scene.fog.color.copy(FOG0).lerp(FOGL,lk);scene.background.copy(scene.fog.color);scene.fog.density=(QL>=2?.11:.085)*(1-lk)+.045*lk;amb.intensity=.35+lk*.4;amb.color.setHex(0x30385a).lerp(new T.Color(0xc8d0dc),lk);if(winMats[0])winMats[0].emissive.setHex(0x0a1428).lerp(new T.Color(0xe8f0ff),lk)});
 S(.12,0xfff0c0,b.cx,2.75,b.cz,{emi:0xffd890});
 
 /* Comedor */
