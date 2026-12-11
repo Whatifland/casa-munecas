@@ -519,7 +519,7 @@ const RX=[[/Mecedora|Caballito/,'rock'],[/Globo/,'spin'],[/Cuadro$|Retrato|Dibuj
   [/Televisor|Monitor|Ordenador|IBM|Consola|Cuadro eléctrico|Placa|Alarma|Proyector|Cámara/,'zap'],[/Reloj/,'tick'],[/Radio|Casete|Caja de música/,'music']];
 const RA=[];
 function rootOf(o){while(o&&o.parent&&o.parent!==scene)o=o.parent;return o}
-function react(u,obj){if(!obj)return;const g=rootOf(obj);if(!g||g===scene||g.userData.noRx||g.userData.rx)return;
+function react(u,obj){if(!obj)return;const g=rootOf(obj);if(!g||g===scene||g.userData.noRx||g.userData.rx)return;if(g.userData.rockAmp!==undefined){g.userData.rockAmp=.28;try{creak(.06)}catch(e){}return}
   let k='wobble';for(const[r,kk]of RX)if(r.test(u.t)){k=kk;break}
   if(g.userData.hgt===undefined){const b=new T.Box3().setFromObject(g);g.userData.hgt=b.isEmpty()?0:b.max.y-b.min.y}
   if(k==='wobble'&&g.userData.hgt>1.4)k='thud';
@@ -610,7 +610,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   SPOT.toy.lid={};prop('wooden_crate_02',b.x0+1,0,b.z1-1,{ry:.3,use:toyU,opn:SPOT.toy.lid});
   {const L={};baulU.lid=L;prop('treasure_chest',b.x1-1,0,b.z0+1.3,{ry:Math.PI,use:baulU,opn:L})}
   const rock=prop('Rockingchair_01',b.x1-2.4,0,b.z1-2,{ry:-2.4,use:U('Mecedora','Se balancea sola. Despacio. Como si alguien acabara de levantarse.')});
-  anim.push(t=>rock.rotation.x=Math.sin(t*1.3)*.09);cols.push([b.x1-2.85,b.x1-1.95,b.z1-2.45,b.z1-1.55]);
+  rock.userData.rockAmp=.09;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.09-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([b.x1-2.85,b.x1-1.95,b.z1-2.45,b.z1-1.55]);
   b=BB.C;prop('dining_table',b.cx,0,b.cz,{use:tU});
   prop('brass_candleholders',b.cx,.874,b.cz,{s:.6,use:tU});
   prop('ClassicConsole_01',b.cx,0,b.z0+.36,{use:apU,dr:{t:'Cajón del aparador',rows:[[.70,.84,2]],fx:{0:()=>apU.act()}}});
