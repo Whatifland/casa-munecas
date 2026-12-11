@@ -686,7 +686,7 @@ function canSee(){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
   for(let s=.3;s<d;s+=.3){const[c,r]=cellOf(N.x+dx/d*s,N.z+dz/d*s),ch=at(c,r);if(ch==='#')return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
 function nUpdate(dt,t){
-  if(N.st==='cameo'){const d=pd();N.x+=1.15*dt;N.face=Math.PI/2;NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,true,false,d);
+  if(N.st==='cameo'){const d=pd();if(N.cp===undefined&&N.x>6.9){N.cp=2.2}if(N.cp>0){N.cp-=dt;N.face+=(Math.PI-N.face)*Math.min(1,dt*3);NG.position.set(N.x,0,N.z);NG.rotation.y=N.face;animN(dt,t,false,false,d);flick(d);return}N.x+=1.0*dt;N.face+=(Math.PI/2-N.face)*Math.min(1,dt*4);NG.position.set(N.x,NBn.hips?0:Math.sin(t*2)*.03,N.z);NG.rotation.y=N.face;animN(dt,t,true,false,d);
     N.ft+=dt;if(N.ft>.62){N.ft=0;const v=Math.pow(Math.max(0,1-d/20),1.2);if(v>0)nStep(v)}flick(d);
     if(N.x>BB.P.x1-1.2){NG.visible=false;flick(99);N.st='away';N.t=Math.max(N.t,35*DIF().away);track('cameo-visto',true);setTimeout(()=>{if(!G.over&&!msgOpen&&!gp)show('Sophie','¿Qué ha sido eso…? Alguien ha pasado por el pasillo. Unos pasos lentos… y un bastón.')},900)}return}
   if(N.st==='away'&&N.cameo>0){N.cameo-=dt;if(N.cameo<=0){N.st='cameo';N.x=BB.P.x0+1.2;N.z=BB.P.cz+.3;N.path=[];NG.visible=true;creak(.1);setTimeout(()=>voice(1),2500);return}}
