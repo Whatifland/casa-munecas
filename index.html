@@ -232,7 +232,7 @@ const mirU=U('Espejo','',()=>{drawAge(99);setTimeout(()=>drawAge(G.age),2500)});
  M(new T.PlaneGeometry(1.1,1.3),0,0,.05,0,{p:g,mat:wm});for(const[w,h,xx,yy]of[[1.22,.07,0,.72],[1.22,.07,0,-.6],[.07,1.4,.58,.05],[.07,1.4,-.58,.05],[.05,1.3,0,.05],[1.1,.04,0,.2]])B(w,h,.07,0xfbf8f4,xx,yy-h/2,0,{p:g});
  B(1.36,.05,.22,0xfbf8f4,0,-.66,.08,{p:g});const cur=L({color:0xf6e6ee,side:T.DoubleSide});for(const sd of[-1,1]){for(let k=0;k<5;k++){const f=M(new T.CylinderGeometry(.05,.07,2.0,8,1,true),0,sd*(.72+k*.07),-.05,.07,{p:g,mat:cur});f.scale.z=.5}}
  C(.012,.012,1.9,0xd8c8d0,0,1.02,.1,{p:g}).rotation.z=Math.PI/2}
-light(b.cx,b.cz,0xfff6ee,1.7,14,2.8);light(3.2,6.6,0xffe8f0,.6,6,2.4);
+light(b.cx,b.cz,0xfff2ea,.75,12,2.7);
 {const lamp=new T.Mesh(new T.SphereGeometry(.32,20,12,0,7,0,Math.PI/2),new T.MeshLambertMaterial({color:0xf6b8cc,emissive:0x6a3040,side:T.DoubleSide}));lamp.rotation.x=Math.PI;lamp.position.set(b.cx,H-.1,b.cz);scene.add(lamp);S(.1,0xfff8e8,b.cx,H-.3,b.cz,{emi:0xfff0d0});C(.01,.01,.1,0xeeeeee,b.cx,H-.1,b.cz)}
 {const cp=new T.Mesh(new T.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),L({map:ctex((g,w,h)=>{g.fillStyle='#f7f3f0';g.fillRect(0,0,w,h);g.fillStyle='rgba(150,130,90,.18)';g.beginPath();g.ellipse(w*.86,h*.12,30,22,.4,0,7);g.fill();g.fillStyle='rgba(150,130,90,.12)';g.beginPath();g.ellipse(w*.84,h*.14,46,34,.4,0,7);g.fill();grain(g,w,h,.04)})}));cp.rotation.x=Math.PI/2;cp.position.set(b.cx,H-.005,b.cz);scene.add(cp)}
 /* detalles que no encajan */
@@ -629,7 +629,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    const doors=[];for(const sd of[-1,1]){const piv=new T.Group();piv.position.set(sd*W/2,.08,D/2);g.add(piv);const dw=W/2-.005;
      bx(piv,dw,Hh-.1,.025,sd<0?PK2:PK2,-sd*dw/2,0,.0125,armDoor);bx(piv,dw-.12,Hh-.4,.006,WH,-sd*dw/2,.15,.028,armDoor);
      const hd=C(.012,.012,.28,0xd0b070,-sd*(dw-.06),1.0,.05,{p:piv});hd.material=new T.MeshStandardMaterial({color:0xd8c080,metalness:.7,roughness:.3});hd.userData.use=armDoor;uses.push(hd);
-     if(sd>0){const mr=new T.Mesh(new T.CircleGeometry(.2,28),new T.MeshStandardMaterial({color:0xcfe0ea,roughness:.08,metalness:.85}));mr.scale.y=1.8;mr.position.set(-dw/2,1.15,.033);piv.add(mr);mr.userData.use=mirU;uses.push(mr)}
+     if(sd>0){const mr=new T.Mesh(new T.CircleGeometry(.2,28),new T.MeshLambertMaterial({color:0xb8ccd8,emissive:0x2a3640}));mr.scale.y=1.8;mr.position.set(-dw/2,1.15,.033);piv.add(mr);mr.userData.use=mirU;uses.push(mr)}
      doors.push([piv,sd])}
    anim.push(()=>{A.o+=(A.t-A.o)*.12;for(const[p,sd]of doors)p.rotation.y=sd*1.75*A.o});
    cols.push([b.x1-.62,b.x1,4.48,5.82])}
@@ -729,7 +729,6 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
 
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
-   ['vintage_suitcase',7.25,7.55,0,'Maleta',.5,.45,.3],
    ['wooden_crate_01',17.3,10.5,0,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_01',24.8,2.5,0,'Caja de madera',0,.42,.22],['wooden_crate_02',31.5,4.8,0,'Caja de madera',0,.28,.6],
@@ -1046,7 +1045,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     cam.position.set(P.x,(hidden?.45:EYE)+bob+(hidden?0:stairY()),P.z);cam.rotation.set(P.pitch+sh,P.yaw+sh,0);
     const ch=at(Math.floor(P.x/CS),Math.floor(P.z/CS));
     if(ROOMS[ch]&&ch!==P.room){P.room=ch;$('where').textContent=ROOMS[ch];const r=$('room');r.textContent=ROOMS[ch];r.classList.add('on');clearTimeout(roomT);roomT=setTimeout(()=>r.classList.remove('on'),1600)}
-    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'||P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:AMB0;amb.intensity+=(dk-amb.intensity)*.05}
+    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'||P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:AMB0;amb.intensity+=(dk-amb.intensity)*.05}
     if(!paused)nUpdate(dt,t);
     boltT-=dt;if(boltT<=0){boltT=18+Math.random()*20;bolt()}
     {const wx=watcher.position.x-cam.position.x,wz=watcher.position.z-cam.position.z,wd=Math.hypot(wx,wz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dot=(wx*fx+wz*fz)/wd;if(dot<.55){const ty=Math.atan2(-wx,-wz);if(Math.abs(Math.atan2(Math.sin(ty-watcher.rotation.y),Math.cos(ty-watcher.rotation.y)))>.5){watcher.rotation.y=ty;if(wd<7&&Math.random()<.5)setTimeout(()=>creak(.025),200)}}}pick();drawMap()}
