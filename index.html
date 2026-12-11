@@ -501,6 +501,19 @@ function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){
   if(k==='s1'){G0.scale.y=.1;let t0=performance.now();const f=()=>{const tt=(performance.now()-t0)/1000;G0.scale.y=Math.min(1.3,.1+tt*8)-(tt>.15?Math.sin((tt-.15)*20)*.15*Math.exp(-(tt-.15)*3):0);if(tt<2)requestAnimationFrame(f)};f()}
   if(k==='cap'&&c.op){/* ya cogida */}
 }
+
+/* cartas y papeles que se leen en primer plano (papel envejecido dibujado) */
+const NOTEC={};
+function noteImg(txt,style){const key=style+txt;if(NOTEC[key])return NOTEC[key];const W=900,H=620,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const news=style==='news';g.fillStyle=news?'#d9cba2':'#e8dcbc';g.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){g.fillStyle='rgba(120,80,30,'+(.03+Math.random()*.07)+')';g.beginPath();g.arc(Math.random()*W,Math.random()*H,20+Math.random()*120,0,7);g.fill()}
+  const gr=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(90,55,20,.45)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(110,80,40,.25)';g.lineWidth=2;g.beginPath();g.moveTo(W*.5,0);g.lineTo(W*.52,H);g.stroke();
+  g.fillStyle=news?'#1d1a16':'#2a2140';g.font=news?'bold 40px Georgia, serif':'italic 42px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive';
+  const words=txt.split(' '),lines=[];let ln='';for(const w of words){const t2=ln?ln+' '+w:w;if(g.measureText(t2).width>W-140){lines.push(ln);ln=w}else ln=t2}if(ln)lines.push(ln);
+  const lh=news?52:60;let y=(H-lines.length*lh)/2+lh*.8;for(const l of lines){g.save();g.translate(70,y);g.rotate(news?0:(Math.random()-.5)*.02);g.fillText(l,0,0);g.restore();y+=lh}
+  return NOTEC[key]=cv.toDataURL('image/jpeg',.8)}
+function showNote(t,full){const m=full.match(/^(.*?)[:.]\s*«([\s\S]*)»\.?$/);if(!m)return show(t,full);const news=/recorte|periódico/i.test(m[1]);show(t,m[1]+'.',noteImg(m[2],news?'news':'hand'))}
 /* contenido de cajas */
 const CNOTE=['Un dibujo infantil: cuatro niños de la mano y una mujer muy alta detrás. Alguien ha tachado la cara de la mujer.',
  'Una carta sin enviar: «Mamá, aquí nos dan leche caliente todas las noches. Después tengo mucho sueño. Laia».',
@@ -523,10 +536,10 @@ function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floo
   let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
 function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})[k[0]][i]}
 function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid){c.lid.t=1;chVis(c)}const pre=c.base?c.base+' ':'';
-  if(c.op)return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)));
+  if(c.op){if(c.k[0]==='n'&&/«/.test(chTxt(c.k)))return showNote(c.t,chTxt(c.k));return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)))}
   c.op=true;creak(.05);
   if(c.k==='cap'){setTimeout(()=>{if(c.capM){c.capM.visible=false;c.capL.intensity=0}},1500);G.cap++;G.caps++;inv();track('capsula',false);show(c.t,pre+'Dentro brilla una cápsula cian. Pone ANTIMATERIA. Te la guardas.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
-  else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
+  else if(c.k[0]==='n'&&/«/.test(chTxt(c.k))){showNote(c.t,pre+chTxt(c.k))}else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
   if(CH.every(x=>x.op)&&addRec('l-cajas')){track('logro-cajas');setTimeout(()=>alertMsg('🏅 Logro: Rebuscadora',3000),1500)}}
 
 /* todo lo que se toca reacciona */
@@ -577,7 +590,7 @@ function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatri
     const d={g:dg,o:0,t:0,z0:bb.max.z+.006,out:Math.min(dp*.85,.34),first:true,kind,own,txt:null,capX};
     const u=U(spec.t||'Cajón','',()=>drawerUse(d));u.drawer=1;[fr,kn].forEach(m=>{m.userData.use=u;uses.push(m)});DRW.push(d)}}}
 function drawerUse(d){d.t=d.t?0:1;noise(.22,.12,d.t?700:500);if(!d.t)return;
-  if(d.first){d.first=false;if(DRW.every(x=>!x.first)&&addRec('l-cajonera'))setTimeout(()=>alertMsg('🏅 Logro: Cotilla',3000),1500);if(d.kind==='head')addRec('l-cabeza');if(d.capX){setTimeout(()=>{if(d.capX.visible){d.capX.visible=false;G.cap++;G.caps++;inv();show('Cajón','¡Una cápsula de antimateria escondida entre trapos viejos! Brilla con una luz cian.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}},260);return}if(d.own){setTimeout(()=>d.own(),260);return}if(d.kind==='head'){setTimeout(()=>{sting&&sting();show('Cajón','Una cabeza de muñeca. Tiene los ojos abiertos… y te está mirando.')},300);return}d.txt=DMSG[dmi++%DMSG.length];if(!d.kind&&Math.random()<.5)d.txt='Vacío. Solo huele a lavanda vieja.';setTimeout(()=>show('Cajón',d.txt),260)}}
+  if(d.first){d.first=false;if(DRW.every(x=>!x.first)&&addRec('l-cajonera'))setTimeout(()=>alertMsg('🏅 Logro: Cotilla',3000),1500);if(d.kind==='head')addRec('l-cabeza');if(d.capX){setTimeout(()=>{if(d.capX.visible){d.capX.visible=false;G.cap++;G.caps++;inv();show('Cajón','¡Una cápsula de antimateria escondida entre trapos viejos! Brilla con una luz cian.');if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}},260);return}if(d.own){setTimeout(()=>d.own(),260);return}if(d.kind==='head'){setTimeout(()=>{sting&&sting();show('Cajón','Una cabeza de muñeca. Tiene los ojos abiertos… y te está mirando.')},300);return}d.txt=DMSG[dmi++%DMSG.length];if(!d.kind&&Math.random()<.5)d.txt='Vacío. Solo huele a lavanda vieja.';setTimeout(()=>showNote('Cajón',d.txt),260)}}
 anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)<.002?d.t:k;d.g.position.z=d.z0+d.o*d.out}});
 {let b=BB.L;
  const deskU=U('Pupitres','Pupitres de colegio, en fila, mirando a la pizarra que ya no está. En uno hay grabado con la punta de un compás: «Leo estuvo aquí».');
