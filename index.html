@@ -234,7 +234,7 @@ const mirU=U('Espejo','',()=>{drawAge(99);setTimeout(()=>drawAge(G.age),2500)});
  C(.012,.012,1.9,0xd8c8d0,0,1.02,.1,{p:g}).rotation.z=Math.PI/2}
 light(b.cx,b.cz,0xfff2ea,.75,12,2.7);
 {const lamp=new T.Mesh(new T.SphereGeometry(.32,20,12,0,7,0,Math.PI/2),new T.MeshLambertMaterial({color:0xf6b8cc,emissive:0x6a3040,side:T.DoubleSide}));lamp.rotation.x=Math.PI;lamp.position.set(b.cx,H-.1,b.cz);scene.add(lamp);S(.1,0xfff8e8,b.cx,H-.3,b.cz,{emi:0xfff0d0});C(.01,.01,.1,0xeeeeee,b.cx,H-.1,b.cz)}
-{const cp=new T.Mesh(new T.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),L({map:ctex((g,w,h)=>{g.fillStyle='#f7f3f0';g.fillRect(0,0,w,h);g.fillStyle='rgba(150,130,90,.18)';g.beginPath();g.ellipse(w*.86,h*.12,30,22,.4,0,7);g.fill();g.fillStyle='rgba(150,130,90,.12)';g.beginPath();g.ellipse(w*.84,h*.14,46,34,.4,0,7);g.fill();grain(g,w,h,.04)})}));cp.rotation.x=Math.PI/2;cp.position.set(b.cx,H-.005,b.cz);scene.add(cp)}
+{const cp=new T.Mesh(new T.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),L({map:ctex((g,w,h)=>{g.fillStyle='#f7f3f0';g.fillRect(0,0,w,h);g.fillStyle='rgba(150,130,90,.18)';g.beginPath();g.ellipse(w*.86,h*.12,30,22,.4,0,7);g.fill();g.fillStyle='rgba(150,130,90,.12)';g.beginPath();g.ellipse(w*.84,h*.14,46,34,.4,0,7);g.fill();grain(g,w,h,.04)}),emissive:0x6a6664}));cp.rotation.x=Math.PI/2;cp.position.set(b.cx,H-.005,b.cz);scene.add(cp)}
 /* detalles que no encajan */
 {const cal=ctex((g,w,h)=>{g.fillStyle='#efe9da';g.fillRect(0,0,w,h);g.fillStyle='#b02a2a';g.fillRect(0,0,w,46);g.fillStyle='#fff';g.font='bold 24px Georgia';g.textAlign='center';g.fillText('DICIEMBRE 1984',w/2,32);
   g.fillStyle='#333';g.font='18px Georgia';for(let i=0;i<31;i++){const x=24+(i%7)*35,y=78+Math.floor(i/7)*36;g.fillText(i+1,x,y)}g.strokeStyle='#c01010';g.lineWidth=3;g.beginPath();g.arc(24+5*35,78+1*36-6,15,0,7);g.stroke();grain(g,w,h,.1)},1,1,256,256);
@@ -626,7 +626,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      anim.push(()=>{dr.rotation.x=Math.sin(performance.now()/1400+dx*9)*.015*A.o})}
    for(const[x,col]of[[-.3,0xf06a90],[-.15,0xfafafa],[.25,0xb07ad0]])bx(g,.12,.07,.24,lac(col),x,.08,.02,armU);
    bx(g,.4,.25,.3,PK2,.3,1.83,0,armU);
-   const doors=[];for(const sd of[-1,1]){const piv=new T.Group();piv.position.set(sd*W/2,.08,D/2);g.add(piv);const dw=W/2-.005;
+   const doors=[];for(const sd of[-1,1]){const piv=new T.Group();piv.position.set(sd*W/2,.08,D/2+(sd>0?.004:0));g.add(piv);const dw=W/2+.004;
      bx(piv,dw,Hh-.1,.025,sd<0?PK2:PK2,-sd*dw/2,0,.0125,armDoor);bx(piv,dw-.12,Hh-.4,.006,WH,-sd*dw/2,.15,.028,armDoor);
      const hd=C(.012,.012,.28,0xd0b070,-sd*(dw-.06),1.0,.05,{p:piv});hd.material=new T.MeshStandardMaterial({color:0xd8c080,metalness:.7,roughness:.3});hd.userData.use=armDoor;uses.push(hd);
      if(sd>0){const mr=new T.Mesh(new T.CircleGeometry(.2,28),new T.MeshLambertMaterial({color:0xb8ccd8,emissive:0x2a3640}));mr.scale.y=1.8;mr.position.set(-dw/2,1.15,.033);piv.add(mr);mr.userData.use=mirU;uses.push(mr)}
@@ -678,7 +678,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* casita de muñecas */
   {const g=grp(6.55,b.z1-.24,Math.PI);const du=U('Casa de muñecas','');
    bx(g,.62,.02,.34,WH,0,0,0,du);bx(g,.62,.02,.34,WH,0,.3,0,du);bx(g,.62,.62,.02,lac(0xf8e0ea),0,0,-.16,du);for(const sd of[-1,1])bx(g,.02,.62,.34,WH,sd*.3,0,0,du);bx(g,.02,.3,.34,WH,0,0,0,du);
-   const rf=new T.Mesh(new T.CylinderGeometry(.4,.4,.36,3),PK);rf.rotation.set(Math.PI/2,0,Math.PI/2);rf.scale.set(1,1,.55);rf.position.set(0,.8,0);g.add(rf);rf.userData.use=du;uses.push(rf);
+   for(const sd of[-1,1]){const rf=bx(g,.4,.025,.38,PK,0,0,0,du);rf.position.set(sd*.16,.74,0);rf.rotation.z=-sd*.62}bx(g,.6,.25,.02,lac(0xf8e0ea),0,.62,-.16,du);
    for(const[x,y]of[[-.15,.02],[.12,.02],[-.1,.32]]){S(.035,0xf0dccb,x,y+.16,.05,{p:g,use:du});C(.03,.05,.12,[0xe07aa0,0x7ab0e0,0xf0d060][Math.random()*3|0],x,y,.05,{p:g,use:du})}
    bx(g,.12,.08,.1,BM[4],.15,.32,0,du);
    cols.push([6.22,6.88,b.z1-.44,b.z1])}
