@@ -424,7 +424,7 @@ windowAt(b.x0+3,b.z1-.03,Math.PI);
 light(b.cx,b.cz,0xffb070,.5,10);
 
 const amb=new T.AmbientLight(0x30385a,.35);scene.add(amb);
-const flash=new T.SpotLight(0xfff0d8,1.6,16,.42,.55,1.2);flash.position.set(.15,-.1,0);cam.add(flash);const ft=new T.Object3D();ft.position.set(0,-.05,-1);cam.add(ft);flash.target=ft;
+const flash=new T.SpotLight(0xfff0d8,1.6,16,.42,.55,1.2);flash.position.set(.15,-.1,0);cam.add(flash);const ft=new T.Object3D();ft.position.set(0,-.05,-1);cam.add(ft);flash.target=ft;flash.visible=false;
 
 /* dibujos de niños */
 function cr(g,col,lw,pts){g.strokeStyle=col;g.lineWidth=lw;g.lineCap=g.lineJoin='round';for(let p=0;p<2;p++){g.beginPath();pts.forEach(([x,y],i)=>{const jx=x+(Math.random()-.5)*3,jy=y+(Math.random()-.5)*3;i?g.lineTo(jx,jy):g.moveTo(jx,jy)});g.stroke()}}
@@ -571,6 +571,9 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    const keyU=U('Llave de hierro','',()=>{if(G.ludo)return;G.ludo=true;KG.visible=false;inv();track('llave-hierro',true);goal('abre la puerta de la ludoteca');show('Llave de hierro','Una llave antigua de hierro, con el mango lleno de filigranas. Está helada. Debajo del caballito… como si alguien la hubiera escondido ahí.')});
    prop('llave',0,0,0,{s:.24,p:KG,use:keyU,emi:0x3a2a12});
    const kl=new T.PointLight(0xffd890,.6,1.6,2);kl.position.set(b.x0+2.05,.18,b.cz+2.25);scene.add(kl);anim.push(t=>{kl.intensity=KG.visible?(.25+Math.max(0,Math.sin(t*2.3))*.6):0})}
+  /* linterna en el suelo del pasillo, nada más salir de la ludoteca */
+  {const tx=7.9,tz=15.0;const TG=prop('small_plastic_torch',tx,0,tz,{ry:1.9,emi:0x2a2410,use:U('Linterna','',()=>{if(G.torch)return;G.torch=true;TG.visible=false;flash.visible=true;$('bLight').style.display='';click();track('linterna',true);show('Linterna','Una linterna pequeña, tirada en el suelo. Todavía funciona. '+(touch?'Toca el botón 🔦 para encenderla o apagarla.':'Pulsa F para encenderla o apagarla.'))})});REG.torchG=TG;
+   const tl=new T.PointLight(0xfff0c0,.5,1.8,2);tl.position.set(tx,.2,tz);scene.add(tl);anim.push(t=>{tl.intensity=TG.visible?(.2+Math.max(0,Math.sin(t*2))*.5):0})}
   anim.push(t=>horse.rotation.z=Math.sin(t*1.5)*.1);cols.push([b.x0+.9,b.x0+1.9,b.cz+2.1,b.cz+3.1]);
   SPOT.toy.lid={};prop('wooden_crate_02',b.x0+1,0,b.z1-1,{ry:.3,use:toyU,opn:SPOT.toy.lid});
   {const L={};baulU.lid=L;prop('treasure_chest',b.x1-1,0,b.z0+1.3,{ry:Math.PI,use:baulU,opn:L})}
@@ -825,7 +828,7 @@ cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){TAPS[t.ide
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];if(tp)tp.m=Math.max(tp.m,Math.hypot(t.clientX-tp.x,t.clientY-tp.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
 const tend=e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];delete TAPS[t.identifier];if(tp&&e.type==='touchend'&&tp.m<14&&performance.now()-tp.t<400)tapUse(t.clientX,t.clientY);if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none';$('knob').style.transform=''}if(t.identifier===look.id)look.id=null}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
-$('bUse').onclick=()=>use();$('bLight').onclick=()=>toggle();$('bMus').onclick=()=>music();
+$('bLight').style.display='none';$('bUse').onclick=()=>use();$('bLight').onclick=()=>toggle();$('bMus').onclick=()=>music();
 document.querySelectorAll('#cover .lk').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t);t.hidden=!t.hidden});
 {const hud=document.querySelector('.hud');let ht;const hoff=()=>{hud.classList.remove('on');document.body.classList.remove('hudon')};REG.hud=(more)=>{const on=hud.classList.contains('on');if(on&&!more){hoff();clearTimeout(ht);return}if(on&&more)REG.moreHint();else REG.hint();hud.classList.add('on');document.body.classList.add('hudon');clearTimeout(ht);ht=setTimeout(hoff,20000)};document.querySelector('.age').addEventListener('click',e=>{e.stopPropagation();REG.hud(false)});$('hintB').addEventListener('click',e=>{e.stopPropagation();REG.hud(true)});
  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,bf=$('bFull'),cf=$('cFull');if(!rq)cf.style.display='none';else cf.onclick=e=>{e.stopPropagation();bf.onclick(e)};
@@ -833,7 +836,7 @@ document.querySelectorAll('#cover .lk').forEach(b=>b.onclick=()=>{const t=$(b.da
  if(!rq)document.body.classList.add('nofs')}
 $('bRun').onclick=()=>{run=!run;$('bRun').style.background=run?'rgba(0,234,255,.35)':''};
 $('mc').onclick=()=>closeMsg();
-function toggle(){flash.visible=!flash.visible;click()}
+function toggle(){if(!G.torch)return;flash.visible=!flash.visible;click()}
 function pause(on){if(!started||G.over)return;gp=on;$('pause').style.display=on?'flex':'none';if(on){bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}else{if(musicOn)bso.play().catch(()=>{});lock()}try{if(ac)on?ac.suspend():ac.resume()}catch(e){}}
 $('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);$('pRst').onclick=()=>location.reload();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!gp)pause(true)});
@@ -963,19 +966,19 @@ const HINTS=[
  ['La caja fuerte pide un año de cuatro cifras. Hay un año que se repite mucho en esta casa.','Mira el retrato rayado del pasillo, el álbum de fotos del despacho o la etiqueta de la bobina. Todos hablan del mismo año: 18…','La combinación es 1893.'],
  ['Ya tienes la llave de la corona. ¡Corre a la puerta principal!','La puerta principal es la puerta grande de roble del extremo izquierdo del pasillo. En el mapa, la raya de la izquierda del pasillo.']];
 let hintS=-1,hintL=0,stageT=0,nudged=-1;
-function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimateria. Métete en la cápsula derecha de la sala de la máquina para recuperar 6 años.';
+function extraHint(){if(!G.torch&&stage()>0)return ' <b>Linterna:</b> nada más salir de la ludoteca, en el suelo del pasillo, hay una linterna.';if(G.age>9&&G.cap>0)return ' <b>Años:</b> tienes antimateria. Métete en la cápsula derecha de la sala de la máquina para recuperar 6 años.';
   if(G.age>9)return ' <b>Años:</b> busca cápsulas de antimateria. Están dentro de cajas, maletas y baúles, y cambian de sitio en cada partida.';
   if(stage()<=1)return ' <b>Consejo:</b> si oyes pasos, escóndete en un baúl, un armario o bajo una cama.';return ''}
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
 REG.moreHint=()=>{track('pista-etapa-'+stage()+'-'+(hintL+1),true);const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
 let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;track('etapa-'+st,true);return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
-function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,ludo:!!G.ludo,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(19,9);const sv={v:1,ludo:!!G.ludo,torch:!!G.torch,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,doll:G.doll,bobina:!!G.bobina,
   caps:[0,0,0],ch:CH.map(c=>c.k+(c.op?'!':'')),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
 setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(started&&!G.over)track('sale-etapa-'+stage()+'-min-'+Math.ceil(G.play/60),true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 {const _inv=inv;inv=function(){_inv();setTimeout(saveGame,50)}}
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null');return sv&&sv.v===1?sv:null}catch(e){return null}}
-function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(3,6);if(G.ludo&&dl&&(sv.ludo===undefined||sv.doors[doors.indexOf(dl)]))dl.lock=null;if(G.ludo&&REG.keyG)REG.keyG.visible=false}G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
+function applySave(sv){G.ludo=sv.ludo!==false;G.torch=sv.torch!==false;if(G.torch){flash.visible=true;$('bLight').style.display='';if(REG.torchG)REG.torchG.visible=false}{const dl=doorAt(3,6);if(G.ludo&&dl&&(sv.ludo===undefined||sv.doors[doors.indexOf(dl)]))dl.lock=null;if(G.ludo&&REG.keyG)REG.keyG.visible=false}G.play=sv.play||0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.doll=sv.doll;G.bobina=sv.bobina;
   if(G.doll)dollHead.rotation.y=0;if(sv.ch&&sv.ch.length===CH.length)CH.forEach((c,i)=>{const v=sv.ch[i];c.op=v.endsWith('!');c.k=v.replace('!','');if(c.op&&c.lid)c.lid.t=1});if(G.bobina&&REG.bob)REG.bob();
   const dd=doorAt(19,9);if(sv.desp&&dd)dd.lock=null;
   doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?-Math.PI/2*.95:0;d.piv.rotation.y=d.ang});
