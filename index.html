@@ -285,7 +285,13 @@ const KSL=new T.SpotLight(0xfff0e6,.7,9,1.38,.75,1.1);KSL.position.set(27.1,2.88
 KSL.castShadow=true;KSL.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);KSL.shadow.camera.near=.3;KSL.shadow.camera.far=4.5;KSL.shadow.bias=-.0012;KSL.shadow.normalBias=.02;
 function kShadows(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.noSh)return;bx.setFromObject(o);if(bx.isEmpty())return;bx.getCenter(v);
   if(v.x<21.7||v.x>32.3||v.z<1.7||v.z>7.5||bx.min.y>2.7)return;const tr=o.material&&o.material.transparent&&o.material.opacity<.6;o.castShadow=!tr&&bx.max.y<2.7;o.receiveShadow=true});ren.shadowMap.needsUpdate=true}
-{let n=0;const it=setInterval(()=>{kShadows();if(++n>12)clearInterval(it)},2500)}
+/* deja libre el paso de la cocina a la escalera: quita las piezas del modelo que caen en el hueco de la puerta */
+function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';
+  if(/^(Cube028|Cube029|node_0015)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
+  if(!/^node_0001_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
+  for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>30.85&&cz>6.95&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
+  g.setIndex(keep)})}
+{let n=0;const it=setInterval(()=>{kClear();kShadows();if(++n>12)clearInterval(it)},2500)}
 let shF=0;
 
 /* Salón de la señora Niebla */
@@ -805,7 +811,8 @@ MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   leaf.userData.use={t:'Puerta',door:d};uses.push(leaf);
   if(!d.open)d.ci=cols.push(d.col)-1;d.ang=d.open?-Math.PI/2*.95:0;piv.rotation.y=d.ang;doors.push(d)}));
 const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
-function setDoor(d,open){if(!open){if(Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r)return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
+function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,d.r);if(th==='top')return Math.abs(P.z-(z0+WT/2))<.35&&Math.abs(P.x-(x0+m))<DW/2+.1;if(th==='left')return Math.abs(P.x-(x0+WT/2))<.35&&Math.abs(P.z-(z0+m))<DW/2+.1;return Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r}
+function setDoor(d,open){if(!open){if(inDoorway(d))return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
 function doorUse(d){if(d.lock==='ludo'&&!G.ludo){noise(.15,.15,300);return alertMsg('🔒 Cerrada con llave',1600)}
   if(d.lock==='ludo'){d.lock=null;setDoor(d,true);inv();track('puerta-cuarto',true);goal('sal de la casa: la puerta principal está al final del pasillo');return}
   if(d.lock==='laton'&&!G.laton&&P.x>d.c*CS+CS){d.lock=null;setDoor(d,true);inv();return}
