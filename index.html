@@ -707,7 +707,34 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* dormitorio de la señora Niebla: «Abandoned mansion bedroom» (Katydid), en espejo para que su hueco de puerta dé al pasillo */
    {const g=grp(21.328,14.148,0);g.scale.set(.92,.92,-.92);prop('bed_room',0,0,0,{p:g,use:U('Dormitorio de la señora','')});
     cols.push([21.82,23.84,12.95,15.8],[20.68,21.76,15.0,15.8],[24.0,24.48,15.1,15.8],[24.59,25.95,14.72,15.8],[18.2,19.12,12.63,15.8],[18.2,19.05,11.96,12.45],[19.95,22.64,10.0,10.76],[25.48,26,10.0,12.65]);
-    light(22.4,13.2,0xffc890,.85,10,2.5)}
+    light(22.4,13.2,0xffc890,.85,10,2.5);
+    /* puertas y cajones de verdad: se recortan del propio modelo (con su talla) y se cuelgan de una bisagra */
+    const FURN=[
+     {t:'Armario',ax:'x',f:19.12,sg:1,a0:14.13,a1:14.845,y0:.1,y1:2.5,k:'door',h:'a0'},{t:'Armario',ax:'x',f:19.12,sg:1,a0:14.845,a1:15.56,y0:.1,y1:2.5,k:'door',h:'a1'},
+     {t:'Cómoda',ax:'x',f:19.12,sg:1,dep:.16,a0:12.7,a1:13.38,y0:.1,y1:.83,k:'door',h:'a0'},{t:'Cómoda',ax:'x',f:19.12,sg:1,dep:.16,a0:13.38,a1:14.06,y0:.1,y1:.83,k:'door',h:'a1'},
+     {t:'Aparador',ax:'z',f:10.73,sg:1,a0:20.27,a1:21.03,y0:.1,y1:.79,k:'door',h:'a0'},{t:'Aparador',ax:'z',f:10.73,sg:1,a0:21.03,a1:21.79,y0:.1,y1:.79,k:'door',h:'a0'},{t:'Aparador',ax:'z',f:10.73,sg:1,a0:21.79,a1:22.55,y0:.1,y1:.79,k:'door',h:'a1'},
+     {t:'Cajón',ax:'z',f:14.73,sg:-1,a0:24.62,a1:25.22,y0:.58,y1:.81,k:'drawer'},{t:'Cajón',ax:'z',f:14.73,sg:-1,a0:25.22,a1:25.83,y0:.58,y1:.81,k:'drawer'},
+     {t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:24.64,a1:25.24,y0:.86,y1:1.88,k:'door',h:'a0'},{t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:25.24,a1:25.84,y0:.86,y1:1.88,k:'door',h:'a1'},
+     {t:'Cajón',ax:'z',f:14.99,sg:-1,a0:20.76,a1:21.69,y0:.63,y1:.81,k:'drawer'}];
+    const DKM=new T.MeshLambertMaterial({color:0x140c08});
+    function carve(ms,sp){const dep=sp.dep||.09,lo=Math.min(sp.f-sp.sg*dep,sp.f+sp.sg*.04),hi=Math.max(sp.f-sp.sg*dep,sp.f+sp.sg*.04),X=sp.ax==='x',mid=(sp.a0+sp.a1)/2,w=sp.a1-sp.a0,hh=sp.y1-sp.y0;
+      const hc=sp.k==='door'?(sp.h==='a0'?sp.a0:sp.a1):mid,piv=new T.Group();piv.position.set(X?sp.f:hc,0,X?hc:sp.f);scene.add(piv);
+      const O={t:0,o:0},u=U(sp.t,'',()=>{O.t=O.t?0:1;creak(.04)});const reg=m=>{m.userData.use=u;uses.push(m)};
+      const va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3(),n3=new T.Vector3();
+      for(const o of ms){const g0=o.geometry;if(!g0.index)continue;o.updateMatrixWorld(true);const M=o.matrixWorld,flip=M.determinant()<0,NM=new T.Matrix3().getNormalMatrix(M);
+        const P=g0.attributes.position,N=g0.attributes.normal,UV=g0.attributes.uv,I=g0.index.array,keep=[],sp2=[],sn=[],su=[];
+        for(let i=0;i<I.length;i+=3){const ia=I[i],ib=I[i+1],ic=I[i+2];va.fromBufferAttribute(P,ia).applyMatrix4(M);vb.fromBufferAttribute(P,ib).applyMatrix4(M);vc.fromBufferAttribute(P,ic).applyMatrix4(M);
+          const cx=(va.x+vb.x+vc.x)/3,cy=(va.y+vb.y+vc.y)/3,cz=(va.z+vb.z+vc.z)/3,ca=X?cx:cz,cb=X?cz:cx;
+          if(ca<lo||ca>hi||cb<sp.a0+.01||cb>sp.a1-.01||cy<sp.y0||cy>sp.y1){keep.push(ia,ib,ic);continue}
+          const ord=flip?[[ia,va],[ic,vc],[ib,vb]]:[[ia,va],[ib,vb],[ic,vc]];
+          for(const[ix,vv]of ord){sp2.push(vv.x-piv.position.x,vv.y,vv.z-piv.position.z);if(N){n3.fromBufferAttribute(N,ix).applyMatrix3(NM).normalize();sn.push(n3.x,n3.y,n3.z)}if(UV)su.push(UV.getX(ix),UV.getY(ix))}}
+        if(!sp2.length)continue;g0.setIndex(keep);const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(sp2,3));if(sn.length)ng.setAttribute('normal',new T.Float32BufferAttribute(sn,3));if(su.length)ng.setAttribute('uv',new T.Float32BufferAttribute(su,2));
+        const nm=new T.Mesh(ng,o.material);piv.add(nm);reg(nm)}
+      const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
+      if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);tr.position.set(X?-sp.sg*(dep+.15):0,(sp.y0+sp.y1)/2,X?0:-sp.sg*(dep+.15));piv.add(tr);reg(tr);
+        const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
+      else{const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
+    {const it=setInterval(()=>{const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;clearInterval(it);FURN.forEach(sp=>carve(ms,sp))},800)}}
    /* puertas y cajones que se abren, delante de cada mueble */
    const PM=new T.MeshLambertMaterial({color:0xf2cfd8}),IN=new T.MeshLambertMaterial({color:0x2a2024}),FI=new T.MeshLambertMaterial({color:0xeef3f4,emissive:0x8a9496}),HM=new T.MeshStandardMaterial({color:0xd8d8dc,metalness:.7,roughness:.3});
    const KD=[];
