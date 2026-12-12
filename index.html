@@ -555,7 +555,7 @@ const CEMPTY=['Está vacía. Solo hay polvo.','Vacía. Al fondo, un lazo rosa.',
 const MILK=[[26.0,5.8,0],[27.65,6.3,1],[24.7,2.7,2],[3.6,2.25,0],[2.35,6.8,1],[12.5,5.55,2],[16.6,4.6,0],[19.8,7.7,1],[21.2,15.35,0]],MILKG=[];
 const CH=[],SPOT={};
 function chestSpot(t,base,key){const c={t,base,k:'e0',op:false,lid:null};CH.push(c);if(key)SPOT[key]=c;return c}
-chestSpot('Caja de juguetes','Peonzas y bloques rotos.','toy');chestSpot('Aparador','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».','apa');chestSpot('Estufa de hierro','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».','est');
+chestSpot('Caja de juguetes','Peonzas y bloques rotos.','toy');chestSpot('Aparador','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».','apa');chestSpot('Nevera','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».','est');
 function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const ks=['cap','cap','cap',...sh(CNOTE.map((_,i)=>'n'+i)).slice(0,5),...CTOY.map((_,i)=>'t'+i),...CSCARE.map((_,i)=>'s'+i)].slice(0,CH.length);
   let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
