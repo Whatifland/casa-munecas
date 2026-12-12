@@ -815,7 +815,7 @@ function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,
 function setDoor(d,open){if(!open){if(inDoorway(d))return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
 function doorUse(d){if(d.lock==='ludo'&&!G.ludo){noise(.15,.15,300);return alertMsg('🔒 Cerrada con llave',1600)}
   if(d.lock==='ludo'){d.lock=null;setDoor(d,true);inv();track('puerta-cuarto',true);goal('sal de la casa: la puerta principal está al final del pasillo');return}
-  if(d.lock==='laton'&&!G.laton&&P.x>d.c*CS+CS){d.lock=null;setDoor(d,true);inv();return}
+  if(d.lock==='laton'&&!G.laton&&P.x>d.c*CS+WT){d.lock=null;setDoor(d,true);inv();return}
   if(d.lock&&!G[d.lock]){noise(.15,.15,300);return alertMsg('🔒 Puerta del sótano',1600)}
   if(d.lock){d.lock=null;setDoor(d,true);inv();goal('baja al sótano');return}
   setDoor(d,!d.open)}
