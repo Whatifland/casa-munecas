@@ -286,10 +286,16 @@ KSL.castShadow=true;KSL.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);KSL.
 function kShadows(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.noSh)return;bx.setFromObject(o);if(bx.isEmpty())return;bx.getCenter(v);
   if(v.x<21.7||v.x>32.3||v.z<1.7||v.z>7.5||bx.min.y>2.7)return;const tr=o.material&&o.material.transparent&&o.material.opacity<.6;o.castShadow=!tr&&bx.max.y<2.7;o.receiveShadow=true});ren.shadowMap.needsUpdate=true}
 /* deja libre el paso de la cocina a la escalera: quita las piezas del modelo que caen en el hueco de la puerta */
-function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';
-  if(/^(Cube028|Cube029|node_0015)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
-  if(!/^node_0001_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
-  for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>30.85&&cz>6.95&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
+function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';bx.setFromObject(o);if(bx.isEmpty())return;{const c=bx.getCenter(v);if(c.x<21.7||c.x>32.3||c.z<1.7||c.z>8.3){o.userData.kc=1;return}}
+  if(/^(Cube028|Cube029)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
+  const xf=fn=>{o.userData.kc=1;o.geometry=o.geometry.clone();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,M=o.matrixWorld,Mi=M.clone().invert(),w=new T.Vector3();for(let i=0;i<p.count;i++){w.fromBufferAttribute(p,i).applyMatrix4(M);fn(w);w.applyMatrix4(Mi);p.setXYZ(i,w.x,w.y,w.z)}p.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()};
+  /* mesa y sillas a tamaño normal (el modelo de cocina está estirado para llenar la habitación) */
+  if(/^Cube019_/.test(nm))return xf(w=>{w.x=26.62+(w.x-26.62)*.6;w.z=6.105+(w.z-6.105)*.62;w.y*=.8});
+  if(/^node_00(09|10|11|12|16)_/.test(nm)){bx.setFromObject(o);const c=bx.getCenter(new T.Vector3()),nx=26.62+(c.x-26.62)*.62,nz=6.105+(c.z-6.105)*.62;return xf(w=>{w.x=nx+(w.x-c.x)*.58;w.z=nz+(w.z-c.z)*.58;w.y*=.75})}
+  /* el marco de puerta del modelo, a la puerta de la escalera */
+  if(/^Cube004_/.test(nm))return xf(w=>{w.z=7.5+(w.z-2.995)*.69;w.y*=.93});
+  if(!/^node_00(01|15)_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
+  for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>30.38&&cz>6.9&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
   g.setIndex(keep)})}
 {let n=0;const it=setInterval(()=>{kClear();kShadows();if(++n>12)clearInterval(it)},2500)}
 let shF=0;
@@ -693,9 +699,11 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
   {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
   {const g=grp(27.1,5.0,0);g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
-   cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[31.6,32,2.2,3.8],[30.9,31.5,3.7,4.3],[25.1,28.1,5.37,6.84]);
+   cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[28.86,30.38,6.8,8.0],[30.9,31.5,3.7,4.3],[25.72,27.52,5.65,6.56]);
    /* patas de la mesa */
-   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.35,27.85])for(const z of[5.58,6.63]){const l=new T.Mesh(new T.CylinderGeometry(.035,.025,.93,10),lm);l.position.set(x,.465,z);scene.add(l)}
+   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.86,27.38])for(const z of[5.78,6.43]){const l=new T.Mesh(new T.CylinderGeometry(.03,.022,.76,10),lm);l.position.set(x,.38,z);scene.add(l)}
+   /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
+   {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32,.93,.03),pm);a.position.set(31.34,.465,6.875);scene.add(a);const c=new T.Mesh(new T.BoxGeometry(.03,.93,1.2),pm);c.position.set(30.37,.465,7.4);scene.add(c)}
    /* puertas y cajones que se abren, delante de cada mueble */
    const PM=new T.MeshLambertMaterial({color:0xf2cfd8}),IN=new T.MeshLambertMaterial({color:0x2a2024}),FI=new T.MeshLambertMaterial({color:0xeef3f4,emissive:0x8a9496}),HM=new T.MeshStandardMaterial({color:0xd8d8dc,metalness:.7,roughness:.3});
    const KD=[];
