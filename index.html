@@ -756,6 +756,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    {const g=grp(21.328,14.148,0);g.scale.set(.92,.92,-.92);prop('bed_room',0,0,0,{p:g,use:U('Dormitorio de la señora','')});
     cols.push([21.82,23.84,12.95,15.8],[20.68,21.76,15.0,15.8],[24.0,24.48,15.1,15.8],[24.59,25.95,14.72,15.8],[18.2,19.12,12.63,15.8],[18.2,19.05,11.96,12.45],[19.95,22.64,10.0,10.76],[25.48,26,10.0,12.65]);
     light(22.4,13.2,0xffc890,.85,10,2.5);
+    {const fb=B(.6,.7,.7,0x000000,25.7,0,12.95,{use:U('Cuadros viejos','Son marcos antiguos apoyados contra la pared, llenos de polvo. En uno, casi borrado, se adivina una niña con un vestido de otra época. Detrás alguien escribió a lápiz: «1893».')});fb.visible=false}
     /* puertas y cajones de verdad: se recortan del propio modelo (con su talla) y se cuelgan de una bisagra */
     const FURN=[
      {t:'Armario',ax:'x',f:19.12,sg:1,a0:14.13,a1:14.845,y0:.1,y1:2.5,k:'door',h:'a0'},{t:'Armario',ax:'x',f:19.12,sg:1,a0:14.845,a1:15.56,y0:.1,y1:2.5,k:'door',h:'a1'},
