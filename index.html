@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Casa Muñecas"><link rel="apple-touch-icon" href="img/icono.jpg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#02050b">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Casa Muñecas"><link rel="apple-touch-icon" href="img/icono.jpg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#02050b">
 <title>La casa de las muñecas 3D</title>
 <meta name="claude:search" content="Juego 3D de sustos en primera persona para el navegador. El jugador recorre una casa encantada con linterna, resuelve enigmas (una muñeca de espaldas, una caja fuerte con código, cápsulas de antimateria) y se esconde de una figura alta que patrulla; si le atrapa, la protagonista envejece. Ambiente de tormenta con relámpagos, neón magenta y cian.">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -920,7 +921,7 @@ $('bRun').onclick=()=>{run=!run;$('bRun').style.background=run?'rgba(0,234,255,.
 $('mc').onclick=()=>closeMsg();
 function toggle(){if(!G.torch)return;flash.visible=!flash.visible;click()}
 function pause(on){if(!started||G.over)return;gp=on;$('pause').style.display=on?'flex':'none';if(on){bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}else{if(musicOn)bso.play().catch(()=>{});lock()}try{if(ac)on?ac.suspend():ac.resume()}catch(e){}}
-$('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);$('pRst').onclick=()=>location.reload();
+$('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);$('pRst').onclick=function(){if(!this.dataset.ok){this.dataset.ok=1;this.textContent='¿Seguro? Se borra la partida';setTimeout(()=>{delete this.dataset.ok;this.textContent='Empezar de nuevo'},4000);return}G.over=true;try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!gp)pause(true)});
 
 /* UI */
