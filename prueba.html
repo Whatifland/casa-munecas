@@ -140,7 +140,7 @@ const CS=2,H=3,EYE=1.25,at=(c,r)=>(MAP[r]&&MAP[r][c])||'#';
 /* paredes finas: '=' pared en el borde de arriba de la celda, '|' en el borde izquierdo; las puertas de esas líneas también son finas */
 const THIN_D={'2,4':'top','7,4':'top','11,3':'left','16,3':'left','9,5':'left','14,4':'top'},WT=.2;
 const fl=(c,r)=>{const ch=at(c,r),t=ch==='d'&&THIN_D[c+','+r];return ch==='='||t==='top'?at(c,r+1):ch==='|'||t==='left'?at(c+1,r):ch};
-const DOFF={'16,3':.5},DC=(c,r)=>CS/2+(DOFF[c+','+r]||0);const DW=.9,wallPt=(x,z)=>{const c=Math.floor(x/CS),r=Math.floor(z/CS),ch=at(c,r),lx=x-c*CS,lz=z-r*CS;if(ch==='#')return true;if(ch==='=')return lz<WT;if(ch==='|')return lx<WT;if(ch==='d'){const t=THIN_D[c+','+r];if(t==='top')return lz<WT&&Math.abs(lx-DC(c,r))>DW/2+.2;if(t==='left')return lx<WT&&Math.abs(lz-DC(c,r))>DW/2+.2}return false};
+const DOFF={'16,3':.5},DC=(c,r)=>CS/2+(DOFF[c+','+r]||0);const DW=.9,DWX={'9,5':1.3},DWf=(c,r)=>DWX[c+','+r]||DW,wallPt=(x,z)=>{const c=Math.floor(x/CS),r=Math.floor(z/CS),ch=at(c,r),lx=x-c*CS,lz=z-r*CS;if(ch==='#')return true;if(ch==='=')return lz<WT;if(ch==='|')return lx<WT;if(ch==='d'){const t=THIN_D[c+','+r];if(t==='top')return lz<WT&&Math.abs(lx-DC(c,r))>DWf(c,r)/2+.2;if(t==='left')return lx<WT&&Math.abs(lz-DC(c,r))>DWf(c,r)/2+.2}return false};
 const crossOK=(c,r,nc,nr)=>{const a=at(c,r),b=at(nc,nr);if(b==='#')return false;if(nr===r+1&&b==='=')return false;if(nr===r-1&&a==='=')return false;if(nc===c+1&&b==='|')return false;if(nc===c-1&&a==='|')return false;return true};
 const ROOMS={R:'Tu cuarto',N:'Salón',C:'Cocina',P:'Pasillo',Z:'Escaleras',s:'Escaleras',u:'Escaleras',M:'Sótano',V:'Dormitorio de la señora',G:'Jardín'};
 const BB={};MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!ROOMS[ch])return;const b=BB[ch]||(BB[ch]={c0:c,c1:c,r0:r,r1:r});b.c0=Math.min(b.c0,c);b.c1=Math.max(b.c1,c);b.r0=Math.min(b.r0,r);b.r1=Math.max(b.r1,r)}));
@@ -216,9 +216,9 @@ for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r),x
   if(top||left){const me=WALL[F],ot=left?mf(c-1,r):mf(c,r-1);
     const seg=(a0,a1,y0,y1)=>{const L2=a1-a0,h=y1-y0,m=top?new T.Mesh(new T.BoxGeometry(L2,h,WT),[me,me,dark,dark,me,ot]):new T.Mesh(new T.BoxGeometry(WT,h,L2),[me,ot,dark,dark,me,me]);
       wuv(m.geometry,top,a0,a1,y0,y1);m.position.set(top?c*CS+(a0+a1)/2:c*CS+WT/2,(y0+y1)/2,top?r*CS+WT/2:r*CS+(a0+a1)/2);scene.add(m)};
-    if(ch==='d'){const o0=DC(c,r)-DW/2,o1=DC(c,r)+DW/2;seg(0,o0,0,H);seg(o1,CS,0,H);seg(o0,o1,2.09,H);
+    if(ch==='d'){const o0=DC(c,r)-DWf(c,r)/2,o1=DC(c,r)+DWf(c,r)/2;seg(0,o0,0,H);seg(o1,CS,0,H);seg(o0,o1,2.09,H);
       const jm=L({color:0xf4efe8});for(const o of[o0,o1]){const j=top?new T.Mesh(new T.BoxGeometry(.06,2.16,WT+.04),jm):new T.Mesh(new T.BoxGeometry(WT+.04,2.16,.06),jm);j.position.set(top?c*CS+o:c*CS+WT/2,1.08,top?r*CS+WT/2:r*CS+o);scene.add(j)}
-      const hj=top?new T.Mesh(new T.BoxGeometry(DW+.12,.1,WT+.05),jm):new T.Mesh(new T.BoxGeometry(WT+.05,.1,DW+.12),jm);hj.position.set(top?c*CS+(o0+o1)/2:c*CS+WT/2,2.13,top?r*CS+WT/2:r*CS+(o0+o1)/2);scene.add(hj)}
+      const hj=top?new T.Mesh(new T.BoxGeometry(DWf(c,r)+.12,.1,WT+.05),jm):new T.Mesh(new T.BoxGeometry(WT+.05,.1,DWf(c,r)+.12),jm);hj.position.set(top?c*CS+(o0+o1)/2:c*CS+WT/2,2.13,top?r*CS+WT/2:r*CS+(o0+o1)/2);scene.add(hj)}
     else seg(0,CS,0,H)}}
 const ceil=new T.Mesh((()=>{const sh=new T.Shape();sh.moveTo(-24,-16);sh.lineTo(24,-16);sh.lineTo(24,16);sh.lineTo(-24,16);sh.lineTo(-24,-16);const ho=new T.Path();ho.moveTo(4,-7.8);ho.lineTo(12,-7.8);ho.lineTo(12,0);ho.lineTo(4,0);ho.lineTo(4,-7.8);sh.holes.push(ho);const gg=new T.ShapeGeometry(sh);const P=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<P.count;k++)uv.setXY(k,(P.getX(k)+24)/48,(P.getY(k)+16)/32);return gg})(),L({map:ctex((g,w,h)=>{g.fillStyle='#7a756f';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle='rgba(70,60,40,'+(.06+Math.random()*.1)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,6+Math.random()*30,0,7);g.fill()}grain(g,w,h,.35)},12,8)}));ceil.rotation.x=Math.PI/2;ceil.position.set(24,H,16);scene.add(ceil);ceil.material.side=T.DoubleSide;
 
@@ -529,7 +529,9 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
     if(kind==='lid'){const k=key(nm);let mk=nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/(clasp|latch|lock)/.test(o.name.toLowerCase()))||nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/handle/.test(o.name.toLowerCase()));
       let axis=(b.max.x-b.min.x)>=(b.max.z-b.min.z)?'z':'x',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;fr=(axis==='x'?dx:dz)>=0?1:-1}
       if(axis==='z'){H.set(cc.x,b.min.y,fr>0?b.min.z:b.max.z);ax='x';ang=-fr*1.2}else{H.set(fr>0?b.min.x:b.max.x,b.min.y,cc.z);ax='z';ang=fr*1.2}
-      alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}}
+      alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}
+      /* maleta de pie: la tapa cae hacia fuera y queda plana en el suelo */
+      {const wx=b.max.x-b.min.x,wz=b.max.z-b.min.z;if(b.max.y-b.min.y>Math.min(wx,wz)*1.8){alt=null;if(wx<wz){const out=cc.x>=bc.x?1:-1;H.set(out>0?b.max.x:b.min.x,b.min.y,cc.z);ax='z';ang=-out*Math.PI/2}else{const out=cc.z>=bc.z?1:-1;H.set(cc.x,b.min.y,out>0?b.max.z:b.min.z);ax='x';ang=out*Math.PI/2}}}}
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
   g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.g=g;O.ins=new T.Vector3(bc.x,body.min.y+(body.max.y-body.min.y)*.22,bc.z).add(c.position);if(O.onReady)O.onReady();O.o=O.t||0;O.t=O.t||0;
@@ -966,8 +968,8 @@ anim.push(()=>{if(!started||gp||tvOn||G.over)return;const dx=P.x-scr.position.x,
 const LOCK={'2,4':'ludo','16,3':'laton'},CLOSED=new Set(['2,4','16,3','14,4']),doors=[];
 MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   const k=c+','+r,th=THIN_D[k],ax=th?th==='top':at(c-1,r)==='#'&&at(c+1,r)==='#',x0=c*CS,z0=r*CS,piv=new T.Group();
-  piv.position.set(th==='top'?x0+DC(c,r)-DW/2:th?x0+.1:ax?x0+.1:x0+CS/2,0,th==='top'?z0+.1:th?z0+DC(c,r)-DW/2:ax?z0+CS/2:z0+.1);scene.add(piv);const w=th?DW-.02:CS-.2;
-  const d={c,r,piv,open:!CLOSED.has(k),lock:LOCK[k]||null,col:th==='top'?[x0+DC(c,r)-DW/2,x0+DC(c,r)+DW/2,z0,z0+WT]:th==='left'?[x0,x0+WT,z0+DC(c,r)-DW/2,z0+DC(c,r)+DW/2]:[x0,x0+CS,z0,z0+CS],ci:-1,ang:0};
+  piv.position.set(th==='top'?x0+DC(c,r)-DWf(c,r)/2:th?x0+.1:ax?x0+.1:x0+CS/2,0,th==='top'?z0+.1:th?z0+DC(c,r)-DWf(c,r)/2:ax?z0+CS/2:z0+.1);scene.add(piv);const w=th?DWf(c,r)-.02:CS-.2;
+  const d={c,r,piv,open:!CLOSED.has(k),lock:LOCK[k]||null,col:th==='top'?[x0+DC(c,r)-DWf(c,r)/2,x0+DC(c,r)+DWf(c,r)/2,z0,z0+WT]:th==='left'?[x0,x0+WT,z0+DC(c,r)-DWf(c,r)/2,z0+DC(c,r)+DWf(c,r)/2]:[x0,x0+CS,z0,z0+CS],ci:-1,ang:0};
   const lh=th?2.1:2.25,leaf=ax?B(w,lh,.05,0x3a2414,w/2,0,0,{p:piv}):B(.05,lh,w,0x3a2414,0,0,w/2,{p:piv});
   /* hoja de galería: «Interior door 001» (ESINDESIGN). La caja queda invisible para tocarla y como respaldo */
   if(gl){leaf.material.colorWrite=false;leaf.material.depthWrite=false;leaf.renderOrder=-1;const dg=new T.Group();dg.position.set(ax?w/2:0,0,ax?0:w/2);dg.rotation.y=ax?Math.PI/2:0;dg.scale.set(.08,lh/24,w/10.96);piv.add(dg);
@@ -977,7 +979,7 @@ MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   leaf.userData.use={t:'Puerta',door:d};uses.push(leaf);
   if(!d.open)d.ci=cols.push(d.col)-1;d.ang=d.open?-Math.PI/2*.95:0;piv.rotation.y=d.ang;doors.push(d)}));
 const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
-function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,d.r);if(th==='top')return Math.abs(P.z-(z0+WT/2))<.35&&Math.abs(P.x-(x0+m))<DW/2+.1;if(th==='left')return Math.abs(P.x-(x0+WT/2))<.35&&Math.abs(P.z-(z0+m))<DW/2+.1;return Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r}
+function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,d.r);if(th==='top')return Math.abs(P.z-(z0+WT/2))<.35&&Math.abs(P.x-(x0+m))<DWf(d.c,d.r)/2+.1;if(th==='left')return Math.abs(P.x-(x0+WT/2))<.35&&Math.abs(P.z-(z0+m))<DWf(d.c,d.r)/2+.1;return Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r}
 function setDoor(d,open){if(!open){if(inDoorway(d))return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
 function doorUse(d){if(d.lock==='ludo'&&!G.ludo){noise(.15,.15,300);return alertMsg('🔒 Cerrada con llave',1600)}
   if(d.lock==='ludo'){d.lock=null;setDoor(d,true);inv();track('puerta-cuarto',true);goal('sal de la casa: la puerta principal está al final del pasillo');return}
