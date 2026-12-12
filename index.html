@@ -327,7 +327,7 @@ let shF=0;
 
 /* Salón de la señora Niebla */
 b=BB.N;
-const SEAT={x:15,z:5,face:Math.PI};
+const SEAT={x:15,z:5,face:Math.PI};let SEATK=.16;
 const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
 const tvU=U('Televisor','');
 B(.5,.42,.55,0x2a2420,15,.95,2.36,{use:tvU});const scr=M(new T.PlaneGeometry(.38,.3),0,15,1.17,2.645,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});
@@ -1047,7 +1047,7 @@ function nUpdate(dt,t){
     let sw=0;if(N.look>0){N.look-=dt;sw=N.ldir*1.9*Math.sin(Math.max(0,3.4-N.look)/3.4*Math.PI)}N.face=SEAT.face+sw;
     const mv=K.KeyW||K.KeyS||K.KeyA||K.KeyD||K.ArrowUp||K.ArrowDown||Math.abs(joy.dx)+Math.abs(joy.dy)>.15;
     if(canSee(6.5)||(mv&&(run||K.ShiftLeft||K.ShiftRight)&&d<7))wake();
-    NG.visible=true;NG.position.set(N.x,0,N.z);NG.rotation.y=SEAT.face;animSit(dt,t,sw);
+    NG.visible=true;NG.position.set(N.x+Math.sin(SEAT.face)*SEATK,0,N.z+Math.cos(SEAT.face)*SEATK);NG.rotation.y=SEAT.face;animSit(dt,t,sw);
     if(d<6){N.hb-=dt;if(N.hb<=0){N.hb=.95;heart()}}flick(99);return}
   const see=canSee();
   if(see&&N.st!=='chase'){N.st='chase';N.lost=0;sting();setTimeout(()=>voice(0),350);N.vt=5+Math.random()*3;$('red').classList.add('on')}
