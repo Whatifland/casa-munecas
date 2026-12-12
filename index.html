@@ -265,7 +265,7 @@ const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
 const bedU=Hd('Cama','Bajo la cama'),armU=Hd('Armario','Dentro del armario');
 const mirU=U('Espejo','',()=>{drawAge(99);setTimeout(()=>drawAge(G.age),2500)});
-{const g=new T.Group();g.position.set(b.x0+.03,1.65,4.0);g.rotation.y=Math.PI/2;scene.add(g);const wm=L({color:0x1a2c4a,emissive:0x0e1c34});winMats.push(wm);
+{const g=new T.Group();g.position.set(b.x0+.03,1.65,4.0);g.rotation.y=Math.PI/2;scene.add(g);/* tras la ventana: la calle del barrio, gris y lluviosa */const vt=new T.TextureLoader().load('img/ventana.jpg');const wm=L({map:vt,color:0xb4b8c0,emissive:0x0a1428});winMats.push(wm);
  M(new T.PlaneGeometry(1.1,1.3),0,0,.05,0,{p:g,mat:wm});for(const[w,h,xx,yy]of[[1.22,.07,0,.72],[1.22,.07,0,-.6],[.07,1.4,.58,.05],[.07,1.4,-.58,.05],[.05,1.3,0,.05],[1.1,.04,0,.2]])B(w,h,.07,0x9a6a40,xx,yy-h/2,0,{p:g});
  B(1.36,.05,.22,0x8a5c36,0,-.66,.08,{p:g});const cur=L({color:0xffffff,emissive:0x2a2a2a,side:T.DoubleSide});for(const sd of[-1,1]){for(let k=0;k<5;k++){const f=M(new T.CylinderGeometry(.05,.07,2.0,8,1,true),0,sd*(.72+k*.07),-.05,.07,{p:g,mat:cur});f.scale.z=.5}}
  C(.012,.012,1.9,0xd8c8d0,0,1.02,.1,{p:g}).rotation.z=Math.PI/2}
