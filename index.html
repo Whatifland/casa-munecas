@@ -864,7 +864,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
        KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.rotation.y=hl*1.7*O.o})}
      for(const m of[bk,panel])if(m){m.userData.use=u;uses.push(m)}piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});if(o2.fridge)G.traverse(m=>{if(m.isMesh)m.visible=false});return O}
    const ZB=3.2;let n=0;
-   for(const[a0,a1]of[[22.45,23.25],[23.3,24.1],[24.15,24.85],[24.9,25.6],[25.65,26.3],[26.35,27.0],[27.05,27.65],[28.24,28.86]]){
+   for(const[a0,a1]of[[23.75,24.1],[24.15,24.85],[24.9,25.6],[25.65,26.3],[26.35,27.0],[27.05,27.65],[28.24,28.86]]){
      cab('back',a0,a1,.74,.9,'drawer',n===0?()=>apU.act():null,{f:ZB});cab('back',a0,a1,.08,.72,'door',null,{f:ZB,hinge:n%2?'r':'l'});n++}
    cab('back',27.71,28.19,.14,.74,'drop',null,{f:ZB,t:'Horno'});
    for(const[a0,a1]of[[22.35,23.12],[23.15,23.92],[23.97,24.75],[24.78,25.55],[27.17,27.95],[27.98,28.74]])cab('back',a0,a1,1.8,2.52,'door',null,{f:2.74,up:1,hinge:a0>25?'r':'l'});
