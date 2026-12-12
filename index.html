@@ -504,7 +504,7 @@ function pic(k,x,z,ry,y=1.45){const g=new T.Group();g.position.set(x,y+(Math.ran
 const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
 const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
 function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?(REG.label?`${REG.label} · cargando ${mLoaded}/${mTotal}`:`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`):(REG.label||'Entrar')}
-const M2=new Set(['grass','grass2','bush','foxlow','latch','sky','front_door','angel','foxglove','fountain','swing','tree','safe','bed_room','door','milk','milk2','kitchen','cat_desk','cat_chair','pb_vanity','pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
+const M2=new Set(['grass','grass2','bush','foxlow','latch','sky','front_door','angel','foxglove','fountain','swing','tree','safe','bed_room','door','milk','milk2','kitchen','cat_desk','cat_chair','cat_chair2','pb_vanity','pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
 function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
   gl.load(M2.has(n)?`${/github\.io$/.test(location.hostname)||location.protocol==='file:'?'':'https://whatifland.github.io/casa-munecas/'}m2/${n}.glb?v=4`:`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userData.noRx=1;g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
@@ -723,11 +723,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    const bz=new T.Mesh(new T.PlaneGeometry(.31,.2),DK);bz.position.set(0,.105,.0002);hg.add(bz);
    const scr=new T.Mesh(new T.PlaneGeometry(.29,.18),new T.MeshBasicMaterial({map:sc}));scr.position.set(0,.107,.0005);hg.add(scr);
    [base,kp,tp,lid,bz,scr].forEach(m=>{m.userData.use=lu;uses.push(m)})}
-  {const silU=U('Silla','');const chG=prop('cat_chair',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:silU});
-   /* el modelo venía sin asiento: se le pone uno acolchado del mismo color que el respaldo */
-   const it=setInterval(()=>{let col=null,bk=null;chG.traverse(o=>{if(o.isMesh&&/^Cylinder020/.test(o.name))col=o;if(o.isMesh&&/^Cube094/.test(o.name))bk=o});if(!col||!bk)return;clearInterval(it);
-     const cb=new T.Box3().setFromObject(col),c=cb.getCenter(new T.Vector3());const st=new T.Mesh(new T.BoxGeometry(.44,.07,.42),bk.material);st.position.set(c.x,cb.max.y+.03,c.z);st.rotation.y=-Math.PI/2+.25;scene.add(st);st.userData.use=silU;uses.push(st);
-     const pl=new T.Mesh(new T.BoxGeometry(.3,.025,.3),new T.MeshLambertMaterial({color:0x333333}));pl.position.set(c.x,cb.max.y-.01,c.z);pl.rotation.y=st.rotation.y;scene.add(pl)},300)}cols.push([b.x0+.7,b.x0+1.2,5.85,6.35]);
+  prop('cat_chair2',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:U('Silla','')});cols.push([b.x0+.7,b.x0+1.2,5.85,6.35]);
   /* caja de juguetes: la tapa se abre, y dentro está la llave */
   {const g=grp(b.x0+.27,4.55,Math.PI/2),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
    const base=prop('tb_base',0,0,0,{p:g,use:toyU}),piv=new T.Group();g.add(piv);let fit=false;
