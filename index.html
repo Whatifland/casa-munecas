@@ -100,9 +100,9 @@ body.nrm #goal,body.nrm #hint{display:none!important}#mimg{display:none;width:10
 </style>
 <canvas id="cv"></canvas>
 <div id="vig"></div><div id="grain"></div><div id="red"></div><div id="frost"></div><div id="hid"><span id="hidT"></span></div>
-<div class="hud"><div class="htx"><b>LA CASA DE LAS MUÑECAS</b><small id="where">Tu cuarto</small><small id="goal" style="color:#eef2ff">Objetivo: escapa de la casa</small><div id="hint"><span id="hintT"></span><button id="hintB" type="button">Otra pista</button></div><div class="help"><span class="t">🔊 sonido</span><span class="t">❚❚ pausa</span><span class="t">⛶ pantalla completa</span><span class="t">🔦 linterna (te ven desde más lejos)</span><span class="t">👆 toca un objeto para usarlo, cogerlo o esconderte</span><span class="t">🏃 correr</span><span class="t">Pulgar izquierdo: andar · arrastra a la derecha: mirar · toca tu foto: pistas y mapa</span><span class="d">Teclado: WASD andar · ratón mirar · E usar · F linterna · Mayús correr · P pausa · M sonido · H pistas (pulsa otra vez para más)</span></div><small style="color:var(--dim);margin-top:4px" class="t">Toca la foto para ocultar</small></div><div id="hface"><div id="hfaceI"></div><span id="hfaceN"></span><canvas id="mm2" width="240" height="160"></canvas></div></div><div id="inv"></div>
+<div class="hud"><div class="htx"><b>LA CASA DE LAS MUÑECAS</b><small id="where">Tu cuarto</small><small id="goal" style="color:#eef2ff">Objetivo: escapa de la casa</small><div id="hint"><span id="hintT"></span><button id="hintB" type="button">Otra pista</button></div><div class="help"><span class="t">🔊 sonido</span><span class="t">❚❚ pausa</span><span class="t">⛶ pantalla completa</span><span class="t">🔦 linterna (te ven desde más lejos)</span><span class="t">👆 toca un objeto para usarlo, cogerlo o esconderte</span><span class="t">🏃 correr</span><span class="t">📱 En el móvil, juega en horizontal. En iPhone, añádelo a la pantalla de inicio para jugar a pantalla completa</span><span class="t">Pulgar izquierdo: andar · arrastra a la derecha: mirar · toca tu foto: pistas y mapa</span><span class="d">Teclado: WASD andar · ratón mirar · E usar · F linterna · Mayús correr · P pausa · M sonido · H pistas (pulsa otra vez para más)</span></div><small style="color:var(--dim);margin-top:4px" class="t">Toca la foto para ocultar</small></div><div id="hface"><div id="hfaceI"></div><span id="hfaceN"></span><canvas id="mm2" width="240" height="160"></canvas></div></div><div id="inv"></div>
 <button id="bMus" class="ib" aria-label="Sonido" title="Sonido (todo)">🔊</button><button id="bPause" class="ib" aria-label="Pausa" title="Pausa">❚❚</button><button id="bFull" class="ib" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
-<div id="pause"><h2>PAUSA</h2><button id="pRes">Continuar</button><button id="pRst" class="sec">Empezar de nuevo</button><small>P o Esc para pausar · tu partida sigue aquí</small></div>
+<div id="pause"><h2>PAUSA</h2><button id="pRes">Continuar</button><button id="pRst" class="sec">Empezar de nuevo</button><button id="pQ" class="sec">Calidad: automática</button><small>P o Esc para pausar · tu partida sigue aquí</small></div>
 <div class="age" title="Edad de Sophie"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#050d19" stroke="#1b2540" stroke-width="5"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#E53DFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/></svg><div class="pic" id="pic"></div><div class="num" id="num">9 años</div></div>
 <canvas id="mm" width="240" height="160"></canvas>
 <div class="cross" id="cross"></div>
@@ -166,13 +166,13 @@ const scene=new T.Scene();scene.background=new T.Color(0x0d0e12);scene.fog=new T
 const cam=new T.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';scene.add(cam);
 const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:!touch});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 /* calidad automática: baja resolución y distancia de dibujo si el aparato va lento */
-const QPR=[Math.min(devicePixelRatio,touch?1.5:2),Math.min(devicePixelRatio,1.25),1,.85],QFAR=[60,60,24,16];let QL=(()=>{try{return Math.min(3,+localStorage.getItem('casaMunecas.q2')||0)}catch(e){return 0}})();
+const QPR=[Math.min(devicePixelRatio,touch?1.5:2),Math.min(devicePixelRatio,1.25),1,.85],QFAR=[60,60,24,16];let QL=(()=>{try{return Math.min(3,+localStorage.getItem('casaMunecas.q2')||0)}catch(e){return 0}})();let QM=(()=>{try{return localStorage.getItem('casaMunecas.qm')||'a'}catch(e){return 'a'}})();if(QM!=='a')QL=+QM;
 function applyQ(){ren.setPixelRatio(QPR[QL]);cam.far=QFAR[QL];cam.updateProjectionMatrix();if(typeof size==='function')size()}
 ren.setPixelRatio(QPR[QL]);
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 if(QL)setTimeout(applyQ,0);
 let qN=0,qT=0,qWait=4;function qTick(dt,busy){if(busy||document.hidden||dt>=.2){qN=0;qT=0;return}qN++;qT+=dt;if(qT<3)return;const fps=qN/qT;qN=0;qT=0;if(qWait>0){qWait-=3;return}
-  if(fps<27&&QL<3){QL++;applyQ();qWait=3;try{localStorage.setItem('casaMunecas.q2',QL)}catch(e){}}}
+  if(QM==='a'&&fps<27&&QL<3){QL++;applyQ();qWait=3;self.REG&&REG.qlab&&REG.qlab();try{localStorage.setItem('casaMunecas.q2',QL)}catch(e){}}}
 addEventListener('resize',size);size();
 
 /* textures */
@@ -204,6 +204,10 @@ const dark=L({color:0x0b0b0e}),jamb=L({color:0x2a1a10});
 
 /* walls, floors, ceiling */
 const box=new T.BoxGeometry(CS,H,CS),pl=new T.PlaneGeometry(CS,CS);
+/* que el papel pintado de los trozos de pared (junto a las puertas) siga el mismo dibujo y tamaño que el resto, sin estirarse */
+const wuv=(g,top,a0,a1,y0,y1)=>{const uv=g.attributes.uv,v0=y0/H,sv=(y1-y0)/H,su=(a1-a0)/CS;
+  const main=top?[4,5]:[0,1];for(let f=0;f<6;f++){if(f===2||f===3)continue;const big=main.includes(f);const fw=big?su:WT/CS;const rev=top?f===5||f===0:f===0||f===5;const u0=big?(rev?1-a1/CS:a0/CS):0;
+    for(let k=f*4;k<f*4+4;k++)uv.setXY(k,u0+uv.getX(k)*fw,v0+uv.getY(k)*sv)}uv.needsUpdate=true};
 const mf=(c,r)=>{const ch=at(c,r);return ch==='#'?dark:WALL[fl(c,r)]||dark};
 for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r),x=(c+.5)*CS,z=(r+.5)*CS;
   if(ch==='#'){const m=new T.Mesh(box,[mf(c+1,r),mf(c-1,r),dark,dark,mf(c,r+1),mf(c,r-1)]);m.position.set(x,H/2,z);scene.add(m);continue}
@@ -211,7 +215,7 @@ for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r),x
   const td=ch==='d'&&THIN_D[c+','+r],top=ch==='='||td==='top',left=ch==='|'||td==='left';
   if(top||left){const me=WALL[F],ot=left?mf(c-1,r):mf(c,r-1);
     const seg=(a0,a1,y0,y1)=>{const L2=a1-a0,h=y1-y0,m=top?new T.Mesh(new T.BoxGeometry(L2,h,WT),[me,me,dark,dark,me,ot]):new T.Mesh(new T.BoxGeometry(WT,h,L2),[me,ot,dark,dark,me,me]);
-      m.position.set(top?c*CS+(a0+a1)/2:c*CS+WT/2,(y0+y1)/2,top?r*CS+WT/2:r*CS+(a0+a1)/2);scene.add(m)};
+      wuv(m.geometry,top,a0,a1,y0,y1);m.position.set(top?c*CS+(a0+a1)/2:c*CS+WT/2,(y0+y1)/2,top?r*CS+WT/2:r*CS+(a0+a1)/2);scene.add(m)};
     if(ch==='d'){const o0=DC(c,r)-DW/2,o1=DC(c,r)+DW/2;seg(0,o0,0,H);seg(o1,CS,0,H);seg(o0,o1,2.09,H);
       const jm=L({color:0xf4efe8});for(const o of[o0,o1]){const j=top?new T.Mesh(new T.BoxGeometry(.06,2.16,WT+.04),jm):new T.Mesh(new T.BoxGeometry(WT+.04,2.16,.06),jm);j.position.set(top?c*CS+o:c*CS+WT/2,1.08,top?r*CS+WT/2:r*CS+o);scene.add(j)}
       const hj=top?new T.Mesh(new T.BoxGeometry(DW+.12,.1,WT+.05),jm):new T.Mesh(new T.BoxGeometry(WT+.05,.1,DW+.12),jm);hj.position.set(top?c*CS+(o0+o1)/2:c*CS+WT/2,2.13,top?r*CS+WT/2:r*CS+(o0+o1)/2);scene.add(hj)}
@@ -611,7 +615,7 @@ function dItem(kind,tray,w,dp){const it=new T.Group();if(kind==='head'){const h=
   it.position.set((Math.random()-.5)*w*.3,.012,-dp*.45);tray.add(it)}
 function addDrawers(g,c,spec){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);
   bb.min.sub(g.position);bb.max.sub(g.position);let mm=null;c.traverse(m=>{if(!mm&&m.isMesh)mm=m.material});const fMat=mm||drwMat;const W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2;let k=0;
-  for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx+(spec.ox||0)*W-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006);g.add(dg);
+  for(const[r0,r1,nc]of spec.rows){const hh=(r1-r0)*H,yc=bb.min.y+(r0+r1)/2*H,cw=W*(spec.w||.86)/nc;for(let i=0;i<nc;i++){const idx=k++;const dg=new T.Group(),x=cx+(spec.ox||0)*W-W*(spec.w||.86)/2+cw*(i+.5);dg.position.set(x,yc,bb.max.z+.006+(spec.oz||0));g.add(dg);
     const fr=new T.Mesh(new T.BoxGeometry(cw*.94,hh*.86,.022),fMat);dg.add(fr);const kn=new T.Mesh(new T.SphereGeometry(.014,10,8),knobMat);kn.position.z=.02;dg.add(kn);
     const dp=Math.min(D*.75,.42),tray=new T.Group();{const cb=new T.Mesh(new T.BoxGeometry(cw*.97,.014,Math.min(D*.75,.42)+.01),fMat);cb.position.set(x,yc+hh*.47,bb.max.z-Math.min(D*.75,.42)/2);g.add(cb);const bk=new T.Mesh(new T.BoxGeometry(cw*.97,hh*.95,.014),fMat);bk.position.set(x,yc,bb.max.z-Math.min(D*.75,.42)-.01);g.add(bk)}tray.position.set(0,-hh*.36,-.011);dg.add(tray);const tw=cw*.86;
     for(const[gw,gh,gd,px,py,pz]of[[tw,.012,dp,0,0,-dp/2],[.012,hh*.55,dp,-tw/2,hh*.27,-dp/2],[.012,hh*.55,dp,tw/2,hh*.27,-dp/2],[tw,hh*.55,.012,0,hh*.27,-dp]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),drwIn);m.position.set(px,py,pz);tray.add(m)}
@@ -676,9 +680,13 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   for(const nx of[3.6,6.4]){prop('pb_night',nx,0,b.z0+.2,{use:U('Mesilla',''),dr:{t:'Cajón',rows:[[.56,.72,1],[.74,.9,1]],quiet:1,w:.72}});cols.push([nx-.26,nx+.26,b.z0,b.z0+.4])}
   prop('penguin',6.44,.7,b.z0+.2,{ry:.35,use:U('Despertador','')});
   const deskU=U('Escritorio','');
-  prop('cat_desk',b.x0+.3,0,6.3,{ry:Math.PI/2,use:deskU,dr:{t:'Cajón',rows:[[.18,.4,1],[.41,.6,1],[.61,.82,1]],quiet:1,w:.27,ox:.33}});cols.push([b.x0,b.x0+.6,5.62,6.98]);
+  prop('cat_desk',b.x0+.3,0,6.3,{ry:Math.PI/2,use:deskU,dr:{t:'Cajón',rows:[[.31,.53,1],[.55,.72,1],[.74,.9,1]],quiet:1,w:.235,ox:.371,oz:-.014}});cols.push([b.x0,b.x0+.6,5.62,6.98]);
   prop('cat_laptop',b.x0+.28,.67,6.15,{ry:Math.PI/2,use:U('Ordenador','')});
-  prop('cat_chair',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:U('Silla','')});cols.push([b.x0+.7,b.x0+1.2,5.85,6.35]);
+  {const silU=U('Silla','');const chG=prop('cat_chair',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:silU});
+   /* el modelo venía sin asiento: se le pone uno acolchado del mismo color que el respaldo */
+   const it=setInterval(()=>{let col=null,bk=null;chG.traverse(o=>{if(o.isMesh&&/^Cylinder020/.test(o.name))col=o;if(o.isMesh&&/^Cube094/.test(o.name))bk=o});if(!col||!bk)return;clearInterval(it);
+     const cb=new T.Box3().setFromObject(col),c=cb.getCenter(new T.Vector3());const st=new T.Mesh(new T.BoxGeometry(.44,.07,.42),bk.material);st.position.set(c.x,cb.max.y+.03,c.z);st.rotation.y=-Math.PI/2+.25;scene.add(st);st.userData.use=silU;uses.push(st);
+     const pl=new T.Mesh(new T.BoxGeometry(.3,.025,.3),new T.MeshLambertMaterial({color:0x333333}));pl.position.set(c.x,cb.max.y-.01,c.z);pl.rotation.y=st.rotation.y;scene.add(pl)},300)}cols.push([b.x0+.7,b.x0+1.2,5.85,6.35]);
   /* caja de juguetes: la tapa se abre, y dentro está la llave */
   {const g=grp(2.95,b.z1-.27,Math.PI),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
    const base=prop('tb_base',0,0,0,{p:g,use:toyU}),piv=new T.Group();g.add(piv);let fit=false;
@@ -1067,6 +1075,8 @@ $('bRun').onclick=()=>{run=!run;$('bRun').style.background=run?'rgba(0,234,255,.
 $('mc').onclick=()=>closeMsg();
 function toggle(){if(!G.torch)return;flash.visible=!flash.visible;click()}
 function pause(on){if(!started||G.over)return;gp=on;$('pause').style.display=on?'flex':'none';if(on){bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}else{if(musicOn)bso.play().catch(()=>{});lock()}try{if(ac)on||!musicOn?ac.suspend():ac.resume()}catch(e){}}
+{const QN={a:'automática','0':'alta','1':'media','2':'baja'},ord=['a','0','1','2'],qb=$('pQ');const lab=()=>qb.textContent='Calidad: '+QN[QM]+(QM==='a'?' ('+['alta','media','baja','muy baja'][QL]+')':'');lab();
+ qb.onclick=()=>{QM=ord[(ord.indexOf(QM)+1)%4];QL=QM==='a'?0:+QM;try{localStorage.setItem('casaMunecas.qm',QM);localStorage.setItem('casaMunecas.q2',QL)}catch(e){}qWait=4;applyQ();lab()};REG.qlab=lab}
 $('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);$('pRst').onclick=function(){if(!this.dataset.ok){this.dataset.ok=1;this.textContent='¿Seguro? Se borra la partida';setTimeout(()=>{delete this.dataset.ok;this.textContent='Empezar de nuevo'},4000);return}G.over=true;try{localStorage.removeItem(SAVEK)}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!gp)pause(true)});
 
