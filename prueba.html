@@ -242,7 +242,7 @@ function itemFX(build,id,done,glow=0x00eaff){try{const m=build();m.position.set(
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ic.style.left=(r.left+r.width/2)+'px';ic.style.top=(r.top+r.height/2)+'px';ic.style.width=ic.style.height=r.width*.8+'px';ic.style.opacity=.9}));setTimeout(()=>{ic.remove();done&&done()},760)};step()}catch(e){inv();done&&done()}}
 function capFX(done){zap&&zap();itemFX(()=>capMesh(.035,.13),'cap',done)}
 const KEYTINT={ludo:0xd8d0c0,laton:0xf0c860,corona:0xffe680,hierro:0xc8ccd4,oxid:0xc87a3a};
-function keyFX(id,done){itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(0,0,Math.PI/2);g.add(k);prop('llave',0,-.04,0,{s:.22,p:k,tint:KEYTINT[id],emi:0x3a2a12});return g},id,done,0xffd890)}
+function keyFX(id,done){itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(0,0,Math.PI/2);g.add(k);prop('llave',0,-.04,0,{s:.22,p:k,solid:KEYTINT[id]});return g},id,done,0xffd890)}
 function capsule(x,y,z){const g=new T.Group();g.position.set(x,y,z);scene.add(g);{const cm=capMesh(.045,.17);cm.position.y=.07;g.add(cm)}anim.push(t=>g.rotation.y=t);return g}
 const winMats=[];
 function windowAt(x,z,ry){const g=new T.Group();g.position.set(x,1.65,z);g.rotation.y=ry;scene.add(g);const wm=L({color:0x0c1830,emissive:0x0a1428});winMats.push(wm);
@@ -257,7 +257,7 @@ const dollHead=new T.Group();dollHead.position.set(3.8,.77,b.z0+.2);dollHead.rot
 const watcher=new T.Group();watcher.position.set(2.7,1.52,b.z0+.2);scene.add(watcher);
 const cap1=capsule(0,-9,0);cap1.visible=false;
 const toyU=U('Caja de juguetes','',()=>{if(!G.ludo){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
-function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,emi:0x3a2a12});setTimeout(()=>{k.visible=false},1600)}
+function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,solid:KEYTINT.ludo});setTimeout(()=>{k.visible=false},1600)}
 const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
 const bedU=Hd('Cama','Bajo la cama'),armU=Hd('Armario','Dentro del armario');
@@ -517,7 +517,7 @@ function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoad
   gl.load(M2.has(n)?`${/github\.io$/.test(location.hostname)||location.protocol==='file:'?'':'https://whatifland.github.io/casa-munecas/'}m2/${n}.glb?v=4`:`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userData.noRx=1;g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
   if(o.col&&MD[n]&&!o.p){let[w,d]=MD[n];if(o.s){w*=o.s;d*=o.s}if(Math.abs(Math.sin(o.ry||0))>.7)[w,d]=[d,w];cols.push([x-w/2,x+w/2,z-d/2,z+d/2])}
-  if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.only){const rm=[];c.traverse(m=>{if(m.name&&/_0\d_/.test(m.name)&&!o.only.test(m.name))rm.push(m)});rm.forEach(m=>m.parent&&m.parent.remove(m));const bb=new T.Box3().setFromObject(c),cc=bb.getCenter(new T.Vector3());c.position.x-=cc.x;c.position.z-=cc.z}if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
+  if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.only){const rm=[];c.traverse(m=>{if(m.name&&/_0\d_/.test(m.name)&&!o.only.test(m.name))rm.push(m)});rm.forEach(m=>m.parent&&m.parent.remove(m));const bb=new T.Box3().setFromObject(c),cc=bb.getCenter(new T.Vector3());c.position.x-=cc.x;c.position.z-=cc.z}if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.solid)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.map=null;m.material.color.setHex(o.solid);if(m.material.emissive)m.material.emissive.copy(new T.Color(o.solid).multiplyScalar(.22));m.material.needsUpdate=true}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
 
 /* tapas y puertas reales de los modelos (nodos *_lid, *_top, *_door) */
 function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const sc=g.scale.x||1;
@@ -764,7 +764,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   {prop('ClassicConsole_01',15,0,2.36,{dr:{t:'Cajón',rows:[[.70,.84,2]]}});cols.push([14.2,15.8,b.z0,b.z0+.7])}
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
-  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.25,.42,5.05,{s:.2,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,emi:0x5a4010});
+  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.25,.42,5.05,{s:.2,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
   prop('ArmChair_01',11.3,0,3.2,{ry:Math.PI*.75,use:Hd('Sillón','Detrás del sillón')});cols.push([10.7,11.9,2.6,3.8]);
   prop('CoffeeTable_01',12.2,0,5.8,{col:1,use:U('Mesita','')});prop('vintage_oil_lamp',12.75,.525,5.95,{s:.6});
   B(.5,.06,.36,0x6a1a2a,11.9,.525,5.75,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(fv?cb=>playClip('video/tesla.mp4',cb):cb=>cb())(()=>{show('Álbum de fotos','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
@@ -780,7 +780,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* patas de la mesa */
    const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(KWx(x),.405,KWz(z));scene.add(l)}
    {const kg=new T.Group();kg.position.set(30.9,.03,15.35);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
-    prop('llave',0,0,0,{s:.2,p:kg,tint:0x9a5530,use:ku});REG.oxidK=kg;anim.push(()=>{if(G.oxid)kg.visible=false})}
+    prop('llave',0,0,0,{s:.2,p:kg,solid:KEYTINT.oxid,use:ku});REG.oxidK=kg;anim.push(()=>{if(G.oxid)kg.visible=false})}
    /* jardín abandonado: árbol seco, columpio oxidado, fuente vacía, ángel de mármol y dedaleras (venenosas) contra el seto */
    {prop('tree2',34.3,0,14.3,{ry:.6,s:.8});cols.push([33.9,34.7,13.9,14.7]);
     prop('fountain',31.2,0,11.6,{s:.85,use:U('Fuente','',()=>show('Fuente','Está seca. En el fondo hay hojas podridas y una moneda antigua.'))});cols.push([30.35,32.05,10.75,12.45]);
@@ -823,7 +823,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      {t:'Cajón',ax:'z',f:14.73,sg:-1,a0:24.62,a1:25.22,y0:.58,y1:.81,k:'drawer'},{t:'Cajón',ax:'z',f:14.73,sg:-1,a0:25.22,a1:25.83,y0:.58,y1:.81,k:'drawer'},
      {t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:24.64,a1:25.24,y0:.86,y1:1.88,k:'door',h:'a0'},{t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:25.24,a1:25.84,y0:.86,y1:1.88,k:'door',h:'a1'},
      {t:'Cajón',ax:'z',f:14.99,sg:-1,a0:20.76,a1:21.69,y0:.63,y1:.81,k:'drawer',extra:(piv,tr,dep,hh)=>{const kg=new T.Group();kg.position.set(.05,tr.position.y+(hh-.04)/2+.012,tr.position.z);kg.rotation.set(-Math.PI/2,0,.5);piv.add(kg);
-       const ku=U('Llave de hierro','',()=>{if(G.hierro)return;G.hierro=true;kg.visible=false;inv();creak(.03);track('llave-hierro-vieja',true);(keyFX('hierro'),0)&&alertMsg('🗝️ Llave de hierro: abre un cerrojo de la puerta principal',2600)});prop('llave',0,0,0,{s:.2,p:kg,tint:0x8a9098,use:ku});anim.push(()=>{if(G.hierro)kg.visible=false})}}];
+       const ku=U('Llave de hierro','',()=>{if(G.hierro)return;G.hierro=true;kg.visible=false;inv();creak(.03);track('llave-hierro-vieja',true);(keyFX('hierro'),0)&&alertMsg('🗝️ Llave de hierro: abre un cerrojo de la puerta principal',2600)});prop('llave',0,0,0,{s:.2,p:kg,solid:KEYTINT.hierro,use:ku});anim.push(()=>{if(G.hierro)kg.visible=false})}}];
     const DKM=new T.MeshLambertMaterial({color:0x140c08});
     /* 1) el modelo se pasa a coordenadas del mundo (triángulos sueltos: posición, normal, uv)
        2) cada puerta o cajón recorta exactamente su rectángulo del frente; el resto se queda en el mueble */
