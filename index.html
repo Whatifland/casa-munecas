@@ -140,7 +140,7 @@ const CS=2,H=3,EYE=1.25,at=(c,r)=>(MAP[r]&&MAP[r][c])||'#';
 /* paredes finas: '=' pared en el borde de arriba de la celda, '|' en el borde izquierdo; las puertas de esas líneas también son finas */
 const THIN_D={'2,4':'top','7,4':'top','11,3':'left','16,3':'left','9,5':'left'},WT=.2;
 const fl=(c,r)=>{const ch=at(c,r),t=ch==='d'&&THIN_D[c+','+r];return ch==='='||t==='top'?at(c,r+1):ch==='|'||t==='left'?at(c+1,r):ch};
-const DOFF={'16,3':.5},DC=(c,r)=>CS/2+(DOFF[c+','+r]||0);const DW=.9,wallPt=(x,z)=>{const c=Math.floor(x/CS),r=Math.floor(z/CS),ch=at(c,r),lx=x-c*CS,lz=z-r*CS;if(ch==='#')return true;if(ch==='=')return lz<WT;if(ch==='|')return lx<WT;if(ch==='d'){const t=THIN_D[c+','+r];if(t==='top')return lz<WT&&Math.abs(lx-DC(c,r))>DW/2;if(t==='left')return lx<WT&&Math.abs(lz-DC(c,r))>DW/2}return false};
+const DOFF={'16,3':.5},DC=(c,r)=>CS/2+(DOFF[c+','+r]||0);const DW=.9,wallPt=(x,z)=>{const c=Math.floor(x/CS),r=Math.floor(z/CS),ch=at(c,r),lx=x-c*CS,lz=z-r*CS;if(ch==='#')return true;if(ch==='=')return lz<WT;if(ch==='|')return lx<WT;if(ch==='d'){const t=THIN_D[c+','+r];if(t==='top')return lz<WT&&Math.abs(lx-DC(c,r))>DW/2+.2;if(t==='left')return lx<WT&&Math.abs(lz-DC(c,r))>DW/2+.2}return false};
 const crossOK=(c,r,nc,nr)=>{const a=at(c,r),b=at(nc,nr);if(b==='#')return false;if(nr===r+1&&b==='=')return false;if(nr===r-1&&a==='=')return false;if(nc===c+1&&b==='|')return false;if(nc===c-1&&a==='|')return false;return true};
 const ROOMS={R:'Tu cuarto',N:'Salón',C:'Cocina',P:'Pasillo',Z:'Escaleras',s:'Escaleras',u:'Escaleras',M:'Sótano',V:'Dormitorio de la señora'};
 const BB={};MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!ROOMS[ch])return;const b=BB[ch]||(BB[ch]={c0:c,c1:c,r0:r,r1:r});b.c0=Math.min(b.c0,c);b.c1=Math.max(b.c1,c);b.r0=Math.min(b.r0,r);b.r1=Math.max(b.r1,r)}));
@@ -742,7 +742,8 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
       const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
       if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);tr.position.set(X?-sp.sg*(dep+.15):0,(sp.y0+sp.y1)/2,X?0:-sp.sg*(dep+.15));piv.add(tr);reg(tr);
         const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
-      else{const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
+      else{const DB=new T.MeshLambertMaterial({color:0x2e1c10}),db=new T.Mesh(X?new T.BoxGeometry(.015,hh-.02,w-.02):new T.BoxGeometry(w-.02,hh-.02,.015),DB);db.position.set(X?-sp.sg*.035:mid-hc,(sp.y0+sp.y1)/2,X?mid-hc:-sp.sg*.035);piv.add(db);reg(db);
+        const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
     {const it=setInterval(()=>{const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;clearInterval(it);
       const B=bake(ms);FURN.forEach(sp=>carve(B,sp));const ru=ms[0].userData.use;
       for(const b of B){const m=new T.Mesh(geo(b.V,0,0),b.mat);m.userData.use=ru;scene.add(m);uses.push(m);b.o.parent.remove(b.o);const k=uses.indexOf(b.o);if(k>=0)uses.splice(k,1)}},800)}}
@@ -1114,7 +1115,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     const mag=Math.min(1,Math.hypot(f,s)),slow=G.age>=87?.5:G.age>=69?.6:G.age>=51?.75:1;
     if(mag>.08){const sp=(K.ShiftLeft||K.ShiftRight||run?3.1:1.7)*slow*dt,n=Math.hypot(f,s)||1;f/=n;s/=n;
       const vx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*mag,vz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*sp*mag;
-      if(!blocked(P.x+vx,P.z))P.x+=vx;if(!blocked(P.x,P.z+vz))P.z+=vz;
+      if(!blocked(P.x+vx,P.z))P.x+=vx;if(!blocked(P.x,P.z+vz))P.z+=vz;{const c=Math.floor(P.x/CS),r=Math.floor(P.z/CS),t=at(c,r)==='d'&&THIN_D[c+','+r];if(t&&(vx||vz)){const m=DC(c,r);if(t==='top'&&P.z-r*CS<.6){const tx=c*CS+m;P.x+=(tx-P.x)*.08}if(t==='left'&&P.x-c*CS<.6){const tz=r*CS+m;P.z+=(tz-P.z)*.08}}}
       stepT+=sp;if(stepT>.75){stepT=0;noise(.09,.18,260);tone(70,.12,'sine',.08)}}
     const bob=mag>.08?Math.sin(t*(run?13:9))*.025:0,sh=G.age>=75?(Math.random()-.5)*.006:0;
     if(hidden&&HU&&HU.cam)cam.position.set(HU.cam.x,HU.cam.y,HU.cam.z);else cam.position.set(P.x,(hidden?.45:EYE)+bob+(hidden?0:stairY()),P.z);cam.rotation.set(P.pitch+sh,P.yaw+sh,0);
