@@ -44,7 +44,7 @@ button{font:inherit;cursor:pointer}
 .age .num{position:absolute;left:50%;bottom:-12%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--mag);border-radius:999px;padding:0 10px;font:900 clamp(11px,1.4vw,15px) Orbitron,sans-serif;white-space:nowrap}
 #mm{display:none;position:fixed;right:12px;top:12px;border:2px solid var(--cy);border-radius:8px;background:rgba(5,13,25,.8);width:min(130px,22vw);opacity:.85;pointer-events:none}
 .cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
-.cross.on{background:var(--cy);box-shadow:0 0 10px var(--cy);width:10px;height:10px;margin:-5px}
+.cross.on{background:var(--cy);box-shadow:0 0 0 3px rgba(0,234,255,.25),0 0 12px var(--cy);width:12px;height:12px;margin:-6px}
 #prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(54px,calc(5vw + 24px),66px);max-width:calc(100vw - 440px);overflow:hidden;text-overflow:ellipsis;background:rgba(5,13,25,.88);border:1px solid var(--cy);border-radius:10px;padding:4px 14px;font-weight:700;white-space:nowrap;display:none;pointer-events:none}
 #room{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:900 clamp(20px,4.4vw,48px) Orbitron,sans-serif;color:var(--mag);text-shadow:0 0 24px rgba(229,61,255,.7);opacity:0;transition:opacity .8s;pointer-events:none;text-align:center;white-space:nowrap}
 #room.on{opacity:1}
@@ -263,8 +263,8 @@ const mirU=U('Espejo','',()=>{drawAge(99);setTimeout(()=>drawAge(G.age),2500)});
  const wx=b.x0+.1;setTimeout(()=>{const wg=prop('window2',wx,.89,4.0,{use:U('Ventana','Llueve sobre la calle. En la casa de enfrente, una cortina se mueve… y se queda quieta.')});
  const wt=setInterval(()=>{let n=0;wg.traverse(o=>{if(!o.isMesh)return;n++;const nm=o.name||'';o.material=o.material.clone();
    if(/Frame/.test(nm)){o.material.color.setHex(0x8a5a34)}else if(/Curtain/.test(nm)){o.material.color.setHex(0xfbfbf8);o.material.side=T.DoubleSide;o.material.emissive&&o.material.emissive.setHex(0x222222)}else o.material.color.setHex(0x5a4a3c)});if(n)clearInterval(wt)},400)},0)}
-light(b.cx,b.cz,0xfff2ea,.75,12,2.7);{const lx=b.cx,lz=b.cz;setTimeout(()=>prop('dlamp',lx,3-.222,lz,{use:U('Lámpara','')}),0)}
-{const lamp=new T.Mesh(new T.SphereGeometry(.32,20,12,0,7,0,Math.PI/2),new T.MeshLambertMaterial({color:0xf6b8cc,emissive:0x6a3040,side:T.DoubleSide}));lamp.rotation.x=Math.PI;lamp.position.set(b.cx,H-.1,b.cz);scene.add(lamp);S(.1,0xfff8e8,b.cx,H-.3,b.cz,{emi:0xfff0d0});C(.01,.01,.1,0xeeeeee,b.cx,H-.1,b.cz)}
+light(b.cx,b.cz,0xfff2ea,.75,12,2.7);{const lx=b.cx,lz=b.cz;setTimeout(()=>{const dl=prop('dlamp',lx,3-.222,lz,{use:U('Lámpara','')});const it=setInterval(()=>{let n=0;dl.traverse(o=>{if(o.isMesh){n++;o.material=o.material.clone();o.material.emissive&&o.material.emissive.setHex(0x8a7a60);o.material.emissiveMap=o.material.map;o.material.needsUpdate=true}});if(n)clearInterval(it)},400)},0)}
+
 {const cp=new T.Mesh(new T.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),L({map:ctex((g,w,h)=>{g.fillStyle='#f7f3f0';g.fillRect(0,0,w,h);g.fillStyle='rgba(150,130,90,.18)';g.beginPath();g.ellipse(w*.86,h*.12,30,22,.4,0,7);g.fill();g.fillStyle='rgba(150,130,90,.12)';g.beginPath();g.ellipse(w*.84,h*.14,46,34,.4,0,7);g.fill();grain(g,w,h,.04)}),emissive:0x6a6664}));cp.rotation.x=Math.PI/2;cp.position.set(b.cx,H-.005,b.cz);scene.add(cp)}
 /* detalles que no encajan */
 {const cal=ctex((g,w,h)=>{g.fillStyle='#efe9da';g.fillRect(0,0,w,h);g.fillStyle='#b02a2a';g.fillRect(0,0,w,46);g.fillStyle='#fff';g.font='bold 24px Georgia';g.textAlign='center';g.fillText('DICIEMBRE 1984',w/2,32);
@@ -1154,7 +1154,7 @@ $('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv()
 const ray=new T.Raycaster();ray.far=2.6;let target=null,tObj=null;
 function pick(){target=null;if(!hidden&&!msgOpen&&!padOpen){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(uses,false)[0];target=h?h.object.userData.use:null;tObj=h?h.object:null}
   $('cross').classList.toggle('on',!!target);const pr=$('prompt');
-  if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=(touch?'Toca: ':'[E] ')+t;pr.style.display='block'}else pr.style.display='none'}
+  if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=t;pr.style.display='none'}else pr.style.display='none'}
 const TAPS={};const ray2=new T.Raycaster();
 function tapUse(x,y){if(!started||G.over||gp||padOpen)return;if(msgOpen||hidden||G.inCap)return use();const ndc={x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1};ray2.far=2.9;ray2.setFromCamera(ndc,cam);const h=ray2.intersectObjects(uses,false)[0];
   if(h){target=h.object.userData.use;tObj=h.object;return use()}ray2.far=9;const f=ray2.intersectObjects(uses,false)[0];if(f)alertMsg('Acércate más',1100)}
