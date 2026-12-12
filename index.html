@@ -742,7 +742,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
       const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
       if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);tr.position.set(X?-sp.sg*(dep+.15):0,(sp.y0+sp.y1)/2,X?0:-sp.sg*(dep+.15));piv.add(tr);reg(tr);
         const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
-      else{const DB=new T.MeshLambertMaterial({color:0x2e1c10}),db=new T.Mesh(X?new T.BoxGeometry(.015,hh-.02,w-.02):new T.BoxGeometry(w-.02,hh-.02,.015),DB);db.position.set(X?-sp.sg*.035:mid-hc,(sp.y0+sp.y1)/2,X?mid-hc:-sp.sg*.035);piv.add(db);reg(db);
+      else{const DB=new T.MeshLambertMaterial({color:0x2e1c10}),db=new T.Mesh(X?new T.BoxGeometry(.015,hh-.02,w-.02):new T.BoxGeometry(w-.02,hh-.02,.015),DB);db.position.set(X?-sp.sg*(dep-.012):mid-hc,(sp.y0+sp.y1)/2,X?mid-hc:-sp.sg*(dep-.012));piv.add(db);reg(db);
         const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
     {const it=setInterval(()=>{const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;clearInterval(it);
       const B=bake(ms);FURN.forEach(sp=>carve(B,sp));const ru=ms[0].userData.use;
@@ -787,7 +787,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
 
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
-   ['wooden_crate_01',17.3,10.5,0,'Caja de madera',0,.42,.22],
+   ['wooden_crate_01',14.6,10.45,Math.PI,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
    ['old_military_crate',5.0,16.6,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.4,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.0,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
