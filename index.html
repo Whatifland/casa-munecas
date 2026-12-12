@@ -277,7 +277,7 @@ const apU=(U('Aparador','',()=>openCh(SPOT.apa)));
 
 
 windowAt(b.x1-2.5,b.z0+.03,0);
-light(b.cx,b.cz,0xffb870,1.2,14,2.3);
+light(27.1,5,0xfff0e6,.8,14,2.6);
 
 /* Salón de la señora Niebla */
 b=BB.N;
@@ -675,6 +675,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('fancy_picture_frame_02',12.2,1.75,b.z0+.01,{use:U('Cuadro','')});
   prop('mantel_clock_01',15.4,.95,2.3,{ry:0,use:U('Reloj','')});
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab) */
+  {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
   {const g=grp(27.1,4.41,0);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
    cols.push([23.8,28.4,2.0,3.0],[23.77,24.7,2.9,4.0],[23.77,24.7,5.8,6.85],[29.6,30.5,3.8,5.9],[30.15,30.65,2.2,3.5],[28.3,30.4,5.85,6.85],[25.8,27.9,4.7,5.9]);
    /* armarios bajos de la encimera: se abren (uno guarda lo del «aparador») */
@@ -1013,7 +1014,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(hidden&&HU&&HU.cam)cam.position.set(HU.cam.x,HU.cam.y,HU.cam.z);else cam.position.set(P.x,(hidden?.45:EYE)+bob+(hidden?0:stairY()),P.z);cam.rotation.set(P.pitch+sh,P.yaw+sh,0);
     const ch=fl(Math.floor(P.x/CS),Math.floor(P.z/CS));
     if(ROOMS[ch]&&ch!==P.room){P.room=ch;$('where').textContent=ROOMS[ch];const r=$('room');r.textContent=ROOMS[ch];r.classList.add('on');clearTimeout(roomT);roomT=setTimeout(()=>r.classList.remove('on'),1600)}
-    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'||P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:AMB0;amb.intensity+=(dk-amb.intensity)*.05}
+    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'||P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:P.room==='C'?.4:AMB0;amb.intensity+=(dk-amb.intensity)*.05}
     if(!paused)nUpdate(dt,t);
     boltT-=dt;if(boltT<=0){boltT=18+Math.random()*20;bolt()}
     {const wx=watcher.position.x-cam.position.x,wz=watcher.position.z-cam.position.z,wd=Math.hypot(wx,wz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dot=(wx*fx+wz*fz)/wd;if(dot<.55){const ty=Math.atan2(-wx,-wz);if(Math.abs(Math.atan2(Math.sin(ty-watcher.rotation.y),Math.cos(ty-watcher.rotation.y)))>.5){watcher.rotation.y=ty;if(wd<7&&Math.random()<.5)setTimeout(()=>creak(.025),200)}}}pick();drawMap()}
