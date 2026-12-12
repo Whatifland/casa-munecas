@@ -675,7 +675,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   {const A={t:0,o:0};armU.lid=A;const g=grp(b.x1-.3,4.33,-Math.PI/2),W=1.3,Hh=2.15,D=.58,t=.025;
    const armDoor=U('Armario','',()=>{A.t=A.t?0:1;creak(.05)});
    bx(g,W,Hh,t,LI2,0,0,-D/2+t/2,armU);for(const sd of[-1,1])bx(g,t,Hh,D,WH,sd*(W/2-t/2),0,0,armDoor);bx(g,W,t,D,WH,0,Hh-t,0,armDoor);bx(g,W,.08,D,PK,0,0,0,armDoor);bx(g,W-.05,t,D-.05,WH,0,1.8,0,armU);
-   const rod=C(.012,.012,W-.06,0xcfcfcf,0,1.7,0,{p:g});rod.rotation.z=Math.PI/2;
+   const rod=C(.012,.012,W-.06,0xcfcfcf,0,1.7,0,{p:g});rod.rotation.z=Math.PI/2;rod.position.y=1.735;
    /* ropa colgada: camisetas en percha de galería (plaggy), teñidas de colores */
    for(const[dx,col]of[[-.46,0xf3a0c0],[-.3,0xa8d4f2],[-.14,0xfff0a8],[.04,0xcfb0f2],[.2,0xffffff],[.36,0xf6b8cc]]){const dr=new T.Group();dr.position.set(dx,1.72,0);g.add(dr);
      const sg=new T.Group();sg.rotation.y=Math.PI/2;dr.add(sg);setTimeout(()=>{const sp=prop('shirt',0,-.445,0,{p:sg,use:armU});const it=setInterval(()=>{let n=0;sp.traverse(o=>{if(o.isMesh&&/Shirt|shirt|Object/.test(o.name||'Object')){n++;if(!o.userData.tinted){o.material=o.material.clone();o.userData.tinted=1;if(!/hanger/i.test(o.name))o.material.color.setHex(col)}}});if(n)clearInterval(it)},400)},0);
