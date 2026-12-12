@@ -745,7 +745,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
       FOXP.push([jx,jz]);prop('foxlow',jx,0,jz,{ry:rnd()*6.3,s:.8+rnd()*.5,use:fxU})}
     for(const[x,z]of[[28.6,9.4],[28.6,12.8],[29.4,15.6],[33.0,15.6],[35.6,12.0],[35.6,15.4]])FOXP.push([x,z]);
     for(const[x,z,r]of[[35.3,15.2,0],[35.4,11.2,1],[35.4,13.3,2],[33.4,15.4,3],[32.6,8.8,4],[31.4,15.5,5]])prop('bush',x,0,z,{ry:r,s:.9+((r*37)%5)/10});
-    for(let k=0;k<20;k++){const x=28.6+rnd()*7,z=8.8+rnd()*6.8;if(x<30.05&&z<11)continue;prop(k%2?'grass':'grass2',x,0,z,{ry:rnd()*6.3,s:.7+rnd()*.5})}
+    for(let k=0;k<20;k++){const x=28.6+rnd()*7,z=8.8+rnd()*6.8;if(x<30.05&&z<11)continue;if(Math.hypot(x-31.2,z-11.6)<1.75||Math.hypot(x-35.25,z-9.2)<.9)continue;prop(k%2?'grass':'grass2',x,0,z,{ry:rnd()*6.3,s:.7+rnd()*.5})}
     REG.foxCD=0;anim.push(t=>{if(P.room!=='G'||G.over||N.st==='caught'||G.inCap||hidden||t<REG.foxCD)return;for(const[x,z]of FOXP)if((P.x-x)**2+(P.z-z)**2<.16){REG.foxCD=t+3.5;poison();break}});
     for(const[x,z,r]of[[28.6,9.4,0],[28.6,12.8,1],[29.4,15.6,2],[33.0,15.6,3],[35.6,12.0,4],[35.6,15.4,5]])prop('foxglove',x,0,z,{ry:r,use:fxU});
     for(const[x,z]of[[30.2,12.2],[33.8,12.2],[30.2,15],[33.8,15]]){const l=light(x,z,0xfff3dc,1.1,4.6,2.95);l.userData.noFlick=1}
@@ -806,12 +806,12 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      const bk=new T.Mesh(new T.BoxGeometry(w-.03,h-.03,.006),o2.fridge?FI:IN);bk.position.set(0,h/2,.01);G.add(bk);
      const O={t:0,o:0},u=U(o2.t||(kind==='drawer'?'Cajón':'Armario'),'',()=>{O.t=O.t?0:1;creak(.04);if(act&&O.t)act()});
      const piv=new T.Group();G.add(piv);let panel;
-     if(kind==='drawer'){panel=new T.Mesh(new T.BoxGeometry(w-.01,h-.01,.02),PM);panel.position.set(0,h/2,.025);piv.add(panel);const tr=new T.Mesh(new T.BoxGeometry(w-.05,.02,.3),IN);tr.position.set(0,.03,-.14);piv.add(tr);
-       const hd=new T.Mesh(new T.BoxGeometry(Math.min(.16,w*.4),.015,.02),HM);hd.position.set(0,h/2,.045);piv.add(hd);KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.position.z=.3*O.o})}
-     else if(kind==='drop'){piv.position.set(0,0,.03);panel=new T.Mesh(new T.BoxGeometry(w-.01,h-.01,.02),PM);panel.position.set(0,h/2,0);piv.add(panel);const hd=new T.Mesh(new T.BoxGeometry(w*.6,.02,.025),HM);hd.position.set(0,h-.06,.02);piv.add(hd);
+     if(kind==='drawer'){panel=new T.Mesh(new T.BoxGeometry(w+.03,h-.01,.02),PM);panel.position.set(0,h/2,.013);piv.add(panel);const tr=new T.Mesh(new T.BoxGeometry(w-.05,.02,.3),IN);tr.position.set(0,.03,-.14);piv.add(tr);
+       const hd=new T.Mesh(new T.BoxGeometry(Math.min(.16,w*.4),.015,.02),HM);hd.position.set(0,h/2,.033);piv.add(hd);KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.position.z=.3*O.o})}
+     else if(kind==='drop'){piv.position.set(0,0,.013);panel=new T.Mesh(new T.BoxGeometry(w+.03,h-.01,.02),PM);panel.position.set(0,h/2,0);piv.add(panel);const hd=new T.Mesh(new T.BoxGeometry(w*.6,.02,.025),HM);hd.position.set(0,h-.06,.02);piv.add(hd);
        KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.rotation.x=1.35*O.o})}
-     else{const hl=o2.hinge==='r'?1:-1;piv.position.set(hl*w/2,0,.03);panel=new T.Mesh(new T.BoxGeometry(w-.01,h-.01,.02),o2.fridge?(self.FRM||(self.FRM=new T.MeshLambertMaterial({color:0xc4c8cc}))):PM);panel.position.set(-hl*(w/2),h/2,0);piv.add(panel);
-       const hd=new T.Mesh(new T.BoxGeometry(.015,Math.min(.16,h*.3),.02),HM);hd.position.set(-hl*(w-.06),o2.up?.08:h-.1,.02);piv.add(hd);
+     else{const hl=o2.hinge==='r'?1:-1;piv.position.set(hl*(w/2+.02),0,.013);panel=new T.Mesh(new T.BoxGeometry(o2.fridge?w-.01:w+.03,h-.01,.02),o2.fridge?(self.FRM||(self.FRM=new T.MeshLambertMaterial({color:0xc4c8cc}))):PM);panel.position.set(-hl*(w/2+.02),h/2,0);piv.add(panel);
+       const hd=new T.Mesh(new T.BoxGeometry(.015,Math.min(.16,h*.3),.02),HM);hd.position.set(-hl*(w-.04),o2.up?.08:h-.1,.02);piv.add(hd);
        if(o2.fridge){for(const yy of[.5,.95,1.4]){const sh=new T.Mesh(new T.BoxGeometry(w-.08,.015,.04),FI);sh.position.set(0,yy,.03);G.add(sh)}}
        KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.rotation.y=hl*1.7*O.o})}
      for(const m of[bk,panel])if(m){m.userData.use=u;uses.push(m)}piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});if(o2.fridge)G.traverse(m=>{if(m.isMesh)m.visible=false});return O}
