@@ -282,7 +282,8 @@ const cap2=capsule(b.cx+.5,.98,b.z0+.3);cap2.visible=false;
 const apU=(U('Aparador','',()=>openCh(SPOT.apa)));
 
 
-/* (la ventana pintada de la cocina se quita: chocaba con los muebles de galería) */
+/* ventana de la cocina, en el hueco libre de la pared del fondo (entre los muebles y la esquina) */
+windowAt(30.25,b.z0+.03,0);
 light(27.1,5,0xfff0e6,.55,14,2.6);
 /* sombras solo en la cocina: un foco en el techo que proyecta las sombras de los muebles */
 const KSL=new T.SpotLight(0xfff0e6,.7,9,1.38,.75,1.1);KSL.position.set(27.1,2.88,4.6);KSL.target.position.set(27.1,0,4.75);scene.add(KSL,KSL.target);
