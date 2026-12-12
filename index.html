@@ -233,11 +233,15 @@ const LIGHTS=[];function light(x,z,col,int,dist,y=2.6){const l=new T.PointLight(
 const capMat=()=>L({color:0x00eaff,emissive:0x00b8d0});
 function capMesh(r=.035,h=.13){const g=new T.Group();/* cápsula de galería (wallstreetgoat) */setTimeout(()=>prop('pcell',0,-h/2,0,{p:g,s:h}),0);return g}
 /* al coger una cápsula: aparece en primer plano girando y brillando, y vuela a su casilla de objetos */
-function capFX(done){try{const m=capMesh(.035,.13);m.position.set(0,-.01,-.32);m.rotation.z=.35;cam.add(m);const pl=new T.PointLight(0x00eaff,1.4,1.2,2);pl.position.set(0,0,-.2);cam.add(pl);const t0=performance.now();zap&&zap();
+function itemFX(build,id,done,glow=0x00eaff){try{const m=build();m.position.set(0,-.01,-.32);m.rotation.z=.35;cam.add(m);const pl=new T.PointLight(glow,1.2,1.2,2);pl.position.set(0,0,-.2);cam.add(pl);const t0=performance.now();
   const step=()=>{const t=(performance.now()-t0)/1000;if(t<1.3){const k=Math.min(1,t/.35);m.scale.setScalar(.3+.7*(1-Math.pow(1-k,3)));m.rotation.y=t*5;m.position.y=-.01+Math.sin(t*6)*.006;requestAnimationFrame(step);return}
-    cam.remove(m);cam.remove(pl);const ic=document.createElement('img');ic.src=icon('cap','#40e0ff');ic.style.cssText='position:fixed;z-index:60;width:120px;height:120px;left:50%;top:52%;transform:translate(-50%,-50%);transition:all .7s cubic-bezier(.5,0,.7,1);pointer-events:none;filter:drop-shadow(0 0 12px #00eaff)';document.body.appendChild(ic);
-    inv();const L2=invItems(),i=L2.findIndex(x=>x.id==='cap');const b=$('inv').querySelectorAll('b')[Math.max(0,i)];const r=b.getBoundingClientRect();
+    cam.remove(m);cam.remove(pl);inv();const L2=invItems(),it=L2.find(x=>x.id===id),ix=Math.max(0,L2.findIndex(x=>x.id===id));if(!it){done&&done();return}
+    const ic=document.createElement('img');ic.src=it.i;ic.style.cssText='position:fixed;z-index:60;width:120px;height:120px;left:50%;top:52%;transform:translate(-50%,-50%);transition:all .7s cubic-bezier(.5,0,.7,1);pointer-events:none;filter:drop-shadow(0 0 12px #fff)';document.body.appendChild(ic);
+    const b=$('inv').querySelectorAll('b')[ix];const r=b?b.getBoundingClientRect():{left:innerWidth/2,top:innerHeight-40,width:40,height:40};
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ic.style.left=(r.left+r.width/2)+'px';ic.style.top=(r.top+r.height/2)+'px';ic.style.width=ic.style.height=r.width*.8+'px';ic.style.opacity=.9}));setTimeout(()=>{ic.remove();done&&done()},760)};step()}catch(e){inv();done&&done()}}
+function capFX(done){zap&&zap();itemFX(()=>capMesh(.035,.13),'cap',done)}
+const KEYTINT={ludo:0xd8d0c0,laton:0xf0c860,corona:0xffe680,hierro:0xc8ccd4,oxid:0xc87a3a};
+function keyFX(id,done){itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(0,0,Math.PI/2);g.add(k);prop('llave',0,-.04,0,{s:.22,p:k,tint:KEYTINT[id],emi:0x3a2a12});return g},id,done,0xffd890)}
 function capsule(x,y,z){const g=new T.Group();g.position.set(x,y,z);scene.add(g);{const cm=capMesh(.045,.17);cm.position.y=.07;g.add(cm)}anim.push(t=>g.rotation.y=t);return g}
 const winMats=[];
 function windowAt(x,z,ry){const g=new T.Group();g.position.set(x,1.65,z);g.rotation.y=ry;scene.add(g);const wm=L({color:0x0c1830,emissive:0x0a1428});winMats.push(wm);
@@ -251,7 +255,7 @@ const dollU=U('Muñeca','',()=>{dollHead.rotation.y=-Math.PI/2});
 const dollHead=new T.Group();dollHead.position.set(3.8,.77,b.z0+.2);dollHead.rotation.y=Math.PI;scene.add(dollHead);
 const watcher=new T.Group();watcher.position.set(2.7,1.52,b.z0+.2);scene.add(watcher);
 const cap1=capsule(0,-9,0);cap1.visible=false;
-const toyU=U('Caja de juguetes','',()=>{if(!G.ludo){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>alertMsg('🗝️ Llave',1800),350);return}openCh(SPOT.toy)});
+const toyU=U('Caja de juguetes','',()=>{if(!G.ludo){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
 function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,emi:0x3a2a12});setTimeout(()=>{k.visible=false},1600)}
 const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
@@ -333,7 +337,7 @@ const pTex=ctex((g,w,h)=>{g.fillStyle='#2a1a12';g.fillRect(0,0,w,h);g.fillStyle=
 M(new T.PlaneGeometry(.8,1),0,b.x1-.02,1.7,4.4,{mat:L({map:pTex}),use:U('Retrato','')}).rotation.y=-Math.PI/2;
 /* la llave del sótano, en la mesita junto a la mecedora */
 const KL=new T.Group();KL.position.set(16.32,.43,4.82);KL.rotation.set(-Math.PI/2,0,.9);scene.add(KL);REG.klG=KL;
-const klU=U('Llave','',()=>{if(G.laton)return;G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
+const klU=U('Llave','',()=>{if(G.laton)return;G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');(keyFX('laton'),0)&&alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
 {const kl=new T.PointLight(0xffd890,.4,1.2,2);kl.position.set(16.32,.6,4.82);scene.add(kl);anim.push(t=>{kl.intensity=KL.visible?(.15+Math.max(0,Math.sin(t*2.3))*.4):0})}
 const PQ=[];
 /* Pasillo */
@@ -365,7 +369,7 @@ lightSwitch(5.75,7.99,Math.PI,'R');lightSwitch(15.75,7.99,Math.PI,'N');lightSwit
 function kidDoor(x,name,col,line,tint){const g=new T.Group();g.position.set(x,0,b.z1+.02);g.rotation.y=Math.PI;scene.add(g);
   const u=U('Puerta de '+name,'',()=>{noise(.08,.22,700);setTimeout(()=>noise(.08,.22,700),170);setTimeout(()=>alertMsg(line,2600),700)});
   {const sl=B(1.3,2.25,.08,0x3a2414,0,0,0,{p:g,use:u}),kn=S(.05,0xc8a04a,.5,1.05,.06,{p:g});
-   if(T.GLTFLoader){sl.material.colorWrite=false;sl.material.depthWrite=false;kn.visible=false;const dg=new T.Group();dg.rotation.y=Math.PI/2;dg.scale.set(.07,2.25/24,1.25/10.96);g.add(dg);const tn=tint;PQ.push(()=>prop('door',0,0,0,{p:dg,use:u,tint:tn}))}}
+   if(T.GLTFLoader){sl.material.colorWrite=false;sl.material.depthWrite=false;kn.visible=false;const dg=new T.Group();dg.rotation.y=Math.PI/2;dg.scale.set(.07,2.25/24,1.25/10.96);g.add(dg);const tn=tint;PQ.push(()=>prop('door',0,0,0,{p:dg,use:u,tint:tn}));const fg=new T.Group();fg.scale.set(.53,.44,.3);g.add(fg);PQ.push(()=>prop('dframe',0,-.02,0,{p:fg,use:u}))}}
   const tx=ctex((c,w,h)=>{c.clearRect(0,0,w,h);c.globalAlpha=.88;c.fillStyle=col;c.font='bold 70px "Comic Sans MS","Chalkboard SE",cursive';c.textAlign='center';c.translate(w/2,h/2);c.rotate(-.07);c.fillText(name.toUpperCase(),0,24);
     c.globalCompositeOperation='destination-out';for(let i=0;i<500;i++){c.fillRect((Math.random()-.5)*w,(Math.random()-.5)*h,2,2)}},1,1,256,128);
   M(new T.PlaneGeometry(.95,.47),0,0,1.6,.05,{p:g,mat:new T.MeshBasicMaterial({map:tx,transparent:true}),use:u})}
@@ -498,7 +502,7 @@ function pic(k,x,z,ry,y=1.45){const g=new T.Group();g.position.set(x,y+(Math.ran
 const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
 const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
 function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?(REG.label?`${REG.label} · cargando ${mLoaded}/${mTotal}`:`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`):(REG.label||'Entrar')}
-const M2=new Set(['grass','grass2','bush','foxlow','latch','sky','front_door','angel','foxglove','fountain','swing','tree','safe','bed_room','door','milk','milk2','window2','laptop2','vase','pcell','flamp','dlamp','hookrack','shirt','froggy','pothos','kitchen','cat_desk','cat_chair','cat_chair2','pb_vanity','pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
+const M2=new Set(['grass','grass2','bush','foxlow','latch','sky','front_door','angel','foxglove','fountain','swing','tree','safe','bed_room','door','milk','milk2','window2','laptop2','vase','pcell','flamp','dlamp','dframe','hookrack','shirt','froggy','pothos','kitchen','cat_desk','cat_chair','cat_chair2','pb_vanity','pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
 function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
   gl.load(M2.has(n)?`${/github\.io$/.test(location.hostname)||location.protocol==='file:'?'':'https://whatifland.github.io/casa-munecas/'}m2/${n}.glb?v=4`:`m/${n}/${n}.json`,gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:om.side,transparent:om.transparent,alphaTest:om.alphaTest||0})}});done(sc)},undefined,()=>done(new T.Group()))})}
 function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userData.noRx=1;g.position.set(x,y,z);g.rotation.y=o.ry||0;if(o.s)g.scale.setScalar(o.s);(o.p||scene).add(g);
@@ -763,7 +767,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[30.9,31.5,3.7,4.3],[25.55,27.69,5.58,6.64]);
    /* patas de la mesa */
    const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(x,.405,z);scene.add(l)}
-   {const kg=new T.Group();kg.position.set(30.9,.03,15.35);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
+   {const kg=new T.Group();kg.position.set(30.9,.03,15.35);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
     prop('llave',0,0,0,{s:.2,p:kg,tint:0x9a5530,use:ku});REG.oxidK=kg;anim.push(()=>{if(G.oxid)kg.visible=false})}
    /* jardín abandonado: árbol seco, columpio oxidado, fuente vacía, ángel de mármol y dedaleras (venenosas) contra el seto */
    {prop('tree',34.3,0,14.3,{ry:.6});cols.push([33.9,34.7,13.9,14.7]);
@@ -805,7 +809,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      {t:'Cajón',ax:'z',f:14.73,sg:-1,a0:24.62,a1:25.22,y0:.58,y1:.81,k:'drawer'},{t:'Cajón',ax:'z',f:14.73,sg:-1,a0:25.22,a1:25.83,y0:.58,y1:.81,k:'drawer'},
      {t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:24.64,a1:25.24,y0:.86,y1:1.88,k:'door',h:'a0'},{t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:25.24,a1:25.84,y0:.86,y1:1.88,k:'door',h:'a1'},
      {t:'Cajón',ax:'z',f:14.99,sg:-1,a0:20.76,a1:21.69,y0:.63,y1:.81,k:'drawer',extra:(piv,tr,dep,hh)=>{const kg=new T.Group();kg.position.set(.05,tr.position.y+(hh-.04)/2+.012,tr.position.z);kg.rotation.set(-Math.PI/2,0,.5);piv.add(kg);
-       const ku=U('Llave de hierro','',()=>{if(G.hierro)return;G.hierro=true;kg.visible=false;inv();creak(.03);track('llave-hierro-vieja',true);alertMsg('🗝️ Llave de hierro: abre un cerrojo de la puerta principal',2600)});prop('llave',0,0,0,{s:.2,p:kg,tint:0x8a9098,use:ku});anim.push(()=>{if(G.hierro)kg.visible=false})}}];
+       const ku=U('Llave de hierro','',()=>{if(G.hierro)return;G.hierro=true;kg.visible=false;inv();creak(.03);track('llave-hierro-vieja',true);(keyFX('hierro'),0)&&alertMsg('🗝️ Llave de hierro: abre un cerrojo de la puerta principal',2600)});prop('llave',0,0,0,{s:.2,p:kg,tint:0x8a9098,use:ku});anim.push(()=>{if(G.hierro)kg.visible=false})}}];
     const DKM=new T.MeshLambertMaterial({color:0x140c08});
     /* 1) el modelo se pasa a coordenadas del mundo (triángulos sueltos: posición, normal, uv)
        2) cada puerta o cajón recorta exactamente su rectángulo del frente; el resto se queda en el mueble */
@@ -1055,7 +1059,7 @@ function nUpdate(dt,t){
   N.vt-=dt;if(N.vt<=0&&N.st==='chase'){N.vt=6+Math.random()*4;if(d<17)voice(Math.random()<.5?0:1)}
   flick(N.st==='chase'?d:99);
   if(d<7){N.hb-=dt;if(N.hb<=0){N.hb=N.st==='chase'?.45:.8;heart()}}}
-const LECHE=['video/leche_49.mp4','video/leche_54.mp4','video/leche_50.mp4'];let lecheI=0,svDone=null;
+const LECHE=['video/leche_54.mp4','video/leche_50.mp4'];let lecheI=0,svDone=null;
 function playClip(src,next){const iv=$('introV'),ib=$('intro');let done=false;const wasGp=gp;gp=true;bso.pause();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
   const fin=()=>{if(done)return;done=true;iv.pause();iv.onended=null;ib.onclick=null;removeEventListener('keydown',k,true);ib.style.display='none';gp=wasGp;if(musicOn)bso.play().catch(()=>{});lock();next&&next()};
   const k=e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'||e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();fin()}};addEventListener('keydown',k,true);
@@ -1147,7 +1151,7 @@ $('digits').querySelectorAll('button').forEach(b2=>b2.onclick=()=>{const i=+b2.d
 function openPad(){padOpen=true;$('pad').classList.add('on');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}
 function closePad(){padOpen=false;$('pad').classList.remove('on')}
 $('pout').onclick=closePad;
-$('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv();if(self.SAFE)SAFE.t=1;goal(G.hierro&&G.oxid?'¡corre a la puerta principal!':'busca las otras llaves de la puerta principal');zap();alertMsg('👑 Llave de la corona',2200)}
+$('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv();if(self.SAFE)SAFE.t=1;goal(G.hierro&&G.oxid?'¡corre a la puerta principal!':'busca las otras llaves de la puerta principal');zap();(keyFX('corona'),0)&&alertMsg('👑 Llave de la corona',2200)}
   else{const p=$('pad');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');creak(.15)}};
 
 /* interaction */
