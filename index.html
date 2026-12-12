@@ -287,7 +287,7 @@ function kShadows(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{i
   if(v.x<21.7||v.x>32.3||v.z<1.7||v.z>7.5||bx.min.y>2.7)return;const tr=o.material&&o.material.transparent&&o.material.opacity<.6;o.castShadow=!tr&&bx.max.y<2.7;o.receiveShadow=true});ren.shadowMap.needsUpdate=true}
 /* deja libre el paso de la cocina a la escalera: quita las piezas del modelo que caen en el hueco de la puerta */
 function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';bx.setFromObject(o);if(bx.isEmpty())return;{const c=bx.getCenter(v);if(c.x<21.7||c.x>32.3||c.z<1.7||c.z>8.3){o.userData.kc=1;return}}
-  if(/^(Cube028|Cube029)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
+  if(/^(Cube028|Cube029|Cube030)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
   const xf=fn=>{o.userData.kc=1;o.geometry=o.geometry.clone();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,M=o.matrixWorld,Mi=M.clone().invert(),w=new T.Vector3();for(let i=0;i<p.count;i++){w.fromBufferAttribute(p,i).applyMatrix4(M);fn(w);w.applyMatrix4(Mi);p.setXYZ(i,w.x,w.y,w.z)}p.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()};
   /* mesa y sillas a tamaño normal (el modelo de cocina está estirado para llenar la habitación) */
   if(/^Cube019_/.test(nm))return xf(w=>{w.x=26.62+(w.x-26.62)*.6;w.z=6.105+(w.z-6.105)*.62;w.y*=.8});
@@ -295,7 +295,7 @@ function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(
   /* el marco de puerta del modelo, a la puerta de la escalera */
   if(/^Cube004_/.test(nm))return xf(w=>{w.z=7.5+(w.z-2.995)*.69;w.y*=.93});
   if(!/^node_00(01|15)_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
-  for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>30.38&&cz>6.9&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
+  for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>28.8&&cz>6.9&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
   g.setIndex(keep)})}
 {let n=0;const it=setInterval(()=>{kClear();kShadows();if(++n>12)clearInterval(it)},2500)}
 let shF=0;
@@ -699,11 +699,11 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
   {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
   {const g=grp(27.1,5.0,0);g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
-   cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[28.86,30.38,6.8,8.0],[30.9,31.5,3.7,4.3],[25.72,27.52,5.65,6.56]);
+   cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[30.9,31.5,3.7,4.3],[25.72,27.52,5.65,6.56]);
    /* patas de la mesa */
    const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.86,27.38])for(const z of[5.78,6.43]){const l=new T.Mesh(new T.CylinderGeometry(.03,.022,.76,10),lm);l.position.set(x,.38,z);scene.add(l)}
    /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
-   {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32,.93,.03),pm);a.position.set(31.34,.465,6.875);scene.add(a);const c=new T.Mesh(new T.BoxGeometry(.03,.93,1.2),pm);c.position.set(30.37,.465,7.4);scene.add(c)}
+   {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32,.93,.03),pm);a.position.set(31.34,.465,6.875);scene.add(a);}
    /* dormitorio de la señora Niebla: «Abandoned mansion bedroom» (Katydid), en espejo para que su hueco de puerta dé al pasillo */
    {const g=grp(21.328,14.148,0);g.scale.set(.92,.92,-.92);prop('bed_room',0,0,0,{p:g,use:U('Dormitorio de la señora','')});
     cols.push([21.82,23.84,12.95,15.8],[20.68,21.76,15.0,15.8],[24.0,24.48,15.1,15.8],[24.59,25.95,14.72,15.8],[18.2,19.12,12.63,15.8],[18.2,19.05,11.96,12.45],[19.95,22.64,10.0,10.76],[25.48,26,10.0,12.65]);
@@ -717,24 +717,35 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      {t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:24.64,a1:25.24,y0:.86,y1:1.88,k:'door',h:'a0'},{t:'Vitrina',ax:'z',f:15.22,sg:-1,dep:.14,a0:25.24,a1:25.84,y0:.86,y1:1.88,k:'door',h:'a1'},
      {t:'Cajón',ax:'z',f:14.99,sg:-1,a0:20.76,a1:21.69,y0:.63,y1:.81,k:'drawer'}];
     const DKM=new T.MeshLambertMaterial({color:0x140c08});
-    function carve(ms,sp){const dep=sp.dep||.09,lo=Math.min(sp.f-sp.sg*dep,sp.f+sp.sg*.04),hi=Math.max(sp.f-sp.sg*dep,sp.f+sp.sg*.04),X=sp.ax==='x',mid=(sp.a0+sp.a1)/2,w=sp.a1-sp.a0,hh=sp.y1-sp.y0;
+    /* 1) el modelo se pasa a coordenadas del mundo (triángulos sueltos: posición, normal, uv)
+       2) cada puerta o cajón recorta exactamente su rectángulo del frente; el resto se queda en el mueble */
+    function bake(ms){const out=[],va=new T.Vector3(),n3=new T.Vector3();for(const o of ms){o.updateMatrixWorld(true);const g0=o.geometry,M=o.matrixWorld,flip=M.determinant()<0,NM=new T.Matrix3().getNormalMatrix(M);
+        const P=g0.attributes.position,N=g0.attributes.normal,UV=g0.attributes.uv,I=g0.index?g0.index.array:null,cnt=I?I.length:P.count,V=[];
+        for(let i=0;i<cnt;i+=3){const id=[0,1,2].map(k=>I?I[i+k]:i+k);if(flip)id.reverse();for(const ix of id){va.fromBufferAttribute(P,ix).applyMatrix4(M);if(N)n3.fromBufferAttribute(N,ix).applyMatrix3(NM).normalize();else n3.set(0,1,0);V.push(va.x,va.y,va.z,n3.x,n3.y,n3.z,UV?UV.getX(ix):0,UV?UV.getY(ix):0)}}
+        out.push({o,mat:o.material,V})}return out}
+    const lerpV=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t);
+    function clipP(poly,ax,val,ge){const r=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],ia=ge?A[ax]>=val:A[ax]<=val,ib=ge?B[ax]>=val:B[ax]<=val;
+        if(ia)r.push(A);if(ia!==ib){const t=(val-A[ax])/(B[ax]-A[ax]);r.push(lerpV(A,B,t))}}return r}
+    const fan=(poly,arr)=>{for(let i=1;i+1<poly.length;i++)for(const q of[poly[0],poly[i],poly[i+1]])arr.push(...q)};
+    function geo(V,ox,oz){const n=V.length/8,P=new Float32Array(n*3),N=new Float32Array(n*3),UV=new Float32Array(n*2);for(let i=0;i<n;i++){P[i*3]=V[i*8]-ox;P[i*3+1]=V[i*8+1];P[i*3+2]=V[i*8+2]-oz;N[i*3]=V[i*8+3];N[i*3+1]=V[i*8+4];N[i*3+2]=V[i*8+5];UV[i*2]=V[i*8+6];UV[i*2+1]=V[i*8+7]}
+        const g2=new T.BufferGeometry();g2.setAttribute('position',new T.BufferAttribute(P,3));g2.setAttribute('normal',new T.BufferAttribute(N,3));g2.setAttribute('uv',new T.BufferAttribute(UV,2));return g2}
+    function carve(B,sp){const dep=sp.dep||.09,lo=Math.min(sp.f-sp.sg*dep,sp.f+sp.sg*.04),hi=Math.max(sp.f-sp.sg*dep,sp.f+sp.sg*.04),X=sp.ax==='x',A=X?2:0,F=X?0:2,mid=(sp.a0+sp.a1)/2,w=sp.a1-sp.a0,hh=sp.y1-sp.y0;
       const hc=sp.k==='door'?(sp.h==='a0'?sp.a0:sp.a1):mid,piv=new T.Group();piv.position.set(X?sp.f:hc,0,X?hc:sp.f);scene.add(piv);
       const O={t:0,o:0},u=U(sp.t,'',()=>{O.t=O.t?0:1;creak(.04)});const reg=m=>{m.userData.use=u;uses.push(m)};
-      const va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3(),n3=new T.Vector3();
-      for(const o of ms){const g0=o.geometry;if(!g0.index)continue;o.updateMatrixWorld(true);const M=o.matrixWorld,flip=M.determinant()<0,NM=new T.Matrix3().getNormalMatrix(M);
-        const P=g0.attributes.position,N=g0.attributes.normal,UV=g0.attributes.uv,I=g0.index.array,keep=[],sp2=[],sn=[],su=[];
-        for(let i=0;i<I.length;i+=3){const ia=I[i],ib=I[i+1],ic=I[i+2];va.fromBufferAttribute(P,ia).applyMatrix4(M);vb.fromBufferAttribute(P,ib).applyMatrix4(M);vc.fromBufferAttribute(P,ic).applyMatrix4(M);
-          const cx=(va.x+vb.x+vc.x)/3,cy=(va.y+vb.y+vc.y)/3,cz=(va.z+vb.z+vc.z)/3,ca=X?cx:cz,cb=X?cz:cx;
-          if(ca<lo||ca>hi||cb<sp.a0+.01||cb>sp.a1-.01||cy<sp.y0||cy>sp.y1){keep.push(ia,ib,ic);continue}
-          const ord=flip?[[ia,va],[ic,vc],[ib,vb]]:[[ia,va],[ib,vb],[ic,vc]];
-          for(const[ix,vv]of ord){sp2.push(vv.x-piv.position.x,vv.y,vv.z-piv.position.z);if(N){n3.fromBufferAttribute(N,ix).applyMatrix3(NM).normalize();sn.push(n3.x,n3.y,n3.z)}if(UV)su.push(UV.getX(ix),UV.getY(ix))}}
-        if(!sp2.length)continue;g0.setIndex(keep);const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(sp2,3));if(sn.length)ng.setAttribute('normal',new T.Float32BufferAttribute(sn,3));if(su.length)ng.setAttribute('uv',new T.Float32BufferAttribute(su,2));
-        const nm=new T.Mesh(ng,o.material);piv.add(nm);reg(nm)}
+      for(const b of B){const V=b.V,body=[],door=[];
+        for(let i=0;i<V.length;i+=24){const tri=[V.slice(i,i+8),V.slice(i+8,i+16),V.slice(i+16,i+24)],cf=(tri[0][F]+tri[1][F]+tri[2][F])/3;
+          const amin=Math.min(tri[0][A],tri[1][A],tri[2][A]),amax=Math.max(tri[0][A],tri[1][A],tri[2][A]),ymin=Math.min(tri[0][1],tri[1][1],tri[2][1]),ymax=Math.max(tri[0][1],tri[1][1],tri[2][1]);
+          if(cf<lo||cf>hi||amax<=sp.a0||amin>=sp.a1||ymax<=sp.y0||ymin>=sp.y1){for(const q of tri)body.push(...q);continue}
+          let inP=clipP(clipP(clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false),1,sp.y0,true),1,sp.y1,false);fan(inP,door);
+          fan(clipP(tri,A,sp.a0,false),body);fan(clipP(tri,A,sp.a1,true),body);const midA=clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false);fan(clipP(midA,1,sp.y0,false),body);fan(clipP(midA,1,sp.y1,true),body)}
+        b.V=body;if(door.length){const m=new T.Mesh(geo(door,piv.position.x,piv.position.z),b.mat);piv.add(m);reg(m)}}
       const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
       if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);tr.position.set(X?-sp.sg*(dep+.15):0,(sp.y0+sp.y1)/2,X?0:-sp.sg*(dep+.15));piv.add(tr);reg(tr);
         const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
       else{const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
-    {const it=setInterval(()=>{const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;clearInterval(it);FURN.forEach(sp=>carve(ms,sp))},800)}}
+    {const it=setInterval(()=>{const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;clearInterval(it);
+      const B=bake(ms);FURN.forEach(sp=>carve(B,sp));const ru=ms[0].userData.use;
+      for(const b of B){const m=new T.Mesh(geo(b.V,0,0),b.mat);m.userData.use=ru;scene.add(m);uses.push(m);b.o.parent.remove(b.o);const k=uses.indexOf(b.o);if(k>=0)uses.splice(k,1)}},800)}}
    /* puertas y cajones que se abren, delante de cada mueble */
    const PM=new T.MeshLambertMaterial({color:0xf2cfd8}),IN=new T.MeshLambertMaterial({color:0x2a2024}),FI=new T.MeshLambertMaterial({color:0xeef3f4,emissive:0x8a9496}),HM=new T.MeshStandardMaterial({color:0xd8d8dc,metalness:.7,roughness:.3});
    const KD=[];
