@@ -309,7 +309,12 @@ KSL.castShadow=true;KSL.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);KSL.
 function kShadows(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.noSh)return;bx.setFromObject(o);if(bx.isEmpty())return;bx.getCenter(v);
   if(v.x<21.7||v.x>32.3||v.z<1.7||v.z>7.5||bx.min.y>2.7)return;const tr=o.material&&o.material.transparent&&o.material.opacity<.6;o.castShadow=!tr&&bx.max.y<2.7;o.receiveShadow=true});ren.shadowMap.needsUpdate=true}
 /* deja libre el paso de la cocina a la escalera: quita las piezas del modelo que caen en el hueco de la puerta */
-function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';bx.setFromObject(o);if(bx.isEmpty())return;{const c=bx.getCenter(v);if(c.x<21.7||c.x>32.3||c.z<1.7||c.z>8.3){o.userData.kc=1;return}}
+/* la cocina del modelo era demasiado grande: se encoge el fondo de los muebles (pegados a su pared) y se deja paso junto a las puertas */
+const KWx=x=>x<=23.8?22.1+(x-22.1)*.6:x>=30.6?31.9-(31.9-x)*.6:23.12+(x-23.8)*(8/6.8),KWz=z=>z<=3.2?2+(z-2)*.6:2.72+(z-3.2)*.88;
+const inKit=o=>{for(let p=o;p;p=p.parent)if(p.userData&&p.userData.kit)return true;return false};
+function kWarp(o){o.userData.kw=1;o.geometry=o.geometry.clone();o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,M=o.matrixWorld,Mi=M.clone().invert(),w=new T.Vector3();for(let i=0;i<p.count;i++){w.fromBufferAttribute(p,i).applyMatrix4(M);w.x=KWx(w.x);w.z=KWz(w.z);w.applyMatrix4(Mi);p.setXYZ(i,w.x,w.y,w.z)}p.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()}
+function kClear(){scene.traverse(o=>{if(!o.isMesh||o.userData.kw||!inKit(o))return;kOne(o);if(!o.userData.kout&&!/^Cube004_/.test(o.name||''))kWarp(o);else o.userData.kw=1})}
+function kOne(o){const v=new T.Vector3(),bx=new T.Box3();{if(!o.isMesh||o.userData.kc)return;const nm=o.name||'';bx.setFromObject(o);if(bx.isEmpty())return;{const c=bx.getCenter(v);if(c.x<21.7||c.x>32.3||c.z<1.7||c.z>8.3){o.userData.kc=1;o.userData.kout=1;return}}
   if(/^(Cube028|Cube029|Cube030)_/.test(nm)){o.visible=false;o.userData.kc=1;return}
   const xf=fn=>{o.userData.kc=1;o.geometry=o.geometry.clone();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,M=o.matrixWorld,Mi=M.clone().invert(),w=new T.Vector3();for(let i=0;i<p.count;i++){w.fromBufferAttribute(p,i).applyMatrix4(M);fn(w);w.applyMatrix4(Mi);p.setXYZ(i,w.x,w.y,w.z)}p.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()};
   /* mesa y sillas a tamaño normal (el modelo de cocina está estirado para llenar la habitación) */
@@ -321,7 +326,7 @@ function kClear(){const v=new T.Vector3(),bx=new T.Box3();scene.traverse(o=>{if(
   if(/^node_001[34]_/.test(nm))return xf(w=>{const dx=w.x-30.0,dz=w.z-1.99;w.x=31.93-dz;w.z=3.0+dx});
   if(!/^node_00(01|15)_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
   for(let i=0;i<idx.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,idx[i+k]).applyMatrix4(o.matrixWorld);cx+=v.x;cz+=v.z}cx/=3;cz/=3;if(cx>28.8&&cz>6.9&&cz<8.1)continue;keep.push(idx[i],idx[i+1],idx[i+2])}
-  g.setIndex(keep)})}
+  g.setIndex(keep)}}
 {let n=0;const it=setInterval(()=>{kClear();kShadows();if(++n>12)clearInterval(it)},2500)}
 let shF=0;
 
@@ -524,7 +529,9 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
     if(kind==='lid'){const k=key(nm);let mk=nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/(clasp|latch|lock)/.test(o.name.toLowerCase()))||nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/handle/.test(o.name.toLowerCase()));
       let axis=(b.max.x-b.min.x)>=(b.max.z-b.min.z)?'z':'x',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;fr=(axis==='x'?dx:dz)>=0?1:-1}
       if(axis==='z'){H.set(cc.x,b.min.y,fr>0?b.min.z:b.max.z);ax='x';ang=-fr*1.2}else{H.set(fr>0?b.min.x:b.max.x,b.min.y,cc.z);ax='z';ang=fr*1.2}
-      alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}}
+      alt={axis,cc:cc.clone(),A:axis==='z'?new T.Vector3(cc.x,b.min.y,b.min.z):new T.Vector3(b.min.x,b.min.y,cc.z),B:axis==='z'?new T.Vector3(cc.x,b.min.y,b.max.z):new T.Vector3(b.max.x,b.min.y,cc.z)}
+      /* maleta de pie: la tapa cae hacia fuera y queda plana en el suelo */
+      {const wx=b.max.x-b.min.x,wz=b.max.z-b.min.z;if(b.max.y-b.min.y>Math.min(wx,wz)*1.8){alt=null;if(wx<wz){const out=cc.x>=bc.x?1:-1;H.set(out>0?b.max.x:b.min.x,b.min.y,cc.z);ax='z';ang=-out*Math.PI/2}else{const out=cc.z>=bc.z?1:-1;H.set(cc.x,b.min.y,out>0?b.max.z:b.min.z);ax='x';ang=out*Math.PI/2}}}}
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
   g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.g=g;O.ins=new T.Vector3(bc.x,body.min.y+(body.max.y-body.min.y)*.22,bc.z).add(c.position);if(O.onReady)O.onReady();O.o=O.t||0;O.t=O.t||0;
@@ -767,10 +774,10 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('mantel_clock_01',15.4,.95,2.3,{ry:0,use:U('Reloj','')});
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
   {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
-  {const g=grp(27.1,5.0,0);g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
-   cols.push([22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[30.9,31.5,3.7,4.3],[25.55,27.69,5.58,6.64]);
+  {const g=grp(27.1,5.0,0);g.userData.kit=1;g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
+   for(const[a,b2,c,d]of[[22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[30.9,31.5,3.7,4.3],[25.55,27.69,5.58,6.64]])cols.push([KWx(a),KWx(b2),KWz(c),KWz(d)]);
    /* patas de la mesa */
-   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(x,.405,z);scene.add(l)}
+   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(KWx(x),.405,KWz(z));scene.add(l)}
    {const kg=new T.Group();kg.position.set(30.9,.03,15.35);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
     prop('llave',0,0,0,{s:.2,p:kg,tint:0x9a5530,use:ku});REG.oxidK=kg;anim.push(()=>{if(G.oxid)kg.visible=false})}
    /* jardín abandonado: árbol seco, columpio oxidado, fuente vacía, ángel de mármol y dedaleras (venenosas) contra el seto */
@@ -801,7 +808,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     for(const[x,z]of[[30.2,12.2],[33.8,12.2],[30.2,15],[33.8,15]]){const l=light(x,z,0xfff3dc,1.1,4.6,2.95);l.userData.noFlick=1}
     {const sk=prop('sky',32,-18.8,12,{});const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
    /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
-   {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32,.93,.03),pm);a.position.set(31.34,.465,6.875);scene.add(a);}
+   {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32*.6,.93,.03),pm);a.position.set(KWx(31.34),.465,KWz(6.875));scene.add(a);}
    /* dormitorio de la señora Niebla: «Abandoned mansion bedroom» (Katydid), en espejo para que su hueco de puerta dé al pasillo */
    {const g=grp(21.328,14.148,0);g.scale.set(.92,.92,-.92);prop('bed_room',0,0,0,{p:g,use:U('Dormitorio de la señora','')});
     cols.push([21.82,23.84,12.95,15.8],[20.68,21.76,15.0,15.8],[24.0,24.48,15.1,15.8],[24.59,25.95,14.72,15.8],[18.2,19.12,12.63,15.8],[18.2,19.05,11.96,12.45],[19.95,22.64,10.0,10.76],[25.48,26,10.0,12.65]);
@@ -852,7 +859,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    const PM=new T.MeshLambertMaterial({color:0xf2cfd8}),IN=new T.MeshLambertMaterial({color:0x2a2024}),FI=new T.MeshLambertMaterial({color:0xeef3f4,emissive:0x8a9496}),HM=new T.MeshStandardMaterial({color:0xd8d8dc,metalness:.7,roughness:.3});
    const KD=[];
    function cab(wall,a0,a1,y0,y1,kind,act,o2={}){const w=a1-a0,h=y1-y0,c=(a0+a1)/2,G=new T.Group();
-     if(wall==='back')G.position.set(c,y0,o2.f);else G.position.set(o2.f,y0,c);G.rotation.y=wall==='back'?0:wall==='left'?Math.PI/2:-Math.PI/2;scene.add(G);G.userData.noRx=1;
+     if(wall==='back'){G.position.set(KWx(c),y0,KWz(o2.f));G.scale.x=(KWx(a1)-KWx(a0))/w}else{G.position.set(KWx(o2.f),y0,KWz(c));G.scale.x=(KWz(a1)-KWz(a0))/w}G.rotation.y=wall==='back'?0:wall==='left'?Math.PI/2:-Math.PI/2;scene.add(G);G.userData.noRx=1;
      const bk=new T.Mesh(new T.BoxGeometry(w-.03,h-.03,.006),o2.fridge?FI:IN);bk.position.set(0,h/2,.01);G.add(bk);
      const O={t:0,o:0},u=U(o2.t||(kind==='drawer'?'Cajón':'Armario'),'',()=>{O.t=O.t?0:1;creak(.04);if(act&&O.t)act()});
      const piv=new T.Group();G.add(piv);let panel;
@@ -919,8 +926,8 @@ light(35,6,0xffd8a8,.8,7,2.6);light(35,3,0xffc890,.8,6,-1.2);
 /* escaleras al sótano: un hueco con peldaños que bajan, y otros que suben en el sótano */
 {const brk=L({map:brick}),stepM=L({map:planks(18,14)}),blk=L({color:0x050506});
  MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{const x0=c*CS,z0=r*CS;
-  if(ch==='s'){for(let k=0;k<8;k++){const y=-(k+1)*.34;const st=new T.Mesh(new T.BoxGeometry(CS,.1,CS/8+.02),stepM);st.position.set(x0+CS/2,y+.05,z0+CS-(k+.5)*CS/8);scene.add(st)}
-    for(const[w,d,x,z]of[[CS,.1,x0+CS/2,z0],[.1,CS,x0,z0+CS/2],[.1,CS,x0+CS,z0+CS/2]]){const m=new T.Mesh(new T.BoxGeometry(w,3,d),brk);m.position.set(x,-1.5,z);scene.add(m)}
+  if(ch==='s'){for(let k=0;k<8;k++){const y=-(k+1)*.34;const st=new T.Mesh(new T.BoxGeometry(CS,.1,CS/8+.02),stepM);st.position.set(x0+CS/2,y+.05,z0+CS-(k+.5)*CS/8);scene.add(st);const rt=Math.min(0,y+.44),rh=rt-(y+.08),rs=new T.Mesh(new T.BoxGeometry(CS,rh,.03),stepM);rs.position.set(x0+CS/2,y+.08+rh/2,z0+CS-k*CS/8+.01);scene.add(rs)}
+    for(const[w,d,x,z]of[[CS,.1,x0+CS/2,z0],[CS,.1,x0+CS/2,z0+CS],[.1,CS,x0,z0+CS/2],[.1,CS,x0+CS,z0+CS/2]]){const m=new T.Mesh(new T.BoxGeometry(w,3,d),brk);m.position.set(x,-1.5,z);scene.add(m)}
     const bt=new T.Mesh(new T.PlaneGeometry(CS,CS),blk);bt.rotation.x=-Math.PI/2;bt.position.set(x0+CS/2,-2.9,z0+CS/2);scene.add(bt)}
   if(ch==='u'){for(let k=0;k<8;k++){const h=(k+1)*.36;const st=new T.Mesh(new T.BoxGeometry(CS/8+.02,h,CS),stepM);st.position.set(x0+(k+.5)*CS/8,h/2,z0+CS/2);scene.add(st)}
     const top=new T.Mesh(new T.BoxGeometry(CS*.6,.05,CS),blk);top.position.set(x0+CS*.7,H-.03,z0+CS/2);scene.add(top)}}))}
