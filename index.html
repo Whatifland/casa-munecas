@@ -212,9 +212,9 @@ for(let r=0;r<MAP.length;r++)for(let c=0;c<MAP[0].length;c++){const ch=at(c,r),x
   if(top||left){const me=WALL[F],ot=left?mf(c-1,r):mf(c,r-1);
     const seg=(a0,a1,y0,y1)=>{const L2=a1-a0,h=y1-y0,m=top?new T.Mesh(new T.BoxGeometry(L2,h,WT),[me,me,dark,dark,me,ot]):new T.Mesh(new T.BoxGeometry(WT,h,L2),[me,ot,dark,dark,me,me]);
       m.position.set(top?c*CS+(a0+a1)/2:c*CS+WT/2,(y0+y1)/2,top?r*CS+WT/2:r*CS+(a0+a1)/2);scene.add(m)};
-    if(ch==='d'){const o0=DC(c,r)-DW/2,o1=DC(c,r)+DW/2;seg(0,o0,0,H);seg(o1,CS,0,H);seg(o0,o1,2.12,H);
+    if(ch==='d'){const o0=DC(c,r)-DW/2,o1=DC(c,r)+DW/2;seg(0,o0,0,H);seg(o1,CS,0,H);seg(o0,o1,2.09,H);
       const jm=L({color:0xf4efe8});for(const o of[o0,o1]){const j=top?new T.Mesh(new T.BoxGeometry(.06,2.16,WT+.04),jm):new T.Mesh(new T.BoxGeometry(WT+.04,2.16,.06),jm);j.position.set(top?c*CS+o:c*CS+WT/2,1.08,top?r*CS+WT/2:r*CS+o);scene.add(j)}
-      const hj=top?new T.Mesh(new T.BoxGeometry(DW+.12,.06,WT+.04),jm):new T.Mesh(new T.BoxGeometry(WT+.04,.06,DW+.12),jm);hj.position.set(top?c*CS+(o0+o1)/2:c*CS+WT/2,2.15,top?r*CS+WT/2:r*CS+(o0+o1)/2);scene.add(hj)}
+      const hj=top?new T.Mesh(new T.BoxGeometry(DW+.12,.1,WT+.05),jm):new T.Mesh(new T.BoxGeometry(WT+.05,.1,DW+.12),jm);hj.position.set(top?c*CS+(o0+o1)/2:c*CS+WT/2,2.13,top?r*CS+WT/2:r*CS+(o0+o1)/2);scene.add(hj)}
     else seg(0,CS,0,H)}}
 const ceil=new T.Mesh((()=>{const sh=new T.Shape();sh.moveTo(-24,-16);sh.lineTo(24,-16);sh.lineTo(24,16);sh.lineTo(-24,16);sh.lineTo(-24,-16);const ho=new T.Path();ho.moveTo(4,-7.8);ho.lineTo(12,-7.8);ho.lineTo(12,0);ho.lineTo(4,0);ho.lineTo(4,-7.8);sh.holes.push(ho);const gg=new T.ShapeGeometry(sh);const P=gg.attributes.position,uv=gg.attributes.uv;for(let k=0;k<P.count;k++)uv.setXY(k,(P.getX(k)+24)/48,(P.getY(k)+16)/32);return gg})(),L({map:ctex((g,w,h)=>{g.fillStyle='#7a756f';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle='rgba(70,60,40,'+(.06+Math.random()*.1)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,6+Math.random()*30,0,7);g.fill()}grain(g,w,h,.35)},12,8)}));ceil.rotation.x=Math.PI/2;ceil.position.set(24,H,16);scene.add(ceil);ceil.material.side=T.DoubleSide;
 
