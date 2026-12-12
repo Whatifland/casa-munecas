@@ -473,9 +473,14 @@ const KD=[
  g=>{cr(g,'#806020',6,[[70,160],[70,60],[186,60],[186,160]]);for(let i=0;i<5;i++)cr(g,'#806020',3,[[70,70+i*20],[186,70+i*20]]);cr(g,'#f0d000',5,[[128,10],[112,40],[136,40],[118,70]]);kid(g,128,95,.9,'#2060d0');txt(g,'NO',20,40)},
  g=>{const n=['L','M','S','L'];n.forEach((l,i)=>{kid(g,48+i*54,70,1.1,['#e04080','#2060d0','#8030c0','#30a040'][i]);txt(g,l,42+i*54,170,'#222')});for(let i=0;i<3;i++)cr(g,'#222',3,[[61+i*54,88],[88+i*54,88]])},
  g=>{ring(g,'#222',5,128,90,55);ring(g,'#fff8e0',0,128,90,52,1);ring(g,'#222',5,128,90,55);cr(g,'#222',5,[[128,90],[128,45]]);cr(g,'#222',4,[[128,90],[128,130]]);txt(g,'QUIERO IR A CASA',30,180,'#2050c0')}];
-const DTX=KD.map(f=>ctex((g,w,h)=>{g.fillStyle='#efe8d6';g.fillRect(0,0,w,h);f(g);g.fillStyle='rgba(230,215,170,.8)';g.fillRect(8,0,34,12);g.fillRect(w-42,0,34,12);grain(g,w,h,.08)},1,1,256,192));
+const DTX=KD.map(f=>ctex((g,w,h)=>{g.fillStyle='#efe8d6';g.fillRect(0,0,w,h);f(g);grain(g,w,h,.08)},1,1,256,192));
 const DU=[U('Dibujo','Una casa, un sol y dos niños. Está firmado: «Sophie, 7 años». Tú no recuerdas haberlo hecho.'),U('Dibujo','Una señora muy alta, negra, con ojos rojos. Debajo, con letra temblorosa: «LA SEÑORA».'),U('Dibujo','Un arcoíris y un patito amarillo. Detrás pone: «Para mamá».'),U('Dibujo','Una niña dentro de una caja con rayos. Al lado, en rojo: «NO».'),U('Dibujo','Cuatro niños de la mano: L, M, S y L. Laia, Mikey, Sophie… ¿y el otro?'),U('Dibujo','Un reloj que marca las 6. Abajo: «QUIERO IR A CASA».')];
-function pic(k,x,z,ry,y=1.45){const m=M(new T.PlaneGeometry(.42,.32),0,x,y+(Math.random()-.5)*.2,z,{mat:L({map:DTX[k]}),use:DU[k]});m.rotation.set(0,ry,(Math.random()-.5)*.14)}
+/* enmarcados en madera clara */
+const FWM=new T.MeshStandardMaterial({color:0xd8b98c,roughness:.6});
+function pic(k,x,z,ry,y=1.45){const g=new T.Group();g.position.set(x,y+(Math.random()-.5)*.12,z);g.rotation.set(0,ry,(Math.random()-.5)*.03);scene.add(g);
+  const m=new T.Mesh(new T.PlaneGeometry(.42,.32),L({map:DTX[k]}));m.position.z=.016;g.add(m);m.userData.use=DU[k];uses.push(m);
+  for(const[w,h,xx,yy]of[[.5,.04,0,.18],[.5,.04,0,-.18],[.04,.4,.23,0],[.04,.4,-.23,0]]){const f=new T.Mesh(new T.BoxGeometry(w,h,.03),FWM);f.position.set(xx,yy,.015);g.add(f);f.userData.use=DU[k];uses.push(f)}
+  const bk=new T.Mesh(new T.BoxGeometry(.46,.36,.01),FWM);bk.position.z=.005;g.add(bk)}
 {const r=BB.R,p=BB.P,n=.015;
  pic(0,7.3,r.z0+n,0,1.6);pic(4,r.x1-n,5.45,-Math.PI/2,1.95);pic(2,3.0,r.z1-n,Math.PI,1.3);pic(1,r.x0+n,6.0,Math.PI/2,1.75);
  pic(3,8.4,p.z0+n,0);pic(0,12.3,p.z0+n,0,1.4);pic(2,16.8,p.z0+n,0);pic(4,3.4,p.z1-n,Math.PI)}
@@ -681,7 +686,22 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('penguin',6.44,.7,b.z0+.2,{ry:.35,use:U('Despertador','')});
   const deskU=U('Escritorio','');
   prop('cat_desk',b.x0+.3,0,6.3,{ry:Math.PI/2,use:deskU,dr:{t:'Cajón',rows:[[.31,.53,1],[.55,.72,1],[.74,.9,1]],quiet:1,w:.235,ox:.371,oz:-.014}});cols.push([b.x0,b.x0+.6,5.62,6.98]);
-  prop('cat_laptop',b.x0+.28,.67,6.15,{ry:Math.PI/2,use:U('Ordenador','')});
+  /* portátil plateado de aluminio (sin marca), abierto, con la pantalla de bloqueo encendida */
+  {const lu=U('Ordenador','',()=>show('Ordenador','Está bloqueado. En la pantalla pone tu nombre y la hora: las 3:15… igual que el reloj de bolsillo del cajón.'));const g=grp(b.x0+.3,6.15,Math.PI/2);g.position.y=.672;
+   const AL=new T.MeshStandardMaterial({color:0xc9ccd2,metalness:.65,roughness:.32}),DK=new T.MeshStandardMaterial({color:0x1a1b1e,roughness:.5});
+   const kb=ctex((c,w,h)=>{c.fillStyle='#2a2b2f';c.fillRect(0,0,w,h);c.fillStyle='#0d0d0f';const cw=w/14;for(let r=0;r<5;r++)for(let i=0;i<14;i++){if(r===4&&i>3&&i<10){if(i===4)c.fillRect(4*cw+2,r*h/5+2,6*cw-4,h/5-4);continue}c.fillRect(i*cw+2,r*h/5+2,cw-4,h/5-4)}},1,1,256,96);
+   const sc=ctex((c,w,h)=>{const gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#3b2a5c');gr.addColorStop(.5,'#b2557e');gr.addColorStop(1,'#f0a36b');c.fillStyle=gr;c.fillRect(0,0,w,h);
+     c.fillStyle='rgba(255,255,255,.92)';c.textAlign='center';c.font='300 64px Helvetica,Arial';c.fillText('3:15',w/2,90);c.font='18px Helvetica,Arial';c.fillText('sábado, 13 de diciembre',w/2,120);
+     c.beginPath();c.arc(w/2,170,26,0,7);c.fillStyle='rgba(255,255,255,.35)';c.fill();c.fillStyle='#fff';c.font='bold 16px Helvetica,Arial';c.fillText('Sophie',w/2,222);
+     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(w/2-60,232,120,18)},1,1,384,256);
+   const base=new T.Mesh(new T.BoxGeometry(.32,.012,.22),AL);base.position.y=.006;g.add(base);
+   const kp=new T.Mesh(new T.PlaneGeometry(.27,.095),L({map:kb}));kp.rotation.x=-Math.PI/2;kp.position.set(0,.0125,-.035);g.add(kp);
+   const tp=new T.Mesh(new T.PlaneGeometry(.11,.065),new T.MeshStandardMaterial({color:0xb4b7bd,metalness:.5,roughness:.4}));tp.rotation.x=-Math.PI/2;tp.position.set(0,.0126,.062);g.add(tp);
+   const hg=new T.Group();hg.position.set(0,.012,-.108);hg.rotation.x=-.32;g.add(hg);
+   const lid=new T.Mesh(new T.BoxGeometry(.32,.21,.007),AL);lid.position.set(0,.105,-.0035);hg.add(lid);
+   const bz=new T.Mesh(new T.PlaneGeometry(.31,.2),DK);bz.position.set(0,.105,.0002);hg.add(bz);
+   const scr=new T.Mesh(new T.PlaneGeometry(.29,.18),new T.MeshBasicMaterial({map:sc}));scr.position.set(0,.107,.0005);hg.add(scr);
+   [base,kp,tp,lid,bz,scr].forEach(m=>{m.userData.use=lu;uses.push(m)})}
   {const silU=U('Silla','');const chG=prop('cat_chair',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:silU});
    /* el modelo venía sin asiento: se le pone uno acolchado del mismo color que el respaldo */
    const it=setInterval(()=>{let col=null,bk=null;chG.traverse(o=>{if(o.isMesh&&/^Cylinder020/.test(o.name))col=o;if(o.isMesh&&/^Cube094/.test(o.name))bk=o});if(!col||!bk)return;clearInterval(it);
