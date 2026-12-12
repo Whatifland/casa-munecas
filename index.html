@@ -371,6 +371,7 @@ lightSwitch(5.75,7.99,Math.PI,'R');lightSwitch(15.75,7.99,Math.PI,'N');lightSwit
 /* las puertas de Laia, Leo y Mikey: no se abren */
 function kidDoor(x,name,col,line,tint){const g=new T.Group();g.position.set(x,0,b.z1-.018);g.rotation.y=Math.PI;scene.add(g);
   const u=U('Puerta de '+name,'',()=>{noise(.08,.22,700);setTimeout(()=>noise(.08,.22,700),170);setTimeout(()=>alertMsg(line,2600),700)});
+  {const bk=new T.Mesh(new T.PlaneGeometry(1.42,2.33),L({color:0x3b2416}));bk.position.set(0,1.165,.006);g.add(bk)}
   {const sl=B(1.3,2.25,.08,0x3a2414,0,0,0,{p:g,use:u}),kn=S(.05,0xc8a04a,.5,1.05,.06,{p:g});
    if(T.GLTFLoader){sl.material.colorWrite=false;sl.material.depthWrite=false;kn.visible=false;const dg=new T.Group();dg.rotation.y=Math.PI/2;dg.scale.set(.07,2.25/24,1.25/10.96);g.add(dg);const tn=tint;PQ.push(()=>prop('door',0,0,0,{p:dg,use:u,tint:tn}));const fg=new T.Group();fg.scale.set(.53,.44,.3);g.add(fg);PQ.push(()=>{const fr=prop('dframe',0,-.02,0,{p:fg,use:u});const it=setInterval(()=>{let n=0;fr.traverse(o=>{if(o.isMesh){n++;o.material=o.material.clone();o.material.color.setHex(0x6b4426)}});if(n)clearInterval(it)},400)})}}
   const tx=ctex((c,w,h)=>{c.clearRect(0,0,w,h);c.globalAlpha=.88;c.fillStyle=col;c.font='bold 70px "Comic Sans MS","Chalkboard SE",cursive';c.textAlign='center';c.translate(w/2,h/2);c.rotate(-.07);c.fillText(name.toUpperCase(),0,24);
@@ -775,9 +776,9 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* jardín abandonado: árbol seco, columpio oxidado, fuente vacía, ángel de mármol y dedaleras (venenosas) contra el seto */
    {prop('tree2',34.3,0,14.3,{ry:.6,s:.8});cols.push([33.9,34.7,13.9,14.7]);
     prop('fountain',31.2,0,11.6,{s:.85,use:U('Fuente','',()=>show('Fuente','Está seca. En el fondo hay hojas podridas y una moneda antigua.'))});cols.push([30.35,32.05,10.75,12.45]);
-    const swG=prop('swing',30.2,0,14.75,{ry:Math.PI/2,use:U('Columpio','',()=>{creak(.08);REG.swAmp=.6;alertMsg('El columpio chirría…',1800)})});REG.swAmp=.14;
+    const swG=prop('swing',30.2,-.276,14.75,{ry:Math.PI/2,use:U('Columpio','',()=>{creak(.08);REG.swAmp=.6;alertMsg('El columpio chirría…',1800)})});REG.swAmp=.14;
     {const it=setInterval(()=>{const seats=[];swG.traverse(o=>{if(o.isMesh&&/^Cylinder00[78]/.test(o.name))seats.push(o)});if(seats.length<2)return;clearInterval(it);swG.updateMatrixWorld(true);
-      let fr=null;swG.traverse(o=>{if(o.isMesh&&/^Cylinder006/.test(o.name))fr=o});const fb=new T.Box3().setFromObject(fr),fc=fb.getCenter(new T.Vector3()),py=fb.max.y-.06;
+      let fr=null;swG.traverse(o=>{if(o.isMesh&&/^Cylinder006/.test(o.name))fr=o});const fb=new T.Box3();{fr.updateWorldMatrix(true,false);const P=fr.geometry.attributes.position,v=new T.Vector3();for(let k=0;k<P.count;k++)fb.expandByPoint(v.fromBufferAttribute(P,k).applyMatrix4(fr.matrixWorld))}const fc=fb.getCenter(new T.Vector3()),py=fb.max.y-.06;
       const tbF=m=>{m.updateWorldMatrix(true,false);const p=m.geometry.attributes.position,v=new T.Vector3(),bb=new T.Box3(),t=new T.Vector3(),b=new T.Vector3();let nt=0,nb=0;for(let k=0;k<p.count;k++)bb.expandByPoint(v.fromBufferAttribute(p,k).applyMatrix4(m.matrixWorld));for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(m.matrixWorld);if(v.y>bb.max.y-.06){t.add(v);nt++}if(v.y<bb.min.y+.06){b.add(v);nb++}}return{top:t.multiplyScalar(1/nt),bot:b.multiplyScalar(1/nb)}};
       seats.forEach((m,i)=>{const tb=tbF(m);const p0=new T.Group();p0.position.copy(tb.top);scene.add(p0);const p1=new T.Group();p0.add(p1);p0.updateMatrixWorld(true);p1.attach(m);
         /* que cuelgue recto y enganchado a la barra */
