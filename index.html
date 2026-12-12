@@ -338,7 +338,7 @@ const BOLTS={};self.BOLTS=BOLTS;
   /* pestillo de galería: «Gate Latch» (Console Art Cybernetic), teñido del color de su llave; la barra se levanta al abrirlo */
   const lg=new T.Group();lg.position.set(.16,yy-.1,.45);lg.rotation.y=Math.PI/2;mainDoor.add(lg);const tk=tints[k];PQ.push(()=>prop('latch',0,0,0,{p:lg,tint:tk,use:mdU}));
   const it=setInterval(()=>{let bar=null;lg.traverse(o=>{if(o.isMesh&&/^latch/.test(o.name))bar=o});if(!bar)return;clearInterval(it);lg.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(bar),c=bx.getCenter(new T.Vector3());
-    const p0=new T.Group();p0.position.set(c.x,c.y,bx.min.z+.03);scene.add(p0);p0.updateMatrixWorld(true);p0.attach(bar);anim.push(()=>{O.o+=(O.t-O.o)*.08;p0.rotation.x=-1.25*O.o})},600);
+    const p0=new T.Group();p0.position.set(c.x,c.y,bx.min.z+.03);scene.add(p0);p0.updateMatrixWorld(true);p0.attach(bar);anim.push(()=>{O.o+=(O.t-O.o)*.08;p0.rotation.x=-.75*O.o})},600);
   yy+=.5}}
 B(.15,.15,2.2,0x1a0e06,0,2.7,0,{p:mainDoor});
 for(const x of[6,13]){light(x,b.cz,0xffd8a8,.95,9,2.7);S(.08,0xfff0c0,x,2.8,b.cz,{emi:0xffd890})}
@@ -730,13 +730,16 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     prop('fountain',31.2,0,11.6,{s:.85,use:U('Fuente','',()=>show('Fuente','Está seca. En el fondo hay hojas podridas y una moneda antigua.'))});cols.push([30.35,32.05,10.75,12.45]);
     const swG=prop('swing',30.2,0,14.75,{ry:Math.PI/2,use:U('Columpio','',()=>{creak(.08);REG.swAmp=.6;alertMsg('El columpio chirría…',1800)})});REG.swAmp=.14;
     {const it=setInterval(()=>{const seats=[];swG.traverse(o=>{if(o.isMesh&&/^Cylinder00[78]/.test(o.name))seats.push(o)});if(seats.length<2)return;clearInterval(it);
-      seats.forEach((m,i)=>{const bx=new T.Box3().setFromObject(m),c=bx.getCenter(new T.Vector3());const p0=new T.Group();p0.position.set(c.x,bx.max.y-.02,c.z);p0.rotation.y=Math.PI/2;scene.add(p0);const p1=new T.Group();p0.add(p1);p0.updateMatrixWorld(true);p1.attach(m);
-        anim.push(t=>{p1.rotation.z=REG.swAmp*Math.sin(t*1.8+i*1.3)})});anim.push(()=>{REG.swAmp+=(.14-REG.swAmp)*.004})},600)}
+      let fr=null;swG.traverse(o=>{if(o.isMesh&&/^Cylinder006/.test(o.name))fr=o});const fb=new T.Box3().setFromObject(fr),fc=fb.getCenter(new T.Vector3()),py=fb.max.y-.06;
+      seats.forEach((m,i)=>{const bx=new T.Box3().setFromObject(m),c=bx.getCenter(new T.Vector3());const p0=new T.Group();p0.position.set(c.x,py,fc.z);scene.add(p0);const p1=new T.Group();p0.add(p1);p0.updateMatrixWorld(true);p1.attach(m);
+        /* que cuelgue recto: compensa el columpio que venía empujado en el modelo */
+        const a0=Math.atan2(c.z-fc.z,py-c.y);let base=0;for(const sg of[1,-1]){p1.rotation.x=sg*a0;p1.updateMatrixWorld(true);const c2=new T.Box3().setFromObject(m).getCenter(new T.Vector3());if(Math.abs(c2.z-fc.z)<Math.abs(c.z-fc.z)*.5){base=sg*a0;break}}
+        p1.rotation.x=base;anim.push(t=>{p1.rotation.x=base+REG.swAmp*Math.sin(t*1.8+i*1.3)})});anim.push(()=>{REG.swAmp+=(.14-REG.swAmp)*.004})},600)}
     prop('angel',35.25,0,9.2,{ry:-Math.PI/2-.3,use:U('Ángel de mármol','',()=>show('Ángel de mármol','Tiene la cara gastada. Alguien ha escrito a sus pies: «No toques las flores moradas».'))});cols.push([34.8,35.7,8.8,9.7]);
     const fxU=U('Dedalera','',()=>{if(G.over||N.st==='caught'||G.inCap)return;G.age=Math.min(99,G.age+Math.max(2,DIF().steal>>1));drawAge(G.age);$('fx').style.transition='none';$('fx').style.background='rgba(120,40,160,.55)';$('fx').style.opacity=.8;
       requestAnimationFrame(()=>{$('fx').style.transition='opacity 2s';$('fx').style.opacity=0;setTimeout(()=>$('fx').style.background='',2100)});hum(.6);alertMsg(`☠️ Es una dedalera: muy venenosa. Te mareas… ${G.age} años`,2600);if(G.age>=99)setTimeout(over,1500)});
     for(const[x,z,r]of[[28.6,9.4,0],[28.6,12.8,1],[29.4,15.6,2],[33.0,15.6,3],[35.6,12.0,4],[35.6,15.4,5]])prop('foxglove',x,0,z,{ry:r,use:fxU});
-    light(32,12,0xfff1d6,1.6,24,2.95);light(32,13,0xfff6e6,.9,14,2.9);
+    for(const[x,z]of[[30.2,12.2],[33.8,12.2],[30.2,15],[33.8,15]]){const l=light(x,z,0xfff3dc,1.1,4.6,2.95);l.userData.noFlick=1}
     {const sk=prop('sky',32,-18.8,12,{});const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
    /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
    {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32,.93,.03),pm);a.position.set(31.34,.465,6.875);scene.add(a);}
@@ -1131,7 +1134,7 @@ const VOX=[];function loadVox(){if(!ac||VOX.length)return;VOX.length=2;['audio/l
 let voxBusy=0;function voice(i){if(!ac||!NG.visible)return;const buf=VOX[i]||VOX[0]||VOX[1];if(!buf||performance.now()<voxBusy)return;voxBusy=performance.now()+buf.duration*1000+400;
   const{d,pan,occ}=nSpace(),v=Math.max(.12,1-d/18)*(occ?.6:1),out=sOut(pan,occ),s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=.94+Math.random()*.08;g.gain.value=1.6*v;s.connect(g);g.connect(out);s.start()}
 let flickOn=false;function flick(d){const near=NG.visible&&d<10;if(!near){if(flickOn){flickOn=false;for(const l of LIGHTS)l.intensity=l.userData.base}return}flickOn=true;const p=(1-d/10)*.35;
-  for(const l of LIGHTS){if(l.position.distanceToSquared(cam.position)>200)continue;if(Math.random()<p)l.intensity=l.userData.base*(.05+Math.random()*.3);else if(Math.random()<.5)l.intensity=l.userData.base}
+  for(const l of LIGHTS){if(l.userData.noFlick||l.position.distanceToSquared(cam.position)>200)continue;if(Math.random()<p)l.intensity=l.userData.base*(.05+Math.random()*.3);else if(Math.random()<.5)l.intensity=l.userData.base}
   if(Math.random()<p*.15)tone(118,.06,'square',.012)}
 function upstairs(){if(!ac||!started||G.over||gp||NG.visible)return;const pan=Math.random()*1.4-.7,n=4+Math.floor(Math.random()*4);for(let i=0;i<n;i++)setTimeout(()=>{if(!ac)return;const out=sOut(pan,true),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(38,t+.14);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(out);o.start(t);o.stop(t+.25)},i*(560+Math.random()*120));if(Math.random()<.5)setTimeout(()=>creak(.05),n*600)}
 function heart(){tone(52,.18,'sine',.28);setTimeout(()=>tone(46,.2,'sine',.22),220)}
