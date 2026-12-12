@@ -365,7 +365,7 @@ B(.15,.15,2.2,0x1a0e06,0,2.7,0,{p:mainDoor});
 for(const x of[6,13]){light(x,b.cz,0xffd8a8,.95,9,2.7);S(.08,0xfff0c0,x,2.8,b.cz,{emi:0xffd890})}
 /* interruptores: cada habitación enciende y apaga sus luces */
 const LOFF={};self.LOFF=LOFF;function roomLights(rm,on){LOFF[rm]=!on;for(const l of LIGHTS){const c=Math.floor(l.position.x/CS),r=Math.floor(l.position.z/CS);if(fl(c,r)!==rm)continue;if(l.userData.b0===undefined)l.userData.b0=l.userData.base;l.userData.base=on?l.userData.b0:0;l.intensity=l.userData.base}if(rm==='C'&&typeof KSL!=='undefined')KSL.visible=on}
-function lightSwitch(x,z,ry,rm){const g=new T.Group();g.position.set(x,1.2,z);g.rotation.y=ry;scene.add(g);let lev;const u=U('Interruptor','',()=>{const on=!!LOFF[rm];roomLights(rm,on);lev.rotation.x=on?-.4:.4;click()});
+function lightSwitch(x,z,ry,rm){const g=new T.Group();g.position.set(x,1.2,z);g.rotation.y=ry;scene.add(g);let lev;const u=U('Interruptor','',()=>{const on=!!LOFF[rm];roomLights(rm,on);lev.rotation.x=on?-.4:.4;click();try{nLight(x+Math.sin(ry)*.7,z+Math.cos(ry)*.7,rm)}catch(e){}});
   const pl=new T.Mesh(new T.BoxGeometry(.085,.125,.014),L({color:0xf2ede4}));pl.userData.use=u;uses.push(pl);g.add(pl);lev=new T.Mesh(new T.BoxGeometry(.022,.05,.022),L({color:0xd8d2c8}));lev.position.z=.016;lev.rotation.x=-.4;lev.userData.use=u;uses.push(lev);g.add(lev)}
 lightSwitch(5.75,7.99,Math.PI,'R');lightSwitch(15.75,7.99,Math.PI,'N');lightSwitch(22.21,6.2,Math.PI/2,'C');lightSwitch(4.3,8.21,0,'P');lightSwitch(18.21,11.8,Math.PI/2,'V');
 /* las puertas de Laia, Leo y Mikey: no se abren */
@@ -1036,6 +1036,12 @@ function stepN(sp,dt){if(!N.path.length)return true;const[c,r]=N.path[0],tx=(c+.
 function canSee(rr){if(hidden||!NG.visible)return false;const dx=P.x-N.x,dz=P.z-N.z,d=Math.hypot(dx,dz),range=(rr||(flash.visible?9:5.5))*DIF().see;if(d>range)return false;
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
   for(let s=.3;s<d;s+=.3){const px=N.x+dx/d*s,pz=N.z+dz/d*s,[c,r]=cellOf(px,pz),ch=at(c,r);if(wallPt(px,pz))return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true}
+/* la abuela reacciona a las luces: en su sala se despierta; en otra habitación se levanta a mirar */
+function nLight(x,z,rm){if(G.over||N.st==='caught'||G.inCap||!NG.visible)return;
+  if(N.st==='sit'){const[sc,sr]=cellOf(SEAT.x,SEAT.z);if(fl(sc,sr)===rm){N.look=1.2;N.ldir=Math.sin(Math.atan2(x-N.x,z-N.z)-SEAT.face)>0?1:-1;setTimeout(wake,450);return}
+    setTimeout(()=>{if(N.st!=='sit')return;N.st='inv';N.ix=x;N.iz=z;N.iw=0;N.path=[];creak(.12);voice(1)},900);return}
+  if(N.st==='chase'){if(!canSee()){N.lx=x;N.lz=z;N.rp=0}return}
+  N.st='inv';N.ix=x;N.iz=z;N.iw=0;N.path=[]}
 function wake(){if(N.st!=='sit')return;N.st='chase';N.lost=0;N.lx=P.x;N.lz=P.z;sting();setTimeout(()=>voice(0),350);N.vt=5+Math.random()*3;$('red').classList.add('on');track('niebla-despierta',true)}
 function animSit(dt,t,sw){if(!NBn.hips)return;NBn.hips.position.y=.5;NBn.hips.rotation.set(0,0,0);NBn.thighL.rotation.x=NBn.thighR.rotation.x=-1.45;NBn.shinL.rotation.x=NBn.shinR.rotation.x=1.45;
   NBn.spine.rotation.x=-.05;NBn.chest.rotation.set(-.05,sw*.25,0);NBn.armL.rotation.set(-.6,0,-.12);NBn.armR.rotation.set(-.6,0,.12);NBn.foreL.rotation.x=-.75;NBn.foreR.rotation.x=-.75;
@@ -1057,6 +1063,8 @@ function nUpdate(dt,t){
     if(see&&d<.75)return caught();
     if(N.lost>3.5){N.st='back';N.path=[];$('red').classList.remove('on')}}
   else if(N.st==='back'){if(!N.path.length){const[c,r]=cellOf(SEAT.x,SEAT.z);goTo(c,r)}if(stepN(1.3*DIF().sp,dt)){if(Math.hypot(N.x-SEAT.x,N.z-SEAT.z)<1.3){N.st='sit';N.lt=6}else N.path=[]}}
+  else if(N.st==='inv'){if(N.iw>0){N.iw-=dt;N.face+=dt*1.3*(N.ldir||1);if(N.iw<=0){N.st='back';N.path=[]}}
+    else{if(!N.path.length){const[c,r]=cellOf(N.ix,N.iz);goTo(c,r);if(!N.path.length){N.iw=3.2;N.ldir=Math.random()<.5?-1:1}}else if(stepN(1.7*DIF().sp,dt)){N.iw=3.2;N.ldir=Math.random()<.5?-1:1}}}
   else{N.st='back';N.path=[]}
   NG.visible=true;NG.position.set(N.x,0,N.z);NG.rotation.y=N.face;animN(dt,t,N.path.length>0||N.st==='chase',N.st==='chase',d);
   N.ft+=dt*(N.st==='chase'?2:1);if(N.ft>.62){N.ft=0;const v=Math.pow(Math.max(0,1-d/20),1.2);if(v>0)nStep(v*(N.st==='chase'?1.25:1))}
