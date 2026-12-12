@@ -703,6 +703,12 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('rubber_duck_toy',5.2,0,4.75,{ry:2.2,use:U('Patito','')});
   b=BB.P;prop('vintage_grandfather_clock_01',9.8,0,b.z0+.2,{use:clockU});
   prop('fire_alarm',12.2,2.05,b.z0+.01,{use:U('Alarma','')});
+  /* la foto de Chicago 1893 (Tesla y la chica), enmarcada en la pared del pasillo */
+  {const fu=U('Foto de 1893','',()=>{const fv=!G.fotoV;G.fotoV=true;(fv?cb=>playClip('video/tesla.mp4',cb):cb=>cb())(()=>{show('Foto antigua','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})});
+   const fg=new T.Group();fg.position.set(7.4,1.55,8.11);scene.add(fg);const fm=new T.MeshStandardMaterial({color:0x4a2c14,roughness:.55,metalness:.15});
+   const ft=new T.TextureLoader().load('img/foto1893.jpg');const ph=new T.Mesh(new T.PlaneGeometry(.8,.6),new T.MeshLambertMaterial({map:ft,emissive:0x222222}));ph.position.z=.031;fg.add(ph);ph.userData.use=fu;uses.push(ph);
+   const pp=new T.Mesh(new T.BoxGeometry(.92,.72,.02),new T.MeshLambertMaterial({color:0xe8dcc0}));pp.position.z=.02;fg.add(pp);pp.userData.use=fu;uses.push(pp);
+   for(const[w,h,x,y]of[[1.04,.07,0,.395],[1.04,.07,0,-.395],[.07,.86,.485,0],[.07,.86,-.485,0]]){const m=new T.Mesh(new T.BoxGeometry(w,h,.05),fm);m.position.set(x,y,.025);fg.add(m);m.userData.use=fu;uses.push(m)}}
   prop('fancy_picture_frame_01',4.2,1.75,b.z1-.01,{ry:Math.PI,use:U('Cuadro','')});
   prop('WoodenTable_02',b.x1-.6,0,b.z1-.4,{col:1});prop('rubber_duck_toy',b.x1-.6,.42,b.z1-.4,{s:.6,ry:1,use:U('Patito','')});
   b=BB.N;
