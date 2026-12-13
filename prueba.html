@@ -151,6 +151,19 @@ BB.P.z0=8.2;BB.P.cz=(BB.P.z0+BB.P.z1)/2;
 /* game state */
 let EASY=(()=>{try{const v=localStorage.getItem('casaMunecas.easy');return v===null?true:v==='1'}catch(e){return true}})();const DIF=()=>EASY?{sp:.72,steal:6,see:.78,away:1.5}:{sp:1,steal:12,see:1,away:1};
 const G={age:9,cap:0,laton:false,corona:false,hierro:false,oxid:false,lk:{c:false,h:false,o:false},doll:false,over:false,play:0,caps:0,caught:0};const REG={};
+/* ===== Reparto aleatorio: en cada partida nueva las llaves, herramientas y el papel con la clave cambian de sitio ===== */
+const LAY=(()=>{{const m=location.search.match(/[?&]semilla=(\d+)/);if(m)return+m[1]}let sv=null;try{sv=JSON.parse(localStorage.getItem('casaMunecas.v2')||'null')}catch(e){}if(sv&&sv.v===1)return sv.seed||0;return 1+Math.floor(Math.random()*999999999)})();G.seed=LAY;
+const lhash=k=>{let h=LAY^0x9e3779b9;for(const c of k)h=Math.imul(h^c.charCodeAt(0),0x01000193)>>>0;h^=h>>>15;h=Math.imul(h,0x2c1b3c6d)>>>0;return(h^h>>>12)>>>0};
+const LPICK=(k,n)=>LAY?lhash(k)%n:0;
+const SAFECODE=LAY?(()=>{let c=1000+lhash('codigo')%9000;if(c===1893)c=1894;return String(c)})():'1893';
+const SP={
+ ludo:[{d:'dentro de la caja de juguetes'},{x:2.32,y:.675,z:6.65,r:.8,d:'encima del escritorio'},{x:7.62,y:.825,z:3.35,r:2.1,d:'encima de la cómoda'},{x:5.15,y:.02,z:4.3,r:1.3,d:'en el suelo, a los pies de la cama'}],
+ laton:[{x:16.32,y:.43,z:4.82,r:.9,d:'en la mesita junto a su mecedora'},{x:12.35,y:.535,z:5.7,r:2.2,d:'en la mesa baja del salón'},{x:11.3,y:.02,z:4.2,r:.4,d:'en el suelo, delante del sillón'}],
+ palanca:[{x:6.4,y:.02,z:17.15,r:.5,d:'en el suelo, entre las cajas militares'},{x:14.1,y:.905,z:16.45,r:1.5,d:'encima del banco de trabajo'},{x:3.5,y:.02,z:20.4,r:2.4,d:'en el suelo, junto a las cajas del fondo'}],
+ paleta:[{x:31.45,y:.955,z:4.75,r:2.2,d:'en la encimera de la cocina'},{x:31.5,y:.46,z:2.6,r:.6,d:'encima de la caja de madera del rincón de la cocina'},{x:34.1,y:.03,z:9.9,r:1.1,d:'en el jardín, junto a la estatua del ángel'}],
+ tierra:[{x:30.9,z:15.35,d:'bajo el columpio'},{x:34.3,z:12.7,d:'cerca de las dedaleras del fondo'},{x:29.9,z:10.3,d:'junto a la entrada del jardín'}],
+ papel:[{x:12.72,y:.535,z:5.5,r:.3,room:'el salón',d:'en la mesa baja, junto al álbum'},{x:15.0,y:.905,z:16.45,r:.2,room:'el sótano',d:'en el banco de trabajo'},{x:2.3,y:.675,z:6.1,r:1.9,room:'tu cuarto',d:'en el escritorio'},{x:31.45,y:.955,z:5.45,r:.5,room:'la cocina',d:'en la encimera, junto a la puerta de la escalera'},{x:18.6,y:.02,z:5.9,r:2.6,room:'el salón',d:'en el suelo, cerca de la puerta de la cocina'}]};
+const SPAT=k=>SP[k][LPICK(k,SP[k].length)];
 /* estadísticas anónimas (GoatCounter: sin cookies ni datos personales) */
 const GC='casamunecas';const TRK={};function track(ev,once){try{if(once){if(TRK[ev])return;TRK[ev]=1}if(!/github\.io$/.test(location.hostname))return;new Image().src='https://'+GC+'.goatcounter.com/count?p='+encodeURIComponent('/juego/'+ev)+'&t='+encodeURIComponent(ev)+'&e=true&rnd='+Math.random()}catch(e){}}
 /* finales y logros (se guardan en este aparato) */
@@ -256,7 +269,9 @@ const dollU=U('Muñeca','',()=>{dollHead.rotation.y=-Math.PI/2});
 const dollHead=new T.Group();dollHead.position.set(3.8,.77,b.z0+.2);dollHead.rotation.y=Math.PI;scene.add(dollHead);
 const watcher=new T.Group();watcher.position.set(2.7,1.52,b.z0+.2);scene.add(watcher);
 const cap1=capsule(0,-9,0);cap1.visible=false;
-const toyU=U('Caja de juguetes','',()=>{if(!G.ludo){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
+const toyU=U('Caja de juguetes','',()=>{if(!G.ludo&&!SPAT('ludo').x){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
+if(SPAT('ludo').x){const q=SPAT('ludo'),lg=new T.Group();lg.position.set(q.x,q.y,q.z);lg.rotation.set(-Math.PI/2,0,q.r);scene.add(lg);
+  const lu=U('Llave','',()=>{if(G.ludo)return;G.ludo=true;lg.visible=false;creak(.03);inv();track('llave-hierro',true);goal('sal de tu cuarto');keyFX('ludo')});prop('llave',0,0,0,{s:.2,p:lg,use:lu,solid:KEYTINT.ludo});anim.push(()=>{if(G.ludo)lg.visible=false})}
 function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,solid:KEYTINT.ludo});setTimeout(()=>{k.visible=false},1600)}
 const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
@@ -345,7 +360,12 @@ windowAt(19.5,b.z0+.03,0);
 const pTex=ctex((g,w,h)=>{g.fillStyle='#2a1a12';g.fillRect(0,0,w,h);g.fillStyle='#1a2a30';g.fillRect(16,16,w-32,h-32);g.fillStyle='#0c0c10';g.beginPath();g.ellipse(w/2,h*.85,70,60,0,Math.PI,0);g.fill();g.fillStyle='#c8a890';g.beginPath();g.ellipse(w/2,h*.42,34,44,0,0,7);g.fill();g.strokeStyle='#e8e0d0';g.lineWidth=4;for(let i=0;i<16;i++){g.beginPath();g.moveTo(w/2-30+Math.random()*60,h*.3+Math.random()*60);g.lineTo(w/2-30+Math.random()*60,h*.3+Math.random()*60);g.stroke()}grain(g,w,h,.2)},1,1,128,160);
 M(new T.PlaneGeometry(.8,1),0,b.x1-.02,1.7,4.4,{mat:L({map:pTex}),use:U('Retrato','')}).rotation.y=-Math.PI/2;
 /* la llave del sótano, en la mesita junto a la mecedora */
-const KL=new T.Group();KL.position.set(16.32,.43,4.82);KL.rotation.set(-Math.PI/2,0,.9);scene.add(KL);REG.klG=KL;
+const KL=new T.Group();{const q=SPAT('laton');KL.position.set(q.x,q.y,q.z);KL.rotation.set(-Math.PI/2,0,q.r)}scene.add(KL);REG.klG=KL;
+/* el papel con la clave de la caja fuerte (cambia de sitio y de número en cada partida) */
+{const q=SPAT('papel');const cv=document.createElement('canvas');cv.width=256;cv.height=176;const c=cv.getContext('2d');c.fillStyle='#efe6cf';c.fillRect(0,0,256,176);c.fillStyle='rgba(120,90,40,.22)';for(let i=0;i<5;i++)c.fillRect(0,36+i*28,256,2);
+ c.fillStyle='#2a2238';c.font='italic 36px Georgia,serif';c.fillText('Clave:',20,66);c.font='bold 64px Georgia,serif';c.fillText(SAFECODE,36,146);const tx=new T.CanvasTexture(cv);
+ const pm=new T.Mesh(new T.PlaneGeometry(.2,.138),new T.MeshLambertMaterial({map:tx,side:T.DoubleSide,emissive:0x1c1a14}));pm.rotation.set(-Math.PI/2,0,q.r);pm.position.set(q.x,q.y+.004,q.z);scene.add(pm);
+ const pu=U('Papel','',()=>{G.paper=true;creak(.02);show('Un papel arrugado','Escrito a mano, con letra temblorosa:  «Clave: '+SAFECODE+'»')});pm.userData.use=pu;uses.push(pm)}
 const klU=U('Llave','',()=>{if(G.laton)return;G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');(keyFX('laton'),0)&&alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
 {const kl=new T.PointLight(0xffd890,.4,1.2,2);kl.position.set(16.32,.6,4.82);scene.add(kl);anim.push(t=>{kl.intensity=KL.visible?(.15+Math.max(0,Math.sin(t*2.3))*.4):0})}
 const PQ=[];
@@ -779,19 +799,19 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    for(const[a,b2,c,d]of[[22.3,28.95,2.0,3.2],[22.2,23.8,3.1,6.7],[30.68,32,4.25,6.9],[30.9,31.5,3.7,4.3],[25.55,27.69,5.58,6.64]])cols.push([KWx(a),KWx(b2),KWz(c),KWz(d)]);
    /* patas de la mesa */
    const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(KWx(x),.405,KWz(z));scene.add(l)}
-   {const kg=new T.Group();kg.position.set(30.9,.03,15.35);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid||!G.dug)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
+   {const kg=new T.Group();kg.position.set(SPAT('tierra').x,.03,SPAT('tierra').z);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid||!G.dug)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
     prop('llave',0,0,0,{s:.2,p:kg,solid:KEYTINT.oxid,use:ku});REG.oxidK=kg;anim.push(()=>{kg.visible=!G.oxid&&!!G.dug})
     /* la llave oxidada está enterrada: hace falta la paleta del jardín (está en la cocina) */
-    const md=new T.Group();md.position.set(30.9,0,15.35);md.rotation.y=.7;scene.add(md);REG.mound=md;let dg=0;
+    const md=new T.Group();md.position.set(SPAT('tierra').x,0,SPAT('tierra').z);md.rotation.y=.7;scene.add(md);REG.mound=md;let dg=0;
     const mu=U('Tierra removida','',()=>{if(G.dug)return;if(!G.paleta){noise(.15,.12,260);alertMsg('Alguien ha enterrado algo aquí… con las manos no puedes cavar',2800);return}
       G.dug=true;G.palaU=true;inv();for(let i=0;i<4;i++)setTimeout(()=>noise(.22,.28,300+i*40),i*260);setTimeout(()=>alertMsg('🌱 Cavas con la paleta… ¡hay una llave enterrada!',2400),900)});
     prop('tierra',0,0,0,{p:md,use:mu});anim.push((t,dt)=>{const k=(G.dug||G.oxid)?.18:1;md.scale.y+=(k-md.scale.y)*.06})}
    /* la palanca, en el sótano entre las cajas militares */
-   {const pg=new T.Group();pg.position.set(6.4,.02,17.15);pg.rotation.y=.5;scene.add(pg);
+   {const pg=new T.Group();{const q=SPAT('palanca');pg.position.set(q.x,q.y,q.z);pg.rotation.y=q.r}scene.add(pg);
     const pu=U('Palanca','',()=>{if(G.palanca)return;G.palanca=true;pg.visible=false;creak(.03);track('palanca',true);inv();itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(.3,0,Math.PI/2);g.add(k);prop('palanca',0,0,0,{s:.35,p:k});return g},'palanca',null,0xc8d0d8);alertMsg('🔧 Una palanca de hierro. Sirve para abrir cosas atascadas',2600)});
     prop('palanca',0,0,0,{p:pg,use:pu});anim.push(()=>{if(G.palanca)pg.visible=false})}
    /* la paleta de jardín, en la encimera de la cocina */
-   {const tg=new T.Group();tg.position.set(31.45,.955,4.75);tg.rotation.set(-Math.PI/2,0,2.2);scene.add(tg);
+   {const tg=new T.Group();{const q=SPAT('paleta');tg.position.set(q.x,q.y,q.z);tg.rotation.set(-Math.PI/2,0,q.r)}scene.add(tg);
     const tu=U('Paleta de jardín','',()=>{if(G.paleta)return;G.paleta=true;tg.visible=false;creak(.03);track('paleta',true);inv();itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(0,0,Math.PI/2.4);g.add(k);prop('paleta',0,-.12,0,{s:.7,p:k});return g},'paleta',null,0xd8c8a0);alertMsg('🌱 Una paleta de jardín. Sirve para cavar',2400)});
     prop('paleta',0,0,0,{p:tg,use:tu});anim.push(()=>{if(G.paleta)tg.visible=false})}
    /* jardín abandonado: árbol seco, columpio oxidado, fuente vacía, ángel de mármol y dedaleras (venenosas) contra el seto */
@@ -827,7 +847,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    {const g=grp(21.328,14.148,0);g.scale.set(.92,.92,-.92);prop('bed_room',0,0,0,{p:g,use:U('Dormitorio de la señora','')});
     cols.push([21.82,23.84,12.95,15.8],[20.68,21.76,15.0,15.8],[24.0,24.48,15.1,15.8],[24.59,25.95,14.72,15.8],[18.2,19.12,12.63,15.8],[18.2,19.05,11.96,12.45],[19.95,22.64,10.0,10.76],[25.48,26,10.0,12.65]);
     light(22.4,13.2,0xffc890,.85,10,2.5);
-    {const fb=B(.6,.7,.7,0x000000,25.7,0,12.95,{use:U('Cuadros viejos','Son marcos antiguos apoyados contra la pared, llenos de polvo. En uno, casi borrado, se adivina una niña con un vestido de otra época. Detrás alguien escribió a lápiz: «1893».')});fb.visible=false}
+    {const fb=B(.6,.7,.7,0x000000,25.7,0,12.95,{use:U('Cuadros viejos','Son marcos antiguos apoyados contra la pared, llenos de polvo. En uno, casi borrado, se adivina una niña con un vestido de otra época. Detrás alguien escribió a lápiz: «Chicago, 1893».')});fb.visible=false}
     /* puertas y cajones de verdad: se recortan del propio modelo (con su talla) y se cuelgan de una bisagra */
     const FURN=[
      {t:'Armario',ax:'x',f:19.12,sg:1,a0:14.13,a1:14.845,y0:.1,y1:2.5,k:'door',h:'a0'},{t:'Armario',ax:'x',f:19.12,sg:1,a0:14.845,a1:15.56,y0:.1,y1:2.5,k:'door',h:'a1'},
@@ -1190,7 +1210,7 @@ $('digits').querySelectorAll('button').forEach(b2=>b2.onclick=()=>{const i=+b2.d
 function openPad(){padOpen=true;$('pad').classList.add('on');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}
 function closePad(){padOpen=false;$('pad').classList.remove('on')}
 $('pout').onclick=closePad;
-$('ptry').onclick=()=>{if(code.join('')==='1893'){closePad();G.corona=true;inv();if(self.SAFE)SAFE.t=1;goal(G.hierro&&G.oxid?'¡corre a la puerta principal!':'busca las otras llaves de la puerta principal');zap();(keyFX('corona'),0)&&alertMsg('👑 Llave de la corona',2200)}
+$('ptry').onclick=()=>{if(code.join('')===SAFECODE){closePad();G.corona=true;inv();if(self.SAFE)SAFE.t=1;goal(G.hierro&&G.oxid?'¡corre a la puerta principal!':'busca las otras llaves de la puerta principal');zap();(keyFX('corona'),0)&&alertMsg('👑 Llave de la corona',2200)}
   else{const p=$('pad');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');creak(.15)}};
 
 /* interaction */
@@ -1324,12 +1344,12 @@ if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
 const SAVEK='casaMunecas.v2';
 function stage(){const dl=doorAt(2,4),dd=doorAt(16,3);if(dl&&dl.lock)return 0;if(G.corona)return(G.hierro&&G.oxid)?4:5;if(!G.laton)return 1;if(dd&&dd.lock)return 2;return 3}
 const HINTS=[
- ['La llave está en tu cuarto. Abre cosas.','Mira en la caja de juguetes, junto a la puerta.'],
- ['La señora Niebla está en el salón. Pasa sin que te vea.','La llave del sótano está en la mesita, al lado de su mecedora. Acércate por detrás, sin correr.'],
+ ['La llave está en tu cuarto. Abre cosas.','La llave está '+SPAT('ludo').d+'.'],
+ ['La señora Niebla está en el salón. Pasa sin que te vea.','La llave del sótano está en el salón, '+SPAT('laton').d+'. Acércate sin correr.'],
  ['La puerta del sótano está en la cocina.','Cruza el salón hasta la cocina. La puerta del sótano está al fondo a la derecha.'],
- ['En el sótano hay una caja fuerte. Pide un año.','El año está en el álbum de fotos del salón.','La combinación es 1893.'],
+ (LAY?['En el sótano hay una caja fuerte. Necesitas su clave.','La clave está apuntada en un papel, en '+SPAT('papel').room+'.','El papel está '+SPAT('papel').d+'.']:['En el sótano hay una caja fuerte. Pide un año.','El año está en el álbum de fotos del salón.','La combinación es 1893.']),
  ['¡Corre a la puerta principal!','Está al final del pasillo, a la izquierda.'],
- ['La puerta principal tiene tres cerrojos: te faltan llaves.','La llave de hierro está en un cajón atascado del dormitorio de la señora. Busca una palanca en el sótano.','La llave oxidada está enterrada en el jardín. Hay una paleta de jardín en la cocina.']];
+ ['La puerta principal tiene tres cerrojos: te faltan llaves.','La llave de hierro está en un cajón atascado del dormitorio de la señora. Necesitas una palanca: está en el sótano, '+SPAT('palanca').d+'.','La llave oxidada está enterrada en el jardín, '+SPAT('tierra').d+'. Para cavar, busca la paleta: está '+SPAT('paleta').d+'.']];
 let hintS=-1,hintL=0,stageT=0,nudged=-1;
 function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> usa la antimateria en la cápsula derecha del sótano.';
   if(G.age>9)return ' <b>Años:</b> busca antimateria en cajas y maletas.';
@@ -1337,7 +1357,7 @@ function extraHint(){if(G.age>9&&G.cap>0)return ' <b>Años:</b> usa la antimater
 REG.hint=()=>{const st=stage();if(st!==hintS){hintS=st;hintL=0}const h=HINTS[st];$('hintT').innerHTML='<b>Pista:</b> '+h[hintL]+extraHint();$('hintB').style.display=hintL<h.length-1?'':'none'};
 REG.moreHint=()=>{track('pista-etapa-'+stage()+'-'+(hintL+1),true);const st=stage();if(st!==hintS){hintS=st;hintL=0}else hintL=Math.min(HINTS[st].length-1,hintL+1);REG.hint()};
 let lastSt=-1;setInterval(()=>{if(!started||G.over||gp)return;const st=stage();if(st!==lastSt){lastSt=st;stageT=0;track('etapa-'+st,true);return}stageT+=5;if(stageT>=180&&nudged!==st){nudged=st;alertMsg(touch?'¿Atascada? Toca tu foto para ver una pista':'¿Atascada? Pulsa H para ver una pista',4500)}},5000);
-function saveGame(){if(!started||G.over)return;try{const dd=doorAt(16,3);const sv={v:1,ludo:!!G.ludo,torch:!!G.torch,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,hierro:!!G.hierro,oxid:!!G.oxid,palanca:!!G.palanca,paleta:!!G.paleta,palU:!!G.palU,palaU:!!G.palaU,dug:!!G.dug,lk:G.lk,doll:G.doll,bobina:!!G.bobina,
+function saveGame(){if(!started||G.over)return;try{const dd=doorAt(16,3);const sv={v:1,ludo:!!G.ludo,torch:!!G.torch,easy:EASY,t:Date.now(),play:G.play,caps:G.caps,caught:G.caught,age:G.age,cap:G.cap,laton:G.laton,corona:G.corona,seed:G.seed,hierro:!!G.hierro,oxid:!!G.oxid,palanca:!!G.palanca,paleta:!!G.paleta,palU:!!G.palU,palaU:!!G.palaU,dug:!!G.dug,lk:G.lk,doll:G.doll,bobina:!!G.bobina,
   caps:[0,0,0],ch:CH.map(c=>c.k+(c.op?'!':'')),desp:!!(dd&&!dd.lock),doors:doors.map(d=>d.open),goal:$('goal').textContent,
   pos:G.inCap?(REG.lastPos||null):[P.x,P.z,P.yaw]};if(!G.inCap)REG.lastPos=[P.x,P.z,P.yaw];localStorage.setItem(SAVEK,JSON.stringify(sv))}catch(e){}}
 setInterval(saveGame,10000);addEventListener('pagehide',()=>{saveGame();if(started&&!G.over)track('sale-etapa-'+stage()+'-min-'+Math.ceil(G.play/60),true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
