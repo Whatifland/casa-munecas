@@ -271,7 +271,7 @@ const watcher=new T.Group();watcher.position.set(2.7,1.52,b.z0+.2);scene.add(wat
 const cap1=capsule(0,-9,0);cap1.visible=false;
 const toyU=U('Caja de juguetes','',()=>{if(!G.ludo&&!SPAT('ludo').x){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
 if(SPAT('ludo').x){const q=SPAT('ludo'),lg=new T.Group();lg.position.set(q.x,q.y,q.z);lg.rotation.set(-Math.PI/2,0,q.r);scene.add(lg);
-  const lu=U('Llave','',()=>{if(G.ludo)return;G.ludo=true;lg.visible=false;creak(.03);inv();track('llave-hierro',true);goal('sal de tu cuarto');keyFX('ludo')});prop('llave',0,0,0,{s:.2,p:lg,use:lu,solid:KEYTINT.ludo});anim.push(()=>{if(G.ludo)lg.visible=false})}
+  const lu=U('Llave','',()=>{if(G.ludo)return;G.ludo=true;lg.visible=false;creak(.03);inv();track('llave-hierro',true);goal('sal de tu cuarto');keyFX('ludo')});setTimeout(()=>prop('llave',0,0,0,{s:.2,p:lg,use:lu,solid:KEYTINT.ludo}),0);anim.push(()=>{if(G.ludo)lg.visible=false})}
 function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,solid:KEYTINT.ludo});setTimeout(()=>{k.visible=false},1600)}
 const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
