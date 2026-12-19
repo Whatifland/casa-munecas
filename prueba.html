@@ -367,7 +367,7 @@ const KL=new T.Group();{const q=SPAT('laton');KL.position.set(q.x,q.y,q.z);KL.ro
  c.fillStyle='#2a2238';c.font='italic 36px Georgia,serif';c.fillText('Clave:',20,66);c.font='bold 64px Georgia,serif';c.fillText(SAFECODE,36,146);const tx=new T.CanvasTexture(cv);
  const pm=new T.Mesh(new T.PlaneGeometry(.2,.138),new T.MeshLambertMaterial({map:tx,side:T.DoubleSide,emissive:0x1c1a14}));pm.rotation.set(-Math.PI/2,0,q.r);pm.position.set(q.x,q.y+.004,q.z);scene.add(pm);
  const pu=U('Papel','',()=>{G.paper=true;creak(.02);show('Un papel arrugado','Escrito a mano, con letra temblorosa:  «Clave: '+SAFECODE+'»')});pm.userData.use=pu;uses.push(pm)}
-const klU=U('Llave','',()=>{if(G.laton)return;G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');(keyFX('laton'),0)&&alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
+const klU=U('Llave','',()=>{if(G.laton)return;{const dd=doorAt(16,3);if(dd&&!dd.lock){G.laton=true;KL.visible=false;creak(.03);return alertMsg('🗝️ Es la llave del sótano… ¡pero esa puerta ya está abierta!',2600)}}G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');(keyFX('laton'),0)&&alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
 {const kl=new T.PointLight(0xffd890,.4,1.2,2);kl.position.set(16.32,.6,4.82);scene.add(kl);anim.push(t=>{kl.intensity=KL.visible?(.15+Math.max(0,Math.sin(t*2.3))*.4):0})}
 /* la llave del cuarto de Laia (cambia de sitio en cada partida) */
 const KLA=new T.Group();{const q=SPAT('laiak');KLA.position.set(q.x,q.y,q.z);KLA.rotation.set(-Math.PI/2,0,q.r);scene.add(KLA);REG.klaG=KLA;setTimeout(()=>prop('llave',0,0,0,{p:KLA,s:.22,solid:0xff6fb0,use:U('Llave rosa','',()=>{if(G.laiaK)return;G.laiaK=true;KLA.visible=false;inv();track('llave-laia',true);keyFX('laia');alertMsg('🗝️ Llave del cuarto de Laia',2000);creak(.03)})}),0);
@@ -946,7 +946,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    ['wooden_crate_01',14.6,11.72,Math.PI,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
-   ['old_military_crate',5.0,16.6,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.4,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.0,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
+   ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.0,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
     const c=chestSpot(t,'');c.lid={};prop(n,x,0,z,{ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined});cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   /* vasos de leche: si los bebes te quedas dormida y despiertas en la máquina */
@@ -1462,7 +1462,7 @@ function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(2,4);if(G.ludo&&d
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
 function setDif(e){EASY=e;document.body.classList.toggle('nrm',!e);try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
 document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
-if(location.hash==='#dbg')window.__dbg={LA,LAA,laiaFree,laiaCall,laiaTaken,say,NG,NA,nPlay,NT,nextTask,nNoise,NOISY,get NMX(){return NMX},get NROOT(){return NROOT},DRW,P,cam,drawerUse,BB,baulU,cols,doors,G,CH,scene,N,SEAT,get target(){return target}};
+if(location.hash==='#dbg')window.__dbg={hide:u=>hide(u||armU),unhide,get hidden(){return hidden},LA,LAA,laiaFree,laiaCall,laiaTaken,say,NG,NA,nPlay,NT,nextTask,nNoise,NOISY,get NMX(){return NMX},get NROOT(){return NROOT},DRW,P,cam,drawerUse,BB,baulU,cols,doors,G,CH,scene,N,SEAT,get target(){return target}};
 {const rs=recSummary();if(rs.f||rs.l){const e=document.createElement('p');e.className='crec';e.innerHTML=`Has descubierto <b>${rs.f}/${FINALES.length} finales</b> y <b>${rs.l}/${LOGROS.length} logros</b>.`;document.querySelector('#cover .cinfo').appendChild(e)}}
 const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
