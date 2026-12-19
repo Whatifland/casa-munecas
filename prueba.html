@@ -1056,7 +1056,7 @@ const NBn={};
 /* Niebla nueva (Hunyuan + esqueleto y animaciones de Mixamo) */
 const NA={};let NMX=null,NCUR='',NROOT=null;
 function nPlay(n,ts=1,f=.35){const a=NA[n];if(!a)return;a.timeScale=ts;if(NCUR===n)return;const o=NA[NCUR];a.reset().setEffectiveWeight(1).fadeIn(f).play();if(o)o.fadeOut(f);NCUR=n}
-if(gl)gl.load(GHB+'m/niebla/niebla_rig.glb?v=2',g=>{const root=g.scene;NROOT=root;const tx=new T.TextureLoader().load(GHB+'m/niebla/niebla_hy.jpg');
+if(gl)gl.load(GHB+'m/niebla/niebla_rig.glb?v=3',g=>{const root=g.scene;NROOT=root;const tx=new T.TextureLoader().load(GHB+'m/niebla/niebla_hy.jpg');
   root.traverse(o=>{if(o.isMesh){o.material=new T.MeshLambertMaterial({map:tx,skinning:true});o.frustumCulled=false;o.castShadow=false}});
   root.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(root),h=bb.max.y-bb.min.y;root.scale.multiplyScalar(1.66/h);root.position.y=-bb.min.y*1.66/h;
   NMX=new T.AnimationMixer(root);g.animations.forEach(c=>{if(c.name==='female_walk')c.tracks=c.tracks.filter(t=>!/Hips\.position/.test(t.name));NA[c.name]=NMX.clipAction(c)});
