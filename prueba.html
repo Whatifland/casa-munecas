@@ -1116,7 +1116,7 @@ const laiaHead=()=>{const v=new T.Vector3(LA.x,1.42,LA.z);if(LBN){LBN.getWorldPo
 function bubPos(dt){if(bubT<=0)return;bubT-=dt;if(bubT<=0){BUB.classList.remove('on');if(bubQ.length){const[a,t2,ms]=bubQ.shift();setTimeout(()=>{bubA=a;BUB.textContent=t2;BUB.classList.add('on');bubT=ms/1000;LA.talkT=ms/1000},250)}return}
   const v=bubA().clone().project(cam);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2){BUB.style.opacity=0;return}BUB.style.opacity='';const r=ren.domElement.getBoundingClientRect();BUB.style.left=(r.left+(v.x+1)/2*r.width)+'px';BUB.style.top=(r.top+(1-v.y)/2*r.height-14)+'px'}
 function laiaCall(force){if(LA.st!=='room')return;const now=performance.now();if(!force&&now-LA.call<32000)return;LA.call=now;noise(.06,.18,600);setTimeout(()=>noise(.06,.18,600),160);
-  sayChain(laiaDoorP,[['¿Quién eres? ¡Necesito que me ayudes a salir de aquí!',3600],['Debe de haber una llave por algún sitio…',3200]]);if(!G.laiaK)setTimeout(()=>alertMsg('Hay alguien encerrado en el cuarto de Laia',2400),300)}
+  sayChain(laiaDoorP,[['¿Quién eres? ¡Necesito que me ayudes a salir de aquí!',3600],['Debe de haber una llave por algún sitio…',3200]]);}
 function laiaFree(){LA.st='free';LA.face=Math.PI;LA.trail=[];LA.ht=55+Math.random()*30;lPlay('waving');
   const again=LA.said>0;LA.said++;sayChain(laiaHead,again?[['¡Has vuelto a por mí! Gracias, Sophie.',3000],['Esta vez no me separo de ti.',2600]]:[['¡Sophie! ¡Por fin!',2400],['Tenemos que salir de esta casa antes de que nos encuentre la señora Niebla.',4200],['Las llaves tienen que estar por algún sitio. ¡Yo te sigo!',3600]]);
   setTimeout(()=>{if(LA.st==='free')LA.st='follow'},again?2500:4500)}
