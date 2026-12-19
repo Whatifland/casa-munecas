@@ -119,7 +119,7 @@ body.nrm #goal,body.nrm #hint{display:none!important}#mimg{display:none;width:10
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>
+<script>const SVK=/prueba/.test(location.pathname)?'casaMunecas.prueba':'casaMunecas.v2';
 {
 const $=id=>document.getElementById(id), T=THREE;
 const touch=matchMedia('(pointer:coarse)').matches; if(touch) document.body.classList.add('touch');
@@ -152,7 +152,7 @@ BB.P.z0=8.2;BB.P.cz=(BB.P.z0+BB.P.z1)/2;
 let EASY=(()=>{try{const v=localStorage.getItem('casaMunecas.easy');return v===null?true:v==='1'}catch(e){return true}})();const DIF=()=>EASY?{sp:.72,steal:6,see:.78,away:1.5}:{sp:1,steal:12,see:1,away:1};
 const G={age:9,cap:0,laton:false,corona:false,hierro:false,oxid:false,lk:{c:false,h:false,o:false},doll:false,over:false,play:0,caps:0,caught:0};const REG={};
 /* ===== Reparto aleatorio: en cada partida nueva las llaves, herramientas y el papel con la clave cambian de sitio ===== */
-const LAY=(()=>{{const m=location.search.match(/[?&]semilla=(\d+)/);if(m)return+m[1]}let sv=null;try{sv=JSON.parse(localStorage.getItem('casaMunecas.v2')||'null')}catch(e){}if(sv&&sv.v===1)return sv.seed||0;return 1+Math.floor(Math.random()*999999999)})();G.seed=LAY;
+const LAY=(()=>{{const m=location.search.match(/[?&]semilla=(\d+)/);if(m)return+m[1]}let sv=null;try{sv=JSON.parse(localStorage.getItem(SVK)||'null')}catch(e){}if(sv&&sv.v===1)return sv.seed||0;return 1+Math.floor(Math.random()*999999999)})();G.seed=LAY;
 const lhash=k=>{let h=LAY^0x9e3779b9;for(const c of k)h=Math.imul(h^c.charCodeAt(0),0x01000193)>>>0;h^=h>>>15;h=Math.imul(h,0x2c1b3c6d)>>>0;return(h^h>>>12)>>>0};
 const LPICK=(k,n)=>LAY?lhash(k)%n:0;
 const SAFECODE=LAY?(()=>{let c=1000+lhash('codigo')%9000;if(c===1893)c=1894;return String(c)})():'1893';
@@ -1342,7 +1342,7 @@ cam.position.set(P.x,EYE,P.z);
 if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
 
 /* guardar partida y pistas */
-const SAVEK='casaMunecas.v2';
+const SAVEK=SVK;
 function stage(){const dl=doorAt(2,4),dd=doorAt(16,3);if(dl&&dl.lock)return 0;if(G.corona)return(G.hierro&&G.oxid)?4:5;if(!G.laton)return 1;if(dd&&dd.lock)return 2;return 3}
 const HINTS=[
  ['La llave está en tu cuarto. Abre cosas.','La llave está '+SPAT('ludo').d+'.'],
@@ -1372,7 +1372,7 @@ function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(2,4);if(G.ludo&&d
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
 function setDif(e){EASY=e;document.body.classList.toggle('nrm',!e);try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
 document.querySelectorAll('#dif button').forEach(b=>b.onclick=()=>setDif(b.dataset.e==='1'));setDif(EASY);
-if(location.hash==='#dbg')window.__dbg={DRW,P,cam,drawerUse,BB,baulU,cols,doors,G,CH,scene,N,SEAT,get target(){return target}};
+if(location.hash==='#dbg')window.__dbg={NG,NA,nPlay,get NMX(){return NMX},get NROOT(){return NROOT},DRW,P,cam,drawerUse,BB,baulU,cols,doors,G,CH,scene,N,SEAT,get target(){return target}};
 {const rs=recSummary();if(rs.f||rs.l){const e=document.createElement('p');e.className='crec';e.innerHTML=`Has descubierto <b>${rs.f}/${FINALES.length} finales</b> y <b>${rs.l}/${LOGROS.length} logros</b>.`;document.querySelector('#cover .cinfo').appendChild(e)}}
 const SV=loadSave();if(SV&&typeof SV.easy==='boolean')setDif(SV.easy);if(SV)REG.label=`Continuar (${SV.age} años)`;
 const go=$('play');go.disabled=false;go.textContent=REG.label||'Entrar';prog();
