@@ -1071,7 +1071,7 @@ const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
 function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,d.r);if(th==='top')return Math.abs(P.z-(z0+WT/2))<.35&&Math.abs(P.x-(x0+m))<DWf(d.c,d.r)/2+.1;if(th==='left')return Math.abs(P.x-(x0+WT/2))<.35&&Math.abs(P.z-(z0+m))<DWf(d.c,d.r)/2+.1;return Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r}
 function setDoor(d,open){if(!open){if(inDoorway(d))return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;creak(.06)}
 /* animación al usar una llave: sale de la barra, se hace grande y gira en la cerradura */
-function lockPt(d){if(!d)return null;d.piv.updateMatrixWorld(true);const a=d.w-.13,y=1.0;return d.piv.localToWorld(d.ax?new T.Vector3(a,y,0):new T.Vector3(0,y,a))}
+function lockPt(d){if(!d)return null;d.piv.updateMatrixWorld(true);const a=d.w-.12,y=.87;return d.piv.localToWorld(d.ax?new T.Vector3(a,y,0):new T.Vector3(0,y,a))}
 function keyUseFX(id,done,d){try{const LP=lockPt(d);const L2=invItems(),it=L2.find(x=>x.id===id),ix=L2.findIndex(x=>x.id===id);const b=ix>=0?$('inv').querySelectorAll('b')[ix]:null;
   const go3d=()=>{const g=new T.Group(),k=new T.Group();k.rotation.set(0,0,Math.PI/2);g.add(k);prop('llave',0,-.04,0,{s:.22,p:k,solid:KEYTINT[id]});g.position.set(0,-.02,-.28);cam.add(g);const pl=new T.PointLight(0xffd890,1.1,1.2,2);pl.position.set(0,0,-.2);cam.add(pl);const t0=performance.now();
     let dz=.58,y0=P.yaw,p0=P.pitch,y1=y0,p1=p0;if(LP){const cp=cam.getWorldPosition(new T.Vector3()),dx=LP.x-cp.x,dzz=LP.z-cp.z,dy=LP.y-cp.y,h=Math.hypot(dx,dzz);dz=Math.max(.35,Math.min(1.8,Math.hypot(h,dy)-.04));y1=Math.atan2(-dx,-dzz);y1=y0+Math.atan2(Math.sin(y1-y0),Math.cos(y1-y0));p1=Math.atan2(dy,h)}
