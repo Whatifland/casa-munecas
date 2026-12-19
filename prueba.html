@@ -444,8 +444,8 @@ MM(new T.PlaneGeometry(.15,.11),null,-.47,1.36,-.48,{p:core,mat:new T.MeshBasicM
 const nix=[];
 const lM=light(mx,mz-.8,0xffb040,1.1,9,2.3);light(mx,mz-3,0x00d8ff,.7,10,2.6);
 /* cápsulas de acero con ventana */
-function capsuleTank(x,z,u,warm){const g=new T.Group();g.position.set(x,0,z);scene.add(g);g.visible=!gl;cols.push([x-.5,x+.5,z-.5,z+.5]);
-  if(gl){const hv=new T.Mesh(new T.CylinderGeometry(.48,.48,2.6,12),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hv.position.set(x,1.3,z);hv.userData.use=u;uses.push(hv);scene.add(hv)}
+function capsuleTank(x,z,u,warm){const g=new T.Group();g.position.set(x,0,z);scene.add(g);g.visible=!T.GLTFLoader;cols.push([x-.5,x+.5,z-.5,z+.5]);
+  if(T.GLTFLoader){const hv=new T.Mesh(new T.CylinderGeometry(.48,.48,2.6,12),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hv.position.set(x,1.3,z);hv.userData.use=u;uses.push(hv);scene.add(hv)}
   MM(new T.CylinderGeometry(.95,1.02,.12,32),steelD,0,.06,0,{p:g,use:u});MM(new T.CylinderGeometry(.82,.86,.45,32),steel,0,.34,0,{p:g,use:u});
   MM(new T.CylinderGeometry(.78,.78,2.2,32),steel,0,1.66,0,{p:g,use:u});
   const dome=MM(new T.SphereGeometry(.78,24,12,0,6.283,0,Math.PI/2),steel,0,2.76,0,{p:g,use:u});dome.scale.y=.42;
@@ -459,10 +459,10 @@ const rcU=U('Cápsula derecha','',()=>{
   if(G.age<=9)return alertMsg('Guárdala para cuando la necesites',2000);
   G.cap--;inv();G.age=Math.max(9,G.age-6);drawAge(G.age);$('fx').style.transition='none';$('fx').style.opacity=.7;requestAnimationFrame(()=>{$('fx').style.transition='opacity 1.5s';$('fx').style.opacity=0});zap();
   playClip('video/flotar.mp4',()=>alertMsg(`${G.age} años`,2200))});
-const MQX=gl?.98:2.4,MQROT=0;const capL=capsuleTank(mx-MQX,mz+.1,leftU,false),capR=capsuleTank(mx+MQX,mz+.1,rcU,true);
+const MQX=T.GLTFLoader?.98:2.4,MQROT=0;const capL=capsuleTank(mx-MQX,mz+.1,leftU,false),capR=capsuleTank(mx+MQX,mz+.1,rcU,true);
 /* máquina nueva (modelo Hunyuan) */
-if(gl){core.visible=false;gl.load('m/maquina.glb',g2=>{const m=g2.scene;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),sz=bb.getSize(new T.Vector3()),k=2.9/sz.y;m.scale.setScalar(k);const c2=bb.getCenter(new T.Vector3());m.position.set(mx-c2.x*k,-bb.min.y*k,mz+.1-c2.z*k);m.rotation.y=MQROT;
-  m.traverse(o=>{if(o.isMesh){const mt=o.material;o.material=new T.MeshLambertMaterial({map:mt.map,emissive:0x101418,emissiveMap:mt.map});o.userData.use=cU;uses.push(o)}});scene.add(m)},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true})}
+if(T.GLTFLoader){core.visible=false;setTimeout(()=>gl.load(GHB+'m/maquina.glb?v=1',g2=>{const m=g2.scene;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),sz=bb.getSize(new T.Vector3()),k=2.9/sz.y;m.scale.setScalar(k);const c2=bb.getCenter(new T.Vector3());m.position.set(mx-c2.x*k,-bb.min.y*k,mz+.1-c2.z*k);m.rotation.y=MQROT;
+  m.traverse(o=>{if(o.isMesh){const mt=o.material;o.material=new T.MeshLambertMaterial({map:mt.map,emissive:0x101418,emissiveMap:mt.map});o.userData.use=cU;uses.push(o)}});scene.add(m)},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
 let capOpenCol=false;
 function capEnter(){G.inCap=true;capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
 function capExit(){if(!G.inCap)return;G.inCap=false;capR.door.visible=true;capR.door.rotation.y=0;creak(.07);noise(.9,.05,600);
@@ -470,7 +470,7 @@ function capExit(){if(!G.inCap)return;G.inCap=false;capR.door.visible=true;capR.
   $('frost').classList.remove('on')}
 /* mangueras brillantes entre cápsulas y núcleo */
 const hoseM=new T.MeshBasicMaterial({color:0x7fe6ee,transparent:true,opacity:.6});const hoseE={setRGB(){}};
-if(!gl)for(const s of[-1,1])for(const y of[1.35,1.75,2.2]){const pts=[new T.Vector3(mx+s*1.6,y,mz),new T.Vector3(mx+s*1.15,y+.25,mz-.15),new T.Vector3(mx+s*.66,y+.1,mz)];
+if(!T.GLTFLoader)for(const s of[-1,1])for(const y of[1.35,1.75,2.2]){const pts=[new T.Vector3(mx+s*1.6,y,mz),new T.Vector3(mx+s*1.15,y+.25,mz-.15),new T.Vector3(mx+s*.66,y+.1,mz)];
   M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.032,10),0,0,0,0,{mat:hoseM});for(const p of[pts[0],pts[2]])M(new T.CylinderGeometry(.05,.05,.06,10),0,p.x,p.y,p.z,{mat:steelD}).rotation.z=Math.PI/2}
 /* cables por el suelo */
 
@@ -534,7 +534,7 @@ function pic(k,x,z,ry,y=1.45){const g=new T.Group();g.position.set(x,y+(Math.ran
 
 /* modelos 3D (Poly Haven, CC0) */
 const MD={SchoolChair_01:[.57,.68],SchoolDesk_01:[.72,.56],dining_chair_02:[.44,.58],CoffeeTable_01:[1.54,.97],metal_stool_03:[.46,.47],television_02:[.4,.35],Television_01:[.6,.47],WoodenTable_02:[.3,.3]};
-const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={};let mLoaded=0,mTotal=0;
+const gl=T.GLTFLoader?new T.GLTFLoader():null,cache={},GHB=/github\.io$/.test(location.hostname)||location.protocol==='file:'?'':'https://whatifland.github.io/casa-munecas/';let mLoaded=0,mTotal=0;
 function prog(){const p=$('play');if(p&&!started&&mTotal)p.textContent=mLoaded<mTotal?(REG.label?`${REG.label} · cargando ${mLoaded}/${mTotal}`:`Cargando muebles ${mLoaded}/${mTotal}… (puedes entrar ya)`):(REG.label||'Entrar')}
 const M2=new Set(['grass','grass2','bush','foxlow','latch','sky','front_door','angel','foxglove','fountain','swing','tree','safe','bed_room','door','milk','milk2','palanca','paleta','tierra','window2','laptop2','vase','pcell','flamp','dlamp','dframe','tree2','hookrack','shirt','froggy','pothos','kitchen','cat_desk','cat_chair','cat_chair2','pb_vanity','pb_bed','pb_night','pb_desk','pb_chair','cat_laptop','cat_dresser','tb_base','tb_lid','tb_bear','tb_ball','tb_basket','toy_dog','penguin','train','abc']);
 function loadM(n){mTotal++;prog();return new Promise(res=>{const done=sc=>{mLoaded++;prog();res(sc)};
@@ -1045,7 +1045,7 @@ const NBn={};
 /* Niebla nueva (Hunyuan + esqueleto y animaciones de Mixamo) */
 const NA={};let NMX=null,NCUR='',NROOT=null;
 function nPlay(n,ts=1,f=.35){const a=NA[n];if(!a)return;a.timeScale=ts;if(NCUR===n)return;const o=NA[NCUR];a.reset().setEffectiveWeight(1).fadeIn(f).play();if(o)o.fadeOut(f);NCUR=n}
-if(gl)gl.load('m/niebla/niebla_rig.glb',g=>{const root=g.scene;NROOT=root;const tx=new T.TextureLoader().load('m/niebla/niebla_hy.jpg');
+if(gl)gl.load(GHB+'m/niebla/niebla_rig.glb?v=1',g=>{const root=g.scene;NROOT=root;const tx=new T.TextureLoader().load(GHB+'m/niebla/niebla_hy.jpg');
   root.traverse(o=>{if(o.isMesh){o.material=new T.MeshLambertMaterial({map:tx,skinning:true});o.frustumCulled=false;o.castShadow=false}});
   root.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(root),h=bb.max.y-bb.min.y;root.scale.multiplyScalar(1.66/h);root.position.y=-bb.min.y*1.66/h;
   NMX=new T.AnimationMixer(root);g.animations.forEach(c=>{NA[c.name]=NMX.clipAction(c)});
