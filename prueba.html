@@ -394,7 +394,7 @@ const mdU=U('Puerta principal','',()=>{let op=0;{const av=[['c','corona'],['h','
 function openMain(){if(G.mdOpen)return;G.mdOpen=true;const hz=11-.95,pv=new T.Group();pv.position.set(mainDoor.position.x,0,hz);scene.add(pv);scene.remove(mainDoor);mainDoor.position.set(0,0,.95);pv.add(mainDoor);creak(.12);
   const st=performance.now();const an=()=>{const k=Math.min(1,(performance.now()-st)/1600),e=k*(2-k);pv.rotation.y=1.45*e;if(k<1)requestAnimationFrame(an)};an();
   alertMsg('🚪 ¡La puerta está abierta! Corre hasta la verja del jardín',3200)}
-{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({color:0x3b3436}),CAP=L({color:0xb7ada2});
+setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({color:0x3b3436}),CAP=L({color:0xb7ada2});
  const setStone=()=>{if(!WALL.G.map)return false;for(const[m,rx,ry,c]of[[EXM,13,2.4,0xd2b49a],[PER,10,1.4,0xf6f1e8]]){const t=WALL.G.map.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);m.map=t;m.color.setHex(c);m.needsUpdate=true}return true};
  const sw=setInterval(()=>{if(setStone())clearInterval(sw)},800);
  const quad=(w,h,mat,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
@@ -424,8 +424,8 @@ function openMain(){if(G.mdOpen)return;G.mdOpen=true;const hz=11-.95,pv=new T.Gr
    let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const M4=[];for(let i=0;i<n;i++){const a=area[i%area.length],x=a[0]+rnd()*(a[1]-a[0]),z=a[2]+rnd()*(a[3]-a[2]),q=new T.Matrix4().compose(new T.Vector3(x,-bb.min.y*k,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*6.28),new T.Vector3(k*(.7+rnd()*.6),k*(.7+rnd()*.7),k*(.7+rnd()*.6)));M4.push(q)}
    for(const o of ms){const om=o.material,mt=new T.MeshLambertMaterial({map:om.map||null,color:col||0xffffff,side:T.DoubleSide,alphaTest:.4,transparent:false});const im=new T.InstancedMesh(o.geometry,mt,n);M4.forEach((q,i)=>im.setMatrixAt(i,q.clone().multiply(o.matrixWorld)));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im)}},undefined,()=>{});
  const OUT=[[-21.3,-.6,-5.3,9.6],[-21.3,-.6,12.4,31.3],[-21.3,-14,9.6,12.4]],GIN=[[28.6,35.4,8.6,9.8],[34.3,35.5,8.5,15.5],[28.6,30.2,12.6,15.5],[29,35,15,15.6]];
- scatter('hierba',260,.55,OUT);scatter('hierba_seca',90,.7,OUT,0xe6dcc8);scatter('hierba',70,.45,GIN)}
-anim.push(()=>{if(G.mdOpen&&!G.over&&started&&P.x<-21.3)win()});
+ scatter('hierba',260,.55,OUT);scatter('hierba_seca',90,.7,OUT,0xe6dcc8);scatter('hierba',70,.45,GIN);
+ anim.push(()=>{if(G.mdOpen&&!G.over&&started&&P.x<-21.3)win()})},0);
 const BOLTS={};self.BOLTS=BOLTS;
 {const sl=B(.1,2.7,1.9,0x3a2010,0,0,0,{p:mainDoor,use:mdU});const ex=[];for(const z of[-.45,.45])ex.push(B(.12,1,.7,0x2a160a,.02,.3,z,{p:mainDoor,use:mdU}));ex.push(S(.07,0xd8b048,.12,1.15,.7,{p:mainDoor,emi:0x3a2a00,use:mdU}));
  if(T.GLTFLoader){sl.material.colorWrite=false;sl.material.depthWrite=false;ex.forEach(m=>m.visible=false);const fd=new T.Group();fd.scale.set(1,1.04,1.5);mainDoor.add(fd);PQ.push(()=>prop('front_door',0,0,0,{p:fd,use:mdU}))}}
