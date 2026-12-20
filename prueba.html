@@ -395,7 +395,7 @@ function openMain(){if(G.mdOpen)return;G.mdOpen=true;const hz=11-.95,pv=new T.Gr
   const st=performance.now();const an=()=>{const k=Math.min(1,(performance.now()-st)/1600),e=k*(2-k);pv.rotation.y=1.45*e;if(k<1)requestAnimationFrame(an)};an();
   alertMsg('🚪 ¡La puerta está abierta! Corre hasta la verja del jardín',3200)}
 setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({color:0x3b3436}),CAP=L({color:0xb7ada2});
- const setStone=()=>{if(!WALL.G.map)return false;for(const[m,rx,ry,c]of[[EXM,13,2.4,0xd2b49a],[PER,10,1.4,0xf6f1e8]]){const t=WALL.G.map.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);m.map=t;m.color.setHex(c);m.needsUpdate=true}return true};
+ const setStone=()=>{if(!WALL.G.map)return false;for(const[m,rx,ry,c]of[[EXM,13,2.4,0xd2b49a],[PER,10,1.4,0xfffcf6]]){const t=(m===PER?liftTex(liftTex(WALL.G.map)):WALL.G.map).clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);m.map=t;m.color.setHex(c);m.needsUpdate=true}return true};
  const sw=setInterval(()=>{if(setStone())clearInterval(sw)},800);
  const quad=(w,h,mat,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
  /* fachada de la casa vista desde fuera */
@@ -425,7 +425,7 @@ setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({co
    for(const o of ms){const om=o.material,mt=new T.MeshLambertMaterial({map:om.map||null,color:col||0xffffff,side:T.DoubleSide,alphaTest:.4,transparent:false});const im=new T.InstancedMesh(o.geometry,mt,n);M4.forEach((q,i)=>im.setMatrixAt(i,q.clone().multiply(o.matrixWorld)));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im)}},undefined,()=>{});
  const OUT=[[-21.3,-.6,-5.3,9.6],[-21.3,-.6,12.4,31.3],[-21.3,-14,9.6,12.4]],GIN=[[28.6,35.4,8.6,9.8],[34.3,35.5,8.5,15.5],[28.6,30.2,12.6,15.5],[29,35,15,15.6]];
  scatter('hierba',260,.55,OUT);scatter('hierba_seca',90,.7,OUT,0xe6dcc8);scatter('hierba',70,.45,GIN);
- anim.push(()=>{if(G.mdOpen&&!G.over&&started&&P.x<-21.3)win()})},0);
+ anim.push(()=>{if(self.SKYD)self.SKYD.visible=P.x>-.3;if(G.mdOpen&&!G.over&&started&&P.x<-21.3)win()})},0);
 const BOLTS={};self.BOLTS=BOLTS;
 {const sl=B(.1,2.7,1.9,0x3a2010,0,0,0,{p:mainDoor,use:mdU});const ex=[];for(const z of[-.45,.45])ex.push(B(.12,1,.7,0x2a160a,.02,.3,z,{p:mainDoor,use:mdU}));ex.push(S(.07,0xd8b048,.12,1.15,.7,{p:mainDoor,emi:0x3a2a00,use:mdU}));
  if(T.GLTFLoader){sl.material.colorWrite=false;sl.material.depthWrite=false;ex.forEach(m=>m.visible=false);const fd=new T.Group();fd.scale.set(1,1.04,1.5);mainDoor.add(fd);PQ.push(()=>prop('front_door',0,0,0,{p:fd,use:mdU}))}}
@@ -938,7 +938,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     REG.foxCD=0;anim.push(t=>{if(P.room!=='G'||G.over||N.st==='caught'||G.inCap||hidden||t<REG.foxCD)return;for(const[x,z]of FOXP)if((P.x-x)**2+(P.z-z)**2<.16){REG.foxCD=t+3.5;poison();break}});
     for(const[x,z,r]of[[28.6,9.4,0],[28.6,12.8,1],[28.5,13.4,2],[33.0,15.6,3],[35.6,12.0,4],[35.6,15.4,5]])prop('foxglove',x,0,z,{ry:r,use:fxU});
     for(const[x,z]of[[30.2,12.2],[33.8,12.2],[30.2,15],[33.8,15]]){const l=light(x,z,0xfff3dc,1.1,4.6,2.95);l.userData.noFlick=1}
-    {const sk=prop('sky',32,-18.8,12,{});const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
+    {const sk=prop('sky',32,-18.8,12,{});self.SKYD=sk;const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
    /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
    {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32*.6,.93,.03),pm);a.position.set(KWx(31.34),.465,KWz(6.875));scene.add(a);}
    /* dormitorio de la señora Niebla: «Abandoned mansion bedroom» (Katydid), en espejo para que su hueco de puerta dé al pasillo */
