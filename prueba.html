@@ -433,9 +433,9 @@ setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({co
    [[3,-4.6],[16,-4.8],[19.5,-1.6],[30.2,-4.5],[36,-1.5],[42.6,-4.5],[42.6,20],[6,30.5],[24,30.6]].forEach(([x,z],i)=>prop('bush',x,0,z,{ry:i*1.7,s:.8+(i%3)/5}))},0)}
  /* las ventanas de dentro muestran el jardín de verdad (una cámara fuera de cada ventana) */
  setTimeout(()=>{const WV=[[2,4.0,-.25,4.0,Math.PI/2],[30.25,2,30.25,-.25,0],[19.5,2,19.5,-.25,0]];const vm=winMats.filter(m=>m.map&&m.map.image&&/ventana/.test(m.map.image.src||m.map.image.currentSrc||''));
-  const WP=[];for(const[wx,wz,cx,cz,ry]of WV){const rt=new T.WebGLRenderTarget(320,400);const c=new T.PerspectiveCamera(55,1.06/1.34,.1,90);c.position.set(cx,1.6,cz);c.rotation.set(0,ry,0,'YXZ');WP.push({wx,wz,rt,c,t:-1})}
+  const WP=[];for(const[wx,wz,cx,cz,ry]of WV){const rt=new T.WebGLRenderTarget(320,400);const c=new T.PerspectiveCamera(55,1.06/1.34,.1,90);c.position.set(cx,1.7,cz);c.rotation.set(-.1,ry,0,'YXZ');WP.push({wx,wz,rt,c,t:-1})}
   scene.updateMatrixWorld(true);const wins=[];scene.traverse(o=>{if(o.isMesh&&vm.includes(o.material))wins.push(o)});
-  for(const o of wins){const p=o.getWorldPosition(new T.Vector3());let bi=0,bd=1e9;WP.forEach((w,i)=>{const dd=Math.hypot(p.x-w.wx,p.z-w.wz);if(dd<bd){bd=dd;bi=i}});const m=o.material.clone();m.map=WP[bi].rt.texture;m.emissiveMap=WP[bi].rt.texture;m.color.setHex(0xffffff);m.emissive.setHex(0x3a3f48);o.material=m;winMats.push(m)}
+  for(const o of wins){const p=o.getWorldPosition(new T.Vector3());let bi=0,bd=1e9;WP.forEach((w,i)=>{const dd=Math.hypot(p.x-w.wx,p.z-w.wz);if(dd<bd){bd=dd;bi=i}});const m=o.material.clone();m.map=WP[bi].rt.texture;m.emissiveMap=WP[bi].rt.texture;m.color.setHex(0xffffff);m.emissive.setHex(0x8a909a);m.userData.e0=0x8a909a;o.material=m;winMats.push(m)}
   const shoot=w=>{const sk=self.SKYD&&self.SKYD.visible;if(self.SKYD)self.SKYD.visible=false;const prev=ren.getRenderTarget();ren.setRenderTarget(w.rt);ren.render(scene,w.c);ren.setRenderTarget(prev);if(self.SKYD)self.SKYD.visible=sk};
   WP.forEach(shoot);setTimeout(()=>WP.forEach(shoot),6000);setTimeout(()=>WP.forEach(shoot),15000);
   let lastS=0;anim.push(()=>{const nw=performance.now();if(nw-lastS<1200)return;lastS=nw;for(const w of WP)if(Math.hypot(P.x-w.wx,P.z-w.wz)<8)shoot(w)})},3000);
@@ -546,7 +546,7 @@ function liftTex(tx){try{const im=tx.image,w=im.width,h=im.height,cv=document.cr
   cx.putImageData(d,0,0);const t2=new T.CanvasTexture(cv);t2.flipY=tx.flipY;t2.encoding=tx.encoding;t2.wrapS=tx.wrapS;t2.wrapT=tx.wrapT;return t2}catch(e){return tx}}
 /* máquina nueva (modelo Hunyuan) */
 if(T.GLTFLoader){core.visible=false;setTimeout(()=>gl.load(GHB+'m/maquina.glb?v=1',g2=>{const m=g2.scene;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),sz=bb.getSize(new T.Vector3()),k=2.9/sz.y;m.scale.setScalar(k);const c2=bb.getCenter(new T.Vector3());m.rotation.y=MQROT;m.position.set(mx+c2.x*k,-bb.min.y*k,mz+.1+c2.z*k);
-  const MQM=[],TXL=new Map();m.traverse(o=>{if(o.isMesh){const mt=o.material;let tx=mt.map;if(tx){if(!TXL.has(tx))TXL.set(tx,liftTex(tx));tx=TXL.get(tx)}o.material=new T.MeshLambertMaterial({map:tx,emissive:0x8c9094,emissiveMap:tx});MQM.push(o.material);o.userData.use=cU;uses.push(o)}});scene.add(m);light(mx,mz-1.6,0xd8ecff,1.4,7,2.5);{const sl=new T.SpotLight(0xfff6e8,2.6,0,.75,.6,0);sl.position.set(mx,2.8,mz-1.3);sl.target.position.set(mx,1.0,mz+.1);scene.add(sl,sl.target);prop('dlamp',mx,3-.222,mz-1.3,{use:U('Lámpara','')});light(mx,mz-.9,0xfff2dc,1.4,9,2.6)}light(mx-1.8,mz-2.2,0xbfe6ff,.35,5,1.2);light(mx+1.8,mz-2.2,0xbfe6ff,.35,5,1.2);machineFX(mx,mz+.1,MQM)},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
+  const MQM=[],TXL=new Map();m.traverse(o=>{if(o.isMesh){const mt=o.material;let tx=mt.map;if(tx){if(!TXL.has(tx)){const t2=liftTex(tx);try{const cv=t2.image,cx=cv.getContext&&cv.getContext('2d');if(cx){const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){if(Math.min(a[i],a[i+1],a[i+2])>130){for(let c=0;c<3;c++)a[i+c]=130+(a[i+c]-130)*.35;a[i]*=.92;a[i+1]*=.97}}cx.putImageData(d,0,0);t2.needsUpdate=true}}catch(e){}TXL.set(tx,t2)}tx=TXL.get(tx)}o.material=new T.MeshLambertMaterial({map:tx,emissive:0x8c9094,emissiveMap:tx});MQM.push(o.material);o.userData.use=cU;uses.push(o)}});scene.add(m);light(mx,mz-1.6,0xd8ecff,1.4,7,2.5);{const sl=new T.SpotLight(0xfff6e8,2.6,0,.75,.6,0);sl.position.set(mx,2.8,mz-1.3);sl.target.position.set(mx,1.0,mz+.1);scene.add(sl,sl.target);prop('dlamp',mx,3-.222,mz-1.3,{use:U('Lámpara','')});light(mx,mz-.9,0xfff2dc,1.4,9,2.6)}light(mx-1.8,mz-2.2,0xbfe6ff,.35,5,1.2);light(mx+1.8,mz-2.2,0xbfe6ff,.35,5,1.2);machineFX(mx,mz+.1,MQM)},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
 let capOpenCol=false;
 function capEnter(){G.inCap=true;capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
 function capExit(){if(!G.inCap)return;G.inCap=false;capR.door.visible=true;capR.door.rotation.y=0;creak(.07);noise(.9,.05,600);
@@ -1491,7 +1491,7 @@ function hum(v){if(humG)humG.gain.value=v}
 
 /* lightning */
 let boltT=12;
-function bolt(){winMats.forEach(m=>m.emissive.setHex(0xc8d8ff));setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(0x0a1428)),110);setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(0x8090c0)),200);setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(0x0a1428)),280);noise(2.6,.6,140,1.1)}
+function bolt(){winMats.forEach(m=>m.emissive.setHex(0xc8d8ff));setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(m.userData.e0||0x0a1428)),110);setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(0x8090c0)),200);setTimeout(()=>winMats.forEach(m=>m.emissive.setHex(m.userData.e0||0x0a1428)),280);noise(2.6,.6,140,1.1)}
 
 /* end screens */
 /* ===== Ranking: las partidas se guardan en una hoja de Google (Apps Script) de Batora Studios ===== */
