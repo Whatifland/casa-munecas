@@ -49,7 +49,7 @@ button{font:inherit;cursor:pointer}
 #prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(54px,calc(5vw + 24px),66px);max-width:calc(100vw - 440px);overflow:hidden;text-overflow:ellipsis;background:rgba(5,13,25,.88);border:1px solid var(--cy);border-radius:10px;padding:4px 14px;font-weight:700;white-space:nowrap;display:none;pointer-events:none}
 #room{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:900 clamp(20px,4.4vw,48px) Orbitron,sans-serif;color:var(--mag);text-shadow:0 0 24px rgba(229,61,255,.7);opacity:0;transition:opacity .8s;pointer-events:none;text-align:center;white-space:nowrap}
 #room.on{opacity:1}
-#alert{position:fixed;left:50%;top:32%;transform:translateX(-50%);font:900 clamp(16px,3vw,32px) Orbitron,sans-serif;color:#ff4d6d;text-shadow:0 0 18px #ff0040;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:nowrap}
+#alert{position:fixed;left:50%;top:32%;transform:translateX(-50%);font:900 clamp(16px,3vw,32px) Orbitron,sans-serif;color:#ff4d6d;text-shadow:0 0 18px #ff0040;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:pre-line;max-width:94vw;line-height:1.25}
 #alert.on{opacity:1}
 #red{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,0,40,0);transition:box-shadow .5s}
 #red.on{box-shadow:inset 0 0 14vw 3vw rgba(255,0,40,.5)}
@@ -360,7 +360,7 @@ const SEAT={x:15,z:5,face:Math.PI};let SEATK=.16;
 const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
 const tvU=U('Televisor','');
 const scr=M(new T.PlaneGeometry(.38,.3),0,14.95,1.05,2.7,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});
-setTimeout(()=>{const tv=prop('Television_01',14.95,.74,2.4,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
+setTimeout(()=>{const tv=prop('Television_01',14.95,.955,2.4,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
 const tvl=new T.PointLight(0xb0c0ff,.6,4,2);tvl.position.set(15,1.0,3.2);scene.add(tvl);anim.push(()=>tvl.intensity=.35+Math.random()*.35);
 const bibU=U('Libros','');
 const radU=U('Radio','',()=>{noise(1.2,.05,900);lure(16.3,5.6,10,'📻 La radio suena a todo volumen… la señora Niebla irá a apagarla')});
@@ -556,26 +556,27 @@ if(T.GLTFLoader){core.visible=false;setTimeout(()=>gl.load(GHB+'m/maquina.glb?v=
   const MQM=[],TXL=new Map();m.traverse(o=>{if(o.isMesh){const mt=o.material;let tx=mt.map;if(tx){if(!TXL.has(tx)){const t2=liftTex(tx);try{const cv=t2.image,cx=cv.getContext&&cv.getContext('2d');if(cx){const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){if(Math.min(a[i],a[i+1],a[i+2])>130){for(let c=0;c<3;c++)a[i+c]=130+(a[i+c]-130)*.35;a[i]*=.92;a[i+1]*=.97}}cx.putImageData(d,0,0);t2.needsUpdate=true}}catch(e){}TXL.set(tx,t2)}tx=TXL.get(tx)}o.material=new T.MeshLambertMaterial({map:tx,emissive:0x8c9094,emissiveMap:tx});MQM.push(o.material);o.userData.use=cU;uses.push(o)}});scene.add(m);light(mx,mz-1.6,0xd8ecff,1.4,7,2.5);{const sl=new T.SpotLight(0xfff6e8,2.6,0,.75,.6,0);sl.position.set(mx,2.8,mz-1.3);sl.target.position.set(mx,1.0,mz+.1);scene.add(sl,sl.target);prop('dlamp',mx,3-.222,mz-1.3,{use:U('Lámpara','')});light(mx,mz-.9,0xfff2dc,1.4,9,2.6)}light(mx-1.8,mz-2.2,0xbfe6ff,.35,5,1.2);light(mx+1.8,mz-2.2,0xbfe6ff,.35,5,1.2);machineFX(mx,mz+.1,MQM);makeCapDoors()},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
 let capOpenCol=false;
 /* puertas de cristal de las cápsulas: al tocarlas se abren y hay que acercarse para entrar */
-const CPR={R:.6,H:1.5,Y:1.32,A:1.5,ZF:-.02};
-function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-MQX],[1,mx+MQX]]){const cz=mz+.1+CPR.ZF,R=CPR.R,A=CPR.A,t0=Math.PI-A/2;
+const CPR={R:.5,H:1.45,Y:1.33,A:1.75,ZF:-.17,DX:1.04};
+function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]]){const cz=mz+.1+CPR.ZF,R=CPR.R,A=CPR.A,t0=Math.PI-A/2;
    const hole=new T.Mesh(new T.CylinderGeometry(R+.012,R+.012,CPR.H,20,1,true,t0,A),new T.MeshBasicMaterial({color:0x0a1822,side:T.DoubleSide}));hole.position.set(cx,CPR.Y,cz);hole.visible=false;scene.add(hole);
    const inL=new T.PointLight(0x9fe8ff,0,2.2,2);inL.position.set(cx,1.6,cz-.1);scene.add(inL);
-   const hx=cx+(R+.03)*Math.sin(t0+A),hz=cz+(R+.03)*Math.cos(t0+A);const piv=new T.Group();piv.position.set(hx,0,hz);scene.add(piv);
+   const th=i?t0:t0+A,hx=cx+(R+.03)*Math.sin(th),hz=cz+(R+.03)*Math.cos(th);const piv=new T.Group();piv.position.set(hx,0,hz);scene.add(piv);
    const gm=new T.MeshLambertMaterial({color:0xcff4ff,emissive:0x1d3c4a,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false});
    const gl2=new T.Mesh(new T.CylinderGeometry(R+.03,R+.03,CPR.H,20,1,true,t0,A),gm);gl2.position.set(cx-hx,CPR.Y,cz-hz);piv.add(gl2);
    const fm=new T.MeshLambertMaterial({color:0x5a6266});for(const a of[t0,t0+A]){const b=new T.Mesh(new T.CylinderGeometry(.025,.025,CPR.H+.04,8),fm);b.position.set(cx+(R+.035)*Math.sin(a)-hx,CPR.Y,cz+(R+.035)*Math.cos(a)-hz);piv.add(b)}
    for(const y of[CPR.Y-CPR.H/2,CPR.Y+CPR.H/2]){const tr=new T.Mesh(new T.TorusGeometry(R+.035,.022,6,18,A),fm);tr.rotation.x=Math.PI/2;tr.rotation.z=-(Math.PI/2-t0)-A+Math.PI;tr.position.set(cx-hx,y,cz-hz);piv.add(tr)}
-   const hand=new T.Mesh(new T.BoxGeometry(.04,.32,.05),fm);hand.position.set(cx+(R+.07)*Math.sin(t0+.18)-hx,CPR.Y,cz+(R+.07)*Math.cos(t0+.18)-hz);piv.add(hand);
+   const ha=i?t0+A-.18:t0+.18,hand=new T.Mesh(new T.BoxGeometry(.04,.32,.05),fm);hand.position.set(cx+(R+.07)*Math.sin(ha)-hx,CPR.Y,cz+(R+.07)*Math.cos(ha)-hz);piv.add(hand);
    const u=i?rcU:leftU;piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});
-   D.push({i,cx,cz,piv,hole,inL,open:0,ang:0,tgt:0})}
+   D.push({i,cx,cz,piv,hole,inL,open:0,ang:0,tgt:0,sg:i?-1:1})}
   self.CAPD=D;
-  anim.push(()=>{for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=d.ang<-.05;d.inL.intensity=d.hole.visible?.9:0}
-    if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt<0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.75))<.55){capGoIn(d);break}})}
-function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt<0){d.tgt=0;creak(.06);return}d.tgt=-1.9;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
+  anim.push(()=>{for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=Math.abs(d.ang)>.05;d.inL.intensity=d.hole.visible?.9:0}
+    if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt!==0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.8))<.5){capGoIn(d);break}})}
+function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt!==0){d.tgt=0;creak(.06);return}d.tgt=1.9*d.sg;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
 function capGoIn(d){G.inCap=true;REG.capIn=d;const x0=P.x,z0=P.z,y0=P.yaw,st=performance.now();const go=()=>{const k=Math.min(1,(performance.now()-st)/700);P.x=x0+(d.cx-x0)*k;P.z=z0+(d.cz+.05-z0)*k;P.yaw=y0+(0-y0)*k;if(k<1)requestAnimationFrame(go);else{d.tgt=0;creak(.08);$('frost').classList.add('on');
    if(d.i===1&&rejuv())return;alertMsg(d.i===1?(G.cap?'Ya eres lo más joven que se puede ser. Toca para salir.':'Sin antimateria la cápsula no hace nada… Toca para salir.'):'Brrr… aquí dentro todo está congelado. Toca para salir.',2600)}};go()}
 function capEnter(){G.inCap=true;if(self.CAPD){const d=self.CAPD[1];REG.capIn=d;d.tgt=0;d.ang=0;P.x=d.cx;P.z=d.cz+.05;P.yaw=0;P.pitch=0;$('frost').classList.add('on');return}capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
-function capExit(){if(!G.inCap)return;if(self.CAPD&&REG.capIn){const d=REG.capIn;REG.capIn=null;d.tgt=-1.9;creak(.07);noise(.9,.05,600);$('frost').classList.remove('on');const st=performance.now(),z0=P.z;
+function ageTxt(a){return a>=87?`${a} años:\ncasi no puedes andar, te tiemblan las manos y lo ves todo borroso`:a>=75?`${a} años:\ncaminas muy despacio y te tiemblan las manos`:a>=69?`${a} años:\ncaminas mucho más despacio`:a>=51?`${a} años:\nya caminas más despacio`:a>9?`${a} años:\ntodavía te mueves bien… a los 51 empezarás a ir más lenta`:''}
+function capExit(){if(!G.inCap)return;{const t=ageTxt(G.age);if(t)setTimeout(()=>alertMsg(t+(G.age>=80?'\n¡Cuidado! A los 99 se acaba todo':''),4200),1000)}if(self.CAPD&&REG.capIn){const d=REG.capIn;REG.capIn=null;d.tgt=1.9*d.sg;creak(.07);noise(.9,.05,600);$('frost').classList.remove('on');const st=performance.now(),z0=P.z;
    const op=()=>{const k=Math.min(1,(performance.now()-st)/900);P.z=z0-1.25*Math.max(0,(k-.3)/.7);if(k<1)requestAnimationFrame(op);else{G.inCap=false;REG.capCD=performance.now()+2500;setTimeout(()=>{if(!G.inCap)d.tgt=0},1800)}};op();return}G.inCap=false;capR.door.visible=true;capR.door.rotation.y=0;creak(.07);noise(.9,.05,600);
   const st=performance.now(),z0=P.z;const op=()=>{const k=Math.min(1,(performance.now()-st)/1100),e=k*(2-k);capR.door.rotation.y=-1.75*e;P.z=z0-1.45*Math.max(0,(k-.25)/.75);if(k<1)requestAnimationFrame(op);else if(!capOpenCol){capOpenCol=true;cols.push([capR.x+.62,capR.x+.95,capR.z-1.85,capR.z-.3])}};op();
   $('frost').classList.remove('on')}
@@ -671,7 +672,7 @@ function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWor
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
   g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.g=g;O.ins=new T.Vector3(bc.x,body.min.y+(body.max.y-body.min.y)*.22,bc.z).add(c.position);if(O.onReady)O.onReady();O.o=O.t||0;O.t=O.t||0;
-  anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;let far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;{const wc=p.c.localToWorld(p.alt.cc.clone()),wall=E=>{const w=p.c.localToWorld(E.clone());const dx=w.x-wc.x,dz=w.z-wc.z,l=Math.hypot(dx,dz)||1;for(const r of[.25,.5,.75])if(wallPt(w.x+dx/l*r,w.z+dz/l*r))return true;return false};const wa=wall(p.alt.A),wb=wall(p.alt.B);if(wa!==wb)far=wa?p.alt.A:p.alt.B}const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
+  anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;let far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;{const wc=p.c.localToWorld(p.alt.cc.clone()),wall=E=>{const w=p.c.localToWorld(E.clone());const dx=w.x-wc.x,dz=w.z-wc.z,l=Math.hypot(dx,dz)||1;for(const r of[.25,.5,.75]){const x=w.x+dx/l*r,z=w.z+dz/l*r;if(wallPt(x,z)||cols.some(c=>x>c[0]&&x<c[1]&&z>c[2]&&z<c[3]&&!(wc.x>c[0]&&wc.x<c[1]&&wc.z>c[2]&&wc.z<c[3])))return true}return false};const wa=wall(p.alt.A),wb=wall(p.alt.B);if(wa!==wb)far=wa?p.alt.A:p.alt.B}const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
 /* tapa que se abre (baúl): parte la malla por altura y la gira sobre la bisagra */
 function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);bb.min.sub(g.position);bb.max.sub(g.position);
   const cut=bb.min.y+(bb.max.y-bb.min.y)*L.frac,hz=L.back>0?bb.max.z:bb.min.z,piv=new T.Group();piv.position.set(0,cut,hz);g.add(piv);
@@ -910,7 +911,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('GothicCommode_01',b.x1-.28,0,4.3,{ry:-Math.PI/2,use:U('Cómoda','')});cols.push([b.x1-.56,b.x1,3.55,5.05]);
   prop('brass_candleholders',b.x1-.3,.86,4.3,{ry:-Math.PI/2,use:U('Candelabros','')});
   prop('ornate_mirror_01',b.x1-.02,1.65,4.3,{ry:-Math.PI/2,use:mirU});
-  prop('tea_set_01',12.3,.525,5.62,{ry:.4,use:U('Juego de té','')});
+  prop('tea_set_01',12.12,.532,5.8,{ry:.4,s:.82,use:U('Juego de té','')});
   prop('ClassicNightstand_01',10.35,0,7.55,{ry:Math.PI/2,use:U('Mesilla','')});cols.push([10,10.7,7.25,7.85]);
   for(const x of[19.4,20.4])prop('dining_chair_02',x,0,b.z1-.35,{ry:Math.PI,col:1,use:U('Silla','')});
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
@@ -1057,7 +1058,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
        const hd=new T.Mesh(new T.BoxGeometry(.015,Math.min(.16,h*.3),.02),HM);hd.position.set(-hl*(w-.04),o2.up?.08:h-.1,.02);piv.add(hd);
        if(o2.fridge){for(const yy of[.5,.95,1.4]){const sh=new T.Mesh(new T.BoxGeometry(w-.08,.015,.04),FI);sh.position.set(0,yy,.03);G.add(sh)}}
        KD.push(()=>{O.o+=(O.t-O.o)*.15;piv.rotation.y=hl*1.7*O.o})}
-     if(o2.up&&wall==='left'){/* cuerpo completo para los altillos (sobre la nevera no hay mueble detrás) */const D=.34;for(const[gw,gh,gd,px,py,pz]of[[.02,h,D,-w/2+.01,h/2,-D/2],[.02,h,D,w/2-.01,h/2,-D/2],[w,.02,D,0,h-.01,-D/2],[w,.02,D,0,.01,-D/2],[w,h,.02,0,h/2,-D+.01]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),PM);m.position.set(px,py,pz);G.add(m);m.userData.use=u;uses.push(m)}}
+     if(o2.up&&(wall==='left'||(wall==='back'&&a0<26))){/* cuerpo completo para los altillos (sobre la nevera no hay mueble detrás) */const D=wall==='back'?Math.max(.34,o2.f-2.02):.34;for(const[gw,gh,gd,px,py,pz]of[[.02,h,D,-w/2+.01,h/2,-D/2],[.02,h,D,w/2-.01,h/2,-D/2],[w,.02,D,0,h-.01,-D/2],[w,.02,D,0,.01,-D/2],[w,h,.02,0,h/2,-D+.01]]){const m=new T.Mesh(new T.BoxGeometry(gw,gh,gd),PM);m.position.set(px,py,pz);G.add(m);m.userData.use=u;uses.push(m)}}
      for(const m of[bk,panel])if(m){m.userData.use=u;uses.push(m)}piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});if(o2.fridge)G.traverse(m=>{if(m.isMesh)m.visible=false});return O}
    const ZB=3.2;let n=0;
    for(const[a0,a1]of[[23.75,24.1],[24.15,24.85],[24.9,25.6],[25.65,26.3],[26.35,27.0],[27.05,27.65],[28.24,28.86]]){
@@ -1091,7 +1092,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    ['wooden_crate_01',14.6,11.72,Math.PI,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
-   ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.0,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
+   ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
     const c=chestSpot(t,'');c.lid={};const opts={ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined};
     if(n==='vintage_suitcase'){/* maleta tumbada */const pg=new T.Group();pg.position.set(x,0,z);pg.rotation.y=ry;pg.userData.noRx=1;scene.add(pg);const inn=new T.Group();inn.rotation.x=-Math.PI/2;pg.add(inn);opts.ry=0;opts.p=inn;const pr=prop(n,0,0,0,opts);
       const it=setInterval(()=>{let k=0;pr.traverse(o=>{if(o.isMesh)k++});if(!k)return;clearInterval(it);pg.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(pg);inn.position.y=-bb.min.y},500);if(Math.abs(Math.sin(ry))>.5)hw=Math.max(hw,.36);else hd=Math.max(hd,.36)}
@@ -1126,7 +1127,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* 21 racks repartidos por las paredes: el modelo se carga una vez y se clona (misma geometría, poco coste) */
    {const RK=[[5.6,23.45,Math.PI],[6.55,23.45,Math.PI],[16.55,23.54,Math.PI],
      [2.47,17.5,Math.PI/2],[2.47,18.4,Math.PI/2],[2.47,19.3,Math.PI/2],[2.47,20.2,Math.PI/2],
-     [6.5,16.66,0],[7.4,16.66,0],[9.2,16.66,0],[10.1,16.66,0],[11,16.66,0],[11.9,16.66,0],[12.8,16.66,0],[16.15,16.66,0],[17.05,16.66,0],
+     [6.5,16.66,0],[7.4,16.66,0],[9.35,16.66,0],[10.2,16.66,0],[11.05,16.66,0],[11.9,16.66,0],[12.75,16.66,0],[16.15,16.66,0],[17.05,16.66,0],
      [17.54,17.55,-Math.PI/2],[17.54,18.45,-Math.PI/2],[17.54,19.35,-Math.PI/2],[17.54,22.45,-Math.PI/2],[17.54,23.35,-Math.PI/2]];
     putH('s_rack2',RK[0][0],0,RK[0][1],RK[0][2],1.95,rkU,(o0,w,d)=>{RK.forEach(([x,z,ry],i)=>{const o=i?o0.clone():o0;o.position.set(x,0,z);o.rotation.y=ry;if(i){scene.add(o);o.traverse(m=>{if(m.isMesh){m.userData.use=rkU;uses.push(m)}})}const sw=Math.abs(Math.sin(ry))>.5,hx=(sw?d:w)/2,hz=(sw?w:d)/2;cols.push([x-hx,x+hx,z-hz,z+hz])})})}
    putH('s_cab',13.1,0,23.5,Math.PI,1.85,rkU);cols.push([12.7,13.5,23.05,24]);
