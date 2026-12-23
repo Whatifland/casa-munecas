@@ -1723,7 +1723,7 @@ function hqSetup(){if(HQ.ready||touch)return;HQ.ready=true;
   const SL=new T.PointLight(0xffe0bc,0,9,1.6);SL.castShadow=true;SL.shadow.mapSize.set(768,768);SL.shadow.camera.near=.15;SL.shadow.camera.far=9;SL.shadow.bias=-.004;SL.shadow.radius=3;SL.userData.noFlick=1;scene.add(SL);HQ.SL=SL;
   const ML=new T.DirectionalLight(0xc0ceff,0);ML.castShadow=true;ML.shadow.mapSize.set(2048,2048);const sc=ML.shadow.camera;sc.left=sc.bottom=-16;sc.right=sc.top=16;sc.near=1;sc.far=80;ML.shadow.bias=-.0015;scene.add(ML);scene.add(ML.target);HQ.ML=ML;
   /* relieve en paredes y suelos: material con mapa de relieve a partir del propio dibujo */
-  const sw=new Map(),conv=(m,floor)=>{if(!m||!m.isMeshLambertMaterial||!m.map||m.transparent)return m;if(sw.has(m))return sw.get(m);const n=new T.MeshPhongMaterial({map:m.map,color:m.color,emissive:m.emissive,bumpMap:m.map,bumpScale:floor?.035:.025,shininess:floor?28:6,specular:floor?0x2a2622:0x0c0c0c,side:m.side});sw.set(m,n);return n};
+  const sw=new Map(),conv=(m,floor)=>{if(!m||!m.isMeshLambertMaterial||!m.map||m.transparent)return m;if(sw.has(m))return sw.get(m);const n=new T.MeshPhongMaterial({map:m.map,color:m.color,emissive:m.emissive,bumpMap:m.map,bumpScale:floor?.05:.045,shininess:floor?28:6,specular:floor?0x2a2622:0x0c0c0c,side:m.side});sw.set(m,n);return n};
   const fset=new Set(Object.values(FLOOR)),wset=new Set(Object.values(WALL));
   scene.traverse(o=>{if(!o.isMesh)return;if(Array.isArray(o.material))o.material=o.material.map(m=>wset.has(m)?conv(m,false):fset.has(m)?conv(m,true):m);else if(wset.has(o.material)||fset.has(o.material))o.material=conv(o.material,fset.has(o.material))});
   /* todo hace y recibe sombra (lo que va cargando también) */
@@ -1739,9 +1739,9 @@ function hqSetup(){if(HQ.ready||touch)return;HQ.ready=true;
 function hqTick(){const want=QL===0&&!touch;if(want&&!HQ.ready)hqSetup();HQ.on=want&&HQ.ready;if(!HQ.ready)return;const SL=HQ.SL,ML=HQ.ML;
   if(!HQ.on){SL.intensity=0;ML.intensity=0;amb.intensity=AMB0;return}
   const out=P.x<-.1||P.room==='G';let best=null,bd=1e9;if(!out)for(const l of LIGHTS){if(!(l.userData.base>0))continue;const c=Math.floor(l.position.x/CS),r=Math.floor(l.position.z/CS);if(fl(c,r)!==P.room)continue;const d=(l.position.x-P.x)**2+(l.position.z-P.z)**2;if(d<bd){bd=d;best=l}}
-  if(best){SL.position.set(best.position.x,Math.min(best.position.y,2.75),best.position.z);SL.color.copy(best.color);SL.intensity+=((LOFF[P.room]?0:.55)-SL.intensity)*.2}else SL.intensity*=.8;
+  if(best){SL.position.set(best.position.x,Math.min(best.position.y,2.75),best.position.z);SL.color.copy(best.color);SL.intensity+=((LOFF[P.room]?0:1.15)-SL.intensity)*.2}else SL.intensity*=.8;
   ML.intensity+=((out?.55:0)-ML.intensity)*.15;if(self.NIGHT){ML.position.set(P.x-26,40,P.z+8);ML.target.position.set(P.x,0,P.z)}
-  amb.intensity=AMB0*.86;if((++HQ.f&1)===0)ren.shadowMap.needsUpdate=true;if(HQ.fx)HQ.fx.uniforms.time.value=(performance.now()/1000)%100}
+  amb.intensity=AMB0*(out?.8:.58);if((++HQ.f&1)===0)ren.shadowMap.needsUpdate=true;if(HQ.fx)HQ.fx.uniforms.time.value=(performance.now()/1000)%100}
 function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;const t=now/1000;if(started&&!G.over&&!gp)G.play+=dt;qTick(Math.min(rdt,.2),!started||G.over||gp);
   if(started&&!G.over&&!gp){const paused=msgOpen||padOpen||N.st==='caught';
     let f=0,s=0;if(!hidden&&!paused&&N.st!=='caught'&&!G.inCap){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;f-=joy.dy;s+=joy.dx}
