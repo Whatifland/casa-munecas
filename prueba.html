@@ -277,10 +277,10 @@ const dollU=U('Muñeca','',()=>{dollHead.rotation.y=-Math.PI/2});
 const dollHead=new T.Group();dollHead.position.set(3.8,.77,b.z0+.2);dollHead.rotation.y=Math.PI;scene.add(dollHead);
 const watcher=new T.Group();watcher.position.set(2.7,1.52,b.z0+.2);scene.add(watcher);
 const cap1=capsule(0,-9,0);cap1.visible=false;
-const toyU=U('Caja de juguetes','',()=>{if(!G.ludo&&!SPAT('ludo').x){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>keyFX('ludo'),350);return}openCh(SPOT.toy)});
+const toyU=U('Caja de juguetes','',()=>{if(!G.ludo&&!SPAT('ludo').x){G.ludo=true;if(SPOT.toy.lid){SPOT.toy.lid.t=1;keyInBox()}creak(.05);inv();track('llave-hierro',true);goal('sal de tu cuarto');setTimeout(()=>{if(REG.kib)REG.kib.visible=false;keyFX('ludo')},650);return}openCh(SPOT.toy)});
 if(SPAT('ludo').x){const q=SPAT('ludo'),lg=new T.Group();lg.position.set(q.x,q.y,q.z);lg.rotation.set(-Math.PI/2,0,q.r);scene.add(lg);
   const lu=U('Llave','',()=>{if(G.ludo)return;G.ludo=true;lg.visible=false;creak(.03);inv();track('llave-hierro',true);goal('sal de tu cuarto');keyFX('ludo')});setTimeout(()=>prop('llave',0,0,0,{s:.2,p:lg,use:lu,solid:KEYTINT.ludo}),0);anim.push(()=>{if(G.ludo)lg.visible=false})}
-function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,solid:KEYTINT.ludo});setTimeout(()=>{k.visible=false},1600)}
+function keyInBox(){const O=SPOT.toy.lid;if(!O||!O.g||REG.kib)return;const k=new T.Group();k.position.copy(O.ins);k.rotation.set(-Math.PI/2,0,.6);O.g.add(k);REG.kib=k;prop('llave',0,0,0,{s:.2,p:k,solid:KEYTINT.ludo});setTimeout(()=>{k.visible=false},650)}
 const baulU=Hd('Baúl','Dentro del baúl');
 const teddyU=U('Osito','');
 const bedU=Hd('Cama','Bajo la cama'),armU=Hd('Armario','Dentro del armario');
@@ -755,7 +755,7 @@ function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})
 function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid){c.lid.t=1;chVis(c)}const pre=c.base?c.base+' ':'';
   if(c.op){if(cImg(c.k,c))return show(c.t,'',cImg(c.k,c));if(c.k[0]==='n'&&/«/.test(chTxt(c.k)))return showNote(c.t,chTxt(c.k));return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)))}
   c.op=true;creak(.05);
-  if(c.k==='cap'){setTimeout(()=>{if(c.capM){c.capM.visible=false;c.capL.intensity=0}},1500);G.cap++;G.caps++;track('capsula',false);capFX();if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
+  if(c.k==='cap'){/* se ve un instante dentro y, al empezar la animación, desaparece de la caja */setTimeout(()=>{if(c.capM){c.capM.visible=false;c.capL.intensity=0}capFX()},650);G.cap++;G.caps++;track('capsula',false);if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
   else if(cImg(c.k,c)){if(c.k[0]==='s'){noise(.45,.14,2400)}show(c.t,'',cImg(c.k,c))}else if(c.k[0]==='n'&&/«/.test(chTxt(c.k))){showNote(c.t,pre+chTxt(c.k))}else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
   if(CH.every(x=>x.op)&&addRec('l-cajas')){track('logro-cajas');setTimeout(()=>alertMsg('🏅 Logro: Rebuscadora',3000),1500)}}
 
