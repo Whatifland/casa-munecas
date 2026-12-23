@@ -135,8 +135,8 @@ const MAP=[
 '#RRR#NNNNNNdCCCCdZ#',
 '#=d====d=#####d===#',
 '#PPPPPPPPdVVV#GGGG#',
-'##=d=#d=#VVVV#GGGG#',
-'##LLL#BB#VVVV#GGGG#',
+'##=d=d==#VVVV#GGGG#',
+'##LLL|BB#VVVV#GGGG#',
 '#M===M==M##########',
 '#MMMMMMMM##########',
 '#MMMMMMMMu#########',
@@ -144,7 +144,7 @@ const MAP=[
 '###################'];
 const CS=2,H=3,EYE=1.25,at=(c,r)=>(MAP[r]&&MAP[r][c])||'#';
 /* paredes finas: '=' pared en el borde de arriba de la celda, '|' en el borde izquierdo; las puertas de esas líneas también son finas */
-const THIN_D={'6,6':'top','3,6':'top','2,4':'top','7,4':'top','11,3':'left','16,3':'left','9,5':'left','14,4':'top'},WT=.2;
+const THIN_D={'5,6':'top','3,6':'top','2,4':'top','7,4':'top','11,3':'left','16,3':'left','9,5':'left','14,4':'top'},WT=.2;
 const fl=(c,r)=>{const ch=at(c,r),t=ch==='d'&&THIN_D[c+','+r];return ch==='='||t==='top'?at(c,r+1):ch==='|'||t==='left'?at(c+1,r):ch};
 const DOFF={'16,3':.5},DC=(c,r)=>CS/2+(DOFF[c+','+r]||0);const DW=.9,DWX={'9,5':1.3},DWf=(c,r)=>DWX[c+','+r]||DW,wallPt=(x,z)=>{if(typeof G!=='undefined'&&G.mdOpen){if(x<2.25&&x>-.6&&z>10.4&&z<11.6)return false;if(x<0)return !(x>-21.55&&z>-5.55&&z<31.55)&&!(z>10.4&&z<11.6&&x>-23.5)}const c=Math.floor(x/CS),r=Math.floor(z/CS),ch=at(c,r),lx=x-c*CS,lz=z-r*CS;if(ch==='#')return true;if(ch==='=')return lz<WT;if(ch==='|')return lx<WT;if(ch==='d'){const t=THIN_D[c+','+r];if(t==='top')return lz<WT&&Math.abs(lx-DC(c,r))>DWf(c,r)/2+.2;if(t==='left')return lx<WT&&Math.abs(lz-DC(c,r))>DWf(c,r)/2+.2}return false};
 const crossOK=(c,r,nc,nr)=>{const a=at(c,r),b=at(nc,nr);if(b==='#')return false;if(nr===r+1&&b==='=')return false;if(nr===r-1&&a==='=')return false;if(nc===c+1&&b==='|')return false;if(nc===c-1&&a==='|')return false;return true};
@@ -476,6 +476,7 @@ const stoveU=U('Nevera','',()=>openCh(SPOT.est));
 const cap3=capsule(0,-9,0);cap3.visible=false;
 /* sótano: cajas para esconderse */
 b=BB.M;
+/* más luz en el sótano: dos bombillas cálidas */for(const x of[b.x0+3.5,b.x1-3.5]){light(x,b.z0+2.6,0xffe2b8,1.1,10,2.6);S(.06,0xfff0c0,x,2.75,b.z0+2.6,{emi:0xffd890})}
 const crU=Hd('Cajas','Entre las cajas');
 const CR=[['wooden_crate_01',b.x0+1,0,b.z1-.8,0],['wooden_crate_01',b.x0+1,.34,b.z1-.8,.3],['wooden_crate_02',b.x0+2.3,0,b.z1-1,Math.PI/2],['wooden_crate_02',b.x0+.6,0,b.z1-2.2,0]];for(const[n,x,y,z,r]of CR)if(y===0){const big=n==='wooden_crate_02'?(r?[.6,.28]:[.28,.6]):[.42,.22];cols.push([x-big[0],x+big[0],z-big[1],z+big[1]])}
 /* Sala de la máquina */
@@ -668,7 +669,8 @@ function prop(n,x,y,z,o={}){const g=new T.Group();if(o.opn||o.lid||o.dr)g.userDa
   if(gl)(cache[n]||(cache[n]=loadM(n))).then(sc=>{const c=sc.clone(true);if(o.only){const rm=[];c.traverse(m=>{if(m.name&&/_0\d_/.test(m.name)&&!o.only.test(m.name))rm.push(m)});rm.forEach(m=>m.parent&&m.parent.remove(m));const bb=new T.Box3().setFromObject(c),cc=bb.getCenter(new T.Vector3());c.position.x-=cc.x;c.position.z-=cc.z}if(o.emi)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive.setHex(o.emi)}});if(o.tint||(n==='door'&&(o.tint=0xd9b07c)))c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(o.tint))}});if(o.solid)c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.map=null;m.material.color.setHex(o.solid);if(m.material.emissive)m.material.emissive.copy(new T.Color(o.solid).multiplyScalar(.08));m.material.needsUpdate=true}});if(o.use)c.traverse(m=>{if(m.isMesh){m.userData.use=o.use;uses.push(m)}});g.add(c);if(o.dr)addDrawers(g,c,o.dr);if(o.lid)splitLid(g,c,o.lid);if(o.opn)setupOpen(g,c,o.opn)});return g}
 
 /* tapas y puertas reales de los modelos (nodos *_lid, *_top, *_door) */
-function setupOpen(g,c,O){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const sc=g.scale.x||1;
+function setupOpen(g,c,O){{/* la caja militar doble trae la tapa «b» suelta y apoyada: la cerramos como la «a» */const f=n=>{let r;c.traverse(o=>{if(o.name===n)r=o});return r};for(const k of['lid','loop']){const A=f('old_military_crate_'+k+'_a'),B=f('old_military_crate_'+k+'_b');if(A&&B&&A.parent===B.parent){B.position.copy(A.position);B.position.x+=1;B.quaternion.copy(A.quaternion)}}}
+  const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const sc=g.scale.x||1;
   const box=o=>{const b=new T.Box3().setFromObject(o);b.min.sub(g.position).divideScalar(sc).sub(c.position);b.max.sub(g.position).divideScalar(sc).sub(c.position);return b};
   const nodes=[];c.traverse(o=>{if(o.name&&o!==c)nodes.push(o)});const body=box(c),bc=body.getCenter(new T.Vector3());
   const key=n=>n.replace(/(lid|top|handle|clasp|latch|lock|loop|bottom|cloth)/g,'');const sel=new Set(),parts=[];
@@ -1351,7 +1353,7 @@ function laiaUpdate(dt,t){if(LMX){LMX.update(dt);if(LCUR===LIDLE&&LAA[LIDLE])LAA
   if(LA.st!=='follow'&&LA.hid){LA.hid=false;LG.visible=true}
   LG.position.set(LA.x,0,LA.z);LG.rotation.y=LA.face}
 /* ===== rutina de la señora Niebla: mecedora, cocinar, barrer el pasillo y dormir ===== */
-const NT={sit:{x:SEAT.x,z:SEAT.z},cook:{x:29.7,z:4.6,f:Math.PI/2},sweep:{x:3.6,z:10.9,x2:16.6},sleep:{x:22.85,z:14.3,y:-.04,f:Math.PI},dorm:{x:20.6,z:11.3,v:1},sotano:{x:10.2,z:19.4,v:1},jardin:{x:31.6,z:13.7,v:1},cuarto:{x:4.2,z:6.2,v:1},pasillo:{x:4.5,z:10.6,v:1},pasillo2:{x:11.5,z:10.6,v:1},pasillo3:{x:16.5,z:9.8,v:1},bano:{x:13,z:13.6,v:1}};
+const NT={sit:{x:SEAT.x,z:SEAT.z},cook:{x:29.7,z:4.6,f:Math.PI/2},sweep:{x:3.6,z:10.9,x2:16.6},sleep:{x:22.85,z:14.3,y:-.04,f:Math.PI},dorm:{x:20.6,z:11.3,v:1},sotano:{x:10.2,z:19.4,v:1},jardin:{x:31.6,z:13.7,v:1},cuarto:{x:4.2,z:6.2,v:1},pasillo:{x:4.5,z:10.6,v:1},pasillo2:{x:11.5,z:10.6,v:1},pasillo3:{x:16.5,z:9.8,v:1},bano:{x:11,z:13.6,v:1}};
 N.task='sit';N.tt=40+Math.random()*25;
 const BROOM=new T.Group();{const st=new T.Mesh(new T.CylinderGeometry(.016,.016,1.25,6),L({color:0x6a4a2a}));st.position.y=.62;BROOM.add(st);const br=new T.Mesh(new T.BoxGeometry(.28,.18,.06),L({color:0xb89a52}));br.position.y=.02;BROOM.add(br);BROOM.position.set(.32,0,.38);BROOM.rotation.x=.45;BROOM.visible=false;NG.add(BROOM)}
 function nextTask(){const ks=Object.keys(NT).filter(k=>k!==N.task);N.task=ks[Math.random()*ks.length|0];N.st='go';N.path=[];N.asleep=false;N.tt=NT[N.task].v?5+Math.random()*7:(N.task==='sit'?14+Math.random()*10:18+Math.random()*14);N.sdir=1}
@@ -1645,7 +1647,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(hidden&&HU&&HU.cam)cam.position.set(HU.cam.x,HU.cam.y,HU.cam.z);else cam.position.set(P.x,(hidden?.45:EYE)+bob+(hidden?0:stairY()),P.z);cam.rotation.set(P.pitch+sh,P.yaw+sh,0);
     const ch=fl(Math.floor(P.x/CS),Math.floor(P.z/CS));
     if(ROOMS[ch]&&ch!==P.room){P.room=ch;scene.background.setHex(ch==='G'?0x9cc8ee:0x0d0e12);$('vig').style.opacity=ch==='M'?1:0;if(ch!=='M')flash.visible=false;$('where').textContent=ROOMS[ch];const r=$('room');r.textContent=ROOMS[ch];r.classList.add('on');clearTimeout(roomT);roomT=setTimeout(()=>r.classList.remove('on'),1600)}
-    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'||P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:P.room==='C'?.4:P.room==='V'?.5:P.room==='G'?1.05:AMB0;amb.intensity+=(dk*(LOFF[P.room]?.28:1)-amb.intensity)*.05}
+    if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=Math.max(0,1-dM/10)*.9}{const dk=P.room==='M'?.9:P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:P.room==='C'?.4:P.room==='V'?.5:P.room==='G'?1.05:AMB0;amb.intensity+=(dk*(LOFF[P.room]?.28:1)-amb.intensity)*.05}
     if(!paused)nUpdate(dt,t);
     boltT-=dt;if(boltT<=0){boltT=18+Math.random()*20;bolt()}
     {const wx=watcher.position.x-cam.position.x,wz=watcher.position.z-cam.position.z,wd=Math.hypot(wx,wz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dot=(wx*fx+wz*fz)/wd;if(dot<.55){const ty=Math.atan2(-wx,-wz);if(Math.abs(Math.atan2(Math.sin(ty-watcher.rotation.y),Math.cos(ty-watcher.rotation.y)))>.5){watcher.rotation.y=ty;if(wd<7&&Math.random()<.5)setTimeout(()=>creak(.025),200)}}}pick();drawMap()}
