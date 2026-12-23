@@ -429,7 +429,7 @@ setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({co
   const ld=(f,len,cb)=>gl.load(GHB+'m2/'+f+'.glb?v=1',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});const w=new T.Group();w.add(sc);w.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(w),sz=bb.getSize(new T.Vector3()),k=len/Math.max(sz.x,sz.z),c=bb.getCenter(new T.Vector3());sc.position.set(-c.x,-bb.min.y,-c.z);const g2=new T.Group();g2.add(sc);g2.scale.setScalar(k);const o=new T.Group();o.add(g2);o.visible=false;scene.add(o);
    const mx2=new T.AnimationMixer(sc);if(gt.animations[0]){const ac2=mx2.clipAction(gt.animations[0]);ac2.play()}cb(o,mx2,g2,sz.x>=sz.z)},undefined,()=>{});
   const LANES=EASY?[-6,-13]:[-4.5,-9.5,-15.8];
-  LANES.forEach((x,i)=>ld('rata',.6,(o,mx2,g2,ax)=>{g2.rotation.y=ax?-Math.PI/2:0;BI.rats.push({o,mx:mx2,x,ph:i*3.7,last:0})}));
+  LANES.forEach((x,i)=>ld('rata',.6,(o,mx2,g2,ax)=>{g2.rotation.y=ax?Math.PI/2:Math.PI;BI.rats.push({o,mx:mx2,x,ph:i*3.7,last:0})}));
   for(let i=0;i<(EASY?1:2);i++)ld('cuervo',.85,(o,mx2,g2,ax)=>{g2.rotation.y=ax?Math.PI/2:0;BI.crows.push({o,mx:mx2,a:i*Math.PI,st:'fly',t:0,next:6+i*4})});
   const hit=w=>{if(G.over||N.st==='caught'||G.inCap||REG.bHit)return;REG.bHit=1;shriek();alertMsg(w==='rata'?'🐀 ¡Una rata se te mete entre los pies! Tropiezas y caes al suelo…':'🐦 ¡Un cuervo se lanza a por ti! Te asustas y caes al suelo…',2600);
    const p0=P.pitch,st=performance.now();const fall=()=>{const k=Math.min(1,(performance.now()-st)/700);P.pitch=p0+(-1.2-p0)*k;if(k<1)requestAnimationFrame(fall)};fall();
