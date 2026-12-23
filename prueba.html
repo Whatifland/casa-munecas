@@ -985,7 +985,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   if(gl){const pz0=b.z0,pz1=b.z1;const putG=(f,x,z,ry,h,cb)=>gl.load(GHB+'m2/'+f+'.glb?v=2',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:T.DoubleSide})}});
       const w=new T.Group();w.add(sc);w.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(w),sz=bb.getSize(new T.Vector3()),k=h/sz.y,c=bb.getCenter(new T.Vector3());sc.position.set(-c.x,-bb.min.y,-c.z);const g=new T.Group();g.add(sc);g.scale.setScalar(k);const o=new T.Group();o.add(g);o.position.set(x,0,z);o.rotation.y=ry;o.userData.noRx=1;scene.add(o);cb&&cb(o,sz.x*k,sz.z*k)},undefined,()=>{});
     putG('piano2',13.1,2.42,0,1.3,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);o.rotation.y=d>w?-Math.PI/2:Math.PI;cols.push([13.1-ww/2,13.1+ww/2,pz0,pz0+dd+.05]);o.position.z=pz0+dd/2+.02;o.traverse(m=>{if(m.isMesh){m.userData.use=U('Piano','',()=>{tone(262,.5,'triangle',.06);setTimeout(()=>tone(311,.5,'triangle',.05),220);setTimeout(()=>tone(392,.7,'triangle',.05),440)});uses.push(m)}})});
-    putG('sofa_v',12.65,6.55,Math.PI/2,.82,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);if(d>w)o.rotation.y+=Math.PI/2;o.position.x=b.x0+dd/2+.03;cols.push([b.x0,b.x0+dd+.05,6.55-ww/2,6.55+ww/2])})}
+    putG('sofa_v',12.65,6.55,Math.PI/2,.82,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);if(d>w)o.rotation.y+=Math.PI/2;o.position.x=12.2+dd/2+.03;o.position.z=6.55;cols.push([12.2,12.2+dd+.05,6.55-ww/2,6.55+ww/2])})}
   prop('fancy_picture_frame_02',13.1,1.85,b.z0+.01,{use:U('Cuadro','')});
   /* cuadros de la familia con marco de biblioteca (nogal oscuro y filete dorado) */
   {const wood=L({color:0x3a2314}),wood2=L({color:0x55331c}),gold=L({color:0xc09a48,emissive:0x2a1d08});
@@ -1730,14 +1730,14 @@ let last=performance.now(),stepT=0,roomT=null;
 const HQ={on:false,comp:null,ready:false,f:0};self.HQ=HQ;
 function hqSetup(){if(HQ.ready||touch)return;HQ.ready=true;
   /* luz que hace sombra: se coloca en la lámpara de la habitación donde estás */
-  const SL=new T.PointLight(0xffe0bc,0,9,1.6);SL.castShadow=true;SL.shadow.mapSize.set(512,512);SL.shadow.camera.near=.15;SL.shadow.camera.far=9;SL.shadow.bias=-.004;SL.shadow.radius=3;SL.userData.noFlick=1;scene.add(SL);HQ.SL=SL;
+  const SL=new T.PointLight(0xffe0bc,0,9,1.6);SL.castShadow=true;SL.shadow.mapSize.set(512,512);SL.shadow.camera.near=.15;SL.shadow.camera.far=9;SL.shadow.bias=-.004;SL.shadow.normalBias=.035;SL.shadow.radius=3;SL.userData.noFlick=1;scene.add(SL);HQ.SL=SL;
   const ML=new T.DirectionalLight(0xc0ceff,0);ML.castShadow=true;ML.shadow.mapSize.set(1024,1024);const sc=ML.shadow.camera;sc.left=sc.bottom=-16;sc.right=sc.top=16;sc.near=1;sc.far=80;ML.shadow.bias=-.0015;scene.add(ML);scene.add(ML.target);HQ.ML=ML;
   /* relieve en paredes y suelos: material con mapa de relieve a partir del propio dibujo */
   const sw=new Map(),conv=(m,floor)=>{if(!m||!m.isMeshLambertMaterial||!m.map||m.transparent)return m;if(sw.has(m))return sw.get(m);const n=new T.MeshPhongMaterial({map:m.map,color:m.color,emissive:m.emissive,bumpMap:m.map,bumpScale:floor?.05:.045,shininess:floor?28:6,specular:floor?0x2a2622:0x0c0c0c,side:m.side});sw.set(m,n);return n};
   const fset=new Set(Object.values(FLOOR)),wset=new Set(Object.values(WALL));
   scene.traverse(o=>{if(!o.isMesh)return;if(Array.isArray(o.material))o.material=o.material.map(m=>wset.has(m)?conv(m,false):fset.has(m)?conv(m,true):m);else if(wset.has(o.material)||fset.has(o.material))o.material=conv(o.material,fset.has(o.material))});
   /* todo hace y recibe sombra (lo que va cargando también) */
-  const tag=()=>scene.traverse(o=>{if(!o.isMesh||o.userData.hqS)return;o.userData.hqS=1;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.transparent||m.isMeshBasicMaterial||o===self.NIGHT||o.renderOrder<0)return;o.receiveShadow=true;const bb=o.geometry&&(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere));o.castShadow=!!bb&&bb.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<40});
+  const tag=()=>scene.traverse(o=>{if(!o.isMesh||o.userData.hqS)return;o.userData.hqS=1;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.transparent||m.isMeshBasicMaterial||m.colorWrite===false||!o.visible||o===self.NIGHT||o.renderOrder<0)return;o.receiveShadow=true;const bb=o.geometry&&(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere));o.castShadow=!!bb&&bb.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<40});
   tag();let tn=0;const ti=setInterval(()=>{tag();if(++tn>20)clearInterval(ti)},2500);
   /* posprocesado: brillo, viñeta y grano (se carga aparte) */
   const base='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',files=['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js'];
