@@ -469,7 +469,7 @@ function kidDoor(x,name,col,line,tint){const g=new T.Group();g.position.set(x,0,
   const tx=ctex((c,w,h)=>{c.clearRect(0,0,w,h);c.globalAlpha=.88;c.fillStyle=col;c.font='bold 70px "Comic Sans MS","Chalkboard SE",cursive';c.textAlign='center';c.translate(w/2,h/2);c.rotate(-.07);c.fillText(name.toUpperCase(),0,24);
     c.globalCompositeOperation='destination-out';for(let i=0;i<500;i++){c.fillRect((Math.random()-.5)*w,(Math.random()-.5)*h,2,2)}},1,1,256,128);
   M(new T.PlaneGeometry(.95,.47),0,0,1.6,.05,{p:g,mat:new T.MeshBasicMaterial({map:tx,transparent:true}),use:u})}
-{const tx=ctex((c,w,h)=>{c.clearRect(0,0,w,h);c.globalAlpha=.88;c.fillStyle='#e04848';c.font='bold 70px "Comic Sans MS","Chalkboard SE",cursive';c.textAlign='center';c.translate(w/2,h/2);c.rotate(-.07);c.fillText('LAIA',0,24)},1,1,256,128);M(new T.PlaneGeometry(.8,.4),0,7,2.45,11.97,{mat:new T.MeshBasicMaterial({map:tx,transparent:true})}).rotation.y=Math.PI}kidDoor(10.5,'Leo','#3aa24a','«¡Cuidado con la señora Niebla!»',0xd9b07c);kidDoor(14,'Mikey','#e04848','«Shhh… Si la oyes, escóndete.»',0xd9b07c);
+{const tx=ctex((c,w,h)=>{c.clearRect(0,0,w,h);c.globalAlpha=.88;c.fillStyle='#e04848';c.font='bold 70px "Comic Sans MS","Chalkboard SE",cursive';c.textAlign='center';c.translate(w/2,h/2);c.rotate(-.07);c.fillText('LAIA',0,24)},1,1,256,128);M(new T.PlaneGeometry(.8,.4),0,7,2.45,11.97,{mat:new T.MeshBasicMaterial({map:tx,transparent:true})}).rotation.y=Math.PI}kidDoor(16.4,'Leo','#3aa24a','«¡Cuidado con la señora Niebla!»',0xd9b07c);kidDoor(14,'Mikey','#e04848','«Shhh… Si la oyes, escóndete.»',0xd9b07c);
 /* Cocina: la estufa de hierro */
 b=BB.C;
 const stoveU=U('Nevera','',()=>openCh(SPOT.est));
@@ -933,7 +933,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
-  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.27,.42,5.0,{s:.17,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
+  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.32,.42,4.85,{s:.14,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
   prop('ArmChair_01',11.3,0,3.2,{ry:Math.PI*.75,use:Hd('Sillón','Detrás del sillón')});cols.push([10.7,11.9,2.6,3.8]);
   prop('CoffeeTable_01',12.2,0,5.8,{col:1,use:U('Mesita','')});prop('vintage_oil_lamp',12.75,.525,5.95,{s:.6});
   B(.5,.06,.36,0x6a1a2a,11.9,.525,5.75,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{show('Álbum de fotos','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
@@ -1009,7 +1009,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     REG.foxCD=0;anim.push(t=>{if(P.room!=='G'||G.over||N.st==='caught'||G.inCap||hidden||t<REG.foxCD)return;for(const[x,z]of FOXP)if((P.x-x)**2+(P.z-z)**2<.16){REG.foxCD=t+3.5;poison();break}});
     for(const[x,z,r]of[[28.6,9.4,0],[28.6,12.8,1],[28.5,13.4,2],[33.0,15.6,3],[35.6,12.0,4],[35.6,15.4,5]])prop('foxglove',x,0,z,{ry:r,use:fxU});
     for(const[x,z]of[[30.2,12.2],[33.8,12.2],[30.2,15],[33.8,15]]){const l=light(x,z,0xfff3dc,1.1,4.6,2.95);l.userData.noFlick=1}
-    {const sk=prop('sky',32,-18.8,12,{});self.SKYD=sk;const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
+    {const sk=prop('sky',32,-8.8,12,{s:.5});self.SKYD=sk;const it=setInterval(()=>{let n=0;sk.traverse(o=>{if(o.isMesh){n++;const mp=o.material.emissiveMap||o.material.map;o.material=new T.MeshBasicMaterial({map:mp,side:T.DoubleSide,depthWrite:false,fog:false});o.renderOrder=-10}});if(n)clearInterval(it)},700)}}
    /* tapas laterales de los muebles que quedan abiertos junto a la puerta de la escalera */
    {const pm=new T.MeshLambertMaterial({color:0xe9c7cf});const a=new T.Mesh(new T.BoxGeometry(1.32*.6,.93,.03),pm);a.position.set(KWx(31.34),.465,KWz(6.875));scene.add(a);}
    /* dormitorio de la señora Niebla: «Abandoned mansion bedroom» (Katydid), en espejo para que su hueco de puerta dé al pasillo */
