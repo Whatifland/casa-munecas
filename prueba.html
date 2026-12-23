@@ -1107,7 +1107,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    ['wooden_crate_01',14.6,11.72,Math.PI,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
-   ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,Math.PI/2,'Maleta',.5,.3,.45]]){
+   ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.92,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,0,'Maleta',.5,.45,.3]]){
     const c=chestSpot(t,'');c.lid={};const opts={ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined};
     if(n==='vintage_suitcase'){/* maleta tumbada */const pg=new T.Group();pg.position.set(x,0,z);pg.rotation.y=ry;pg.userData.noRx=1;scene.add(pg);const inn=new T.Group();inn.rotation.x=-Math.PI/2;pg.add(inn);opts.ry=0;opts.p=inn;const pr=prop(n,0,0,0,opts);
       const it=setInterval(()=>{let k=0;pr.traverse(o=>{if(o.isMesh)k++});if(!k)return;clearInterval(it);pg.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(pg);inn.position.y=-bb.min.y},500);if(Math.abs(Math.sin(ry))>.5)hw=Math.max(hw,.36);else hd=Math.max(hd,.36)}
