@@ -137,7 +137,7 @@ const MAP=[
 '#PPPPPPPPdVVV#GGGG#',
 '##=d=d==#VVVV#GGGG#',
 '##LLL|BB#VVVV#GGGG#',
-'#M===M==M##########',
+'#M======M##########',
 '#MMMMMMMM##########',
 '#MMMMMMMMu#########',
 '#MMMMMMMM##########',
@@ -870,7 +870,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   const deskU=U('Escritorio','');
   prop('cat_desk',b.x0+.3,0,6.3,{ry:Math.PI/2,use:deskU,dr:{t:'Cajón',rows:[[.31,.53,1],[.55,.72,1],[.74,.9,1]],quiet:1,w:.235,ox:.371}});cols.push([b.x0,b.x0+.6,5.62,6.98]);
   prop('laptop2',b.x0+.3,.672,6.15,{ry:Math.PI/2,use:U('Ordenador','',()=>show('Ordenador','Está bloqueado. En la pantalla pone tu nombre y la hora: las 3:15… igual que el reloj de bolsillo del cajón.'))});
-  prop('cat_chair2',b.x0+.95,0,6.1,{ry:-Math.PI/2+.25,use:U('Silla','')});cols.push([b.x0+.7,b.x0+1.2,5.85,6.35]);
+  prop('cat_chair2',b.x0+.95,0,6.6,{ry:-Math.PI/2-.3,use:U('Silla','')});cols.push([b.x0+.7,b.x0+1.2,6.35,6.85]);
   /* caja de juguetes: la tapa se abre, y dentro está la llave */
   {const g=grp(b.x0+.27,4.55,Math.PI/2),O={t:0,o:0,g,ins:new T.Vector3(0,.12,0)};SPOT.toy.lid=O;
    const base=prop('tb_base',0,0,0,{p:g,use:toyU}),piv=new T.Group();g.add(piv);let fit=false;
