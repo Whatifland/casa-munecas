@@ -1731,17 +1731,19 @@ function hqSetup(){if(HQ.ready||touch)return;HQ.ready=true;
   tag();let tn=0;const ti=setInterval(()=>{tag();if(++tn>20)clearInterval(ti)},2500);
   /* posprocesado: brillo, viñeta y grano (se carga aparte) */
   const base='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',files=['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js'];
-  const next=i=>{if(i>=files.length){try{const c=new T.EffectComposer(ren);c.addPass(new T.RenderPass(scene,cam));const bl=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.45,.86);c.addPass(bl);
+  const next=i=>{if(i>=files.length){try{const c=new T.EffectComposer(ren);c.addPass(new T.RenderPass(scene,cam));const bl=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.22,.4,.92);c.addPass(bl);
       const fx=new T.ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},vig:{value:.42}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:'uniform sampler2D tDiffuse;uniform float time,vig;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 col=c.rgb;col=mix(col,col*col*(3.-2.*col),.18);col*=vec3(1.02,1.,.97);float d=distance(vUv,vec2(.5));col*=1.-vig*smoothstep(.35,.85,d);col+=(h(vUv*1000.)-.5)*.035;gl_FragColor=vec4(col,c.a);}'});
       c.addPass(fx);HQ.fx=fx;HQ.comp=c;c.setPixelRatio(ren.getPixelRatio());c.setSize(innerWidth,innerHeight)}catch(e){HQ.comp=null}return}
     const sc2=document.createElement('script');sc2.src=base+files[i];sc2.onload=()=>next(i+1);sc2.onerror=()=>{};document.head.appendChild(sc2)};next(0)}
 function hqTick(){const want=QL===0&&!touch;if(want&&!HQ.ready)hqSetup();HQ.on=want&&HQ.ready;if(!HQ.ready)return;const SL=HQ.SL,ML=HQ.ML;
-  if(!HQ.on){SL.intensity=0;ML.intensity=0;amb.intensity=AMB0;return}
+  if(!HQ.on){if(HQ.bor){HQ.bor.intensity=HQ.bor.userData.base;HQ.bor=null}SL.intensity=0;ML.intensity=0;amb.intensity=AMB0;return}
   const out=P.x<-.1||P.room==='G';let best=null,bd=1e9;if(!out)for(const l of LIGHTS){if(!(l.userData.base>0))continue;const c=Math.floor(l.position.x/CS),r=Math.floor(l.position.z/CS);if(fl(c,r)!==P.room)continue;const d=(l.position.x-P.x)**2+(l.position.z-P.z)**2;if(d<bd){bd=d;best=l}}
-  if(best){SL.position.set(best.position.x,Math.min(best.position.y,2.75),best.position.z);SL.color.copy(best.color);SL.intensity+=((LOFF[P.room]?0:1.15)-SL.intensity)*.2}else SL.intensity*=.8;
+  /* la luz de sombra ocupa el sitio de la lámpara más cercana (misma intensidad, con su parpadeo) */
+  if(HQ.bor!==best){if(HQ.bor)HQ.bor.intensity=HQ.bor.userData.base;HQ.lastV=best?best.userData.base:0}HQ.bor=best;
+  if(best){SL.position.set(best.position.x,Math.min(best.position.y,2.75),best.position.z);SL.color.copy(best.color);SL.distance=best.distance;SL.decay=best.decay;const v=best.intensity>0?best.intensity:HQ.lastV;HQ.lastV=v;SL.intensity=v;best.intensity=0}else SL.intensity=0;
   ML.intensity+=((out?.55:0)-ML.intensity)*.15;if(self.NIGHT){ML.position.set(P.x-26,40,P.z+8);ML.target.position.set(P.x,0,P.z)}
-  amb.intensity=AMB0*(out?.8:.58);if((++HQ.f&1)===0)ren.shadowMap.needsUpdate=true;if(HQ.fx)HQ.fx.uniforms.time.value=(performance.now()/1000)%100}
+  amb.intensity=AMB0*(out?.8:.78);if((++HQ.f&1)===0)ren.shadowMap.needsUpdate=true;if(HQ.fx)HQ.fx.uniforms.time.value=(performance.now()/1000)%100}
 function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;const t=now/1000;if(started&&!G.over&&!gp)G.play+=dt;qTick(Math.min(rdt,.2),!started||G.over||gp);
   if(started&&!G.over&&!gp){const paused=msgOpen||padOpen||N.st==='caught';
     let f=0,s=0;if(!hidden&&!paused&&N.st!=='caught'&&!G.inCap){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;f-=joy.dy;s+=joy.dx}
