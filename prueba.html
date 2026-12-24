@@ -829,7 +829,7 @@ function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorl
 
 
 /* lo que hay dentro de cada caja se ve */
-function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){c.vis=1;return}const G0=new T.Group();G0.position.copy(O.ins);O.g.add(G0);c.vis=G0;/* con la tapa cerrada no se ve lo de dentro (si no, atraviesa la tapa) */anim.push(()=>{G0.visible=O.o>.06});const k=c.k,M=(col,o={})=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.8},o));
+function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){c.vis=1;return}const G0=new T.Group();G0.position.copy(O.ins);O.g.add(G0);c.vis=G0;/* si la caja está girada (la maleta tumbada), el contenido se pone derecho respecto al suelo: si no, las canicas y los papeles quedaban fuera */try{O.g.updateMatrixWorld(true);const pq=O.g.getWorldQuaternion(new T.Quaternion()),up=new T.Vector3(0,1,0).applyQuaternion(pq);if(up.y<.95)G0.quaternion.copy(pq.invert())}catch(e){}/* con la tapa cerrada no se ve lo de dentro (si no, atraviesa la tapa) */anim.push(()=>{G0.visible=O.o>.06});const k=c.k,M=(col,o={})=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.8},o));
   const add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);G0.add(m);return m};
   if(k==='cap'){const cp=capMesh();cp.position.set(0,.04,0);cp.rotation.z=Math.PI/2;G0.add(cp);c.capM=cp;/* sin luz nueva: añadir una luz congela el juego (recompila todos los materiales); el bote ya brilla solo */const gl=new T.Mesh(new T.SphereGeometry(.09,12,8),new T.MeshBasicMaterial({color:0x00eaff,transparent:true,opacity:.18,depthWrite:false}));gl.position.y=.04;G0.add(gl);c.capL={set intensity(v){gl.visible=v>0},get intensity(){return gl.visible?1:0}}}
   else if(k[0]==='n'){/* papel de verdad dentro de la caja: al tocarlo sube hasta la cara */const full=chTxt(k),mm=full.match(/^(.*?)[:.]\s*«([\s\S]*)»\.?$/)||(/^Una lista/.test(full)?[full,'Una lista escrita con letra elegante','Leo ✓   Laia ✓   Mikey ✓   Batora ☐']:null);/* la lista se ve como papel, no como foto de una mesa */const isNews=mm&&/recorte|periódico/i.test(mm[1]);/* el recorte de periódico usa su foto de siempre */const src=isNews&&cImg(k,c)?cImg(k,c):mm?noteImg(mm[2],isNews?'news':'hand'):cImg(k,c);
@@ -1066,7 +1066,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* cuadros de la familia con marco de biblioteca (nogal oscuro y filete dorado) */
   {const wood=L({color:0x3a2314}),wood2=L({color:0x55331c}),gold=L({color:0xc09a48,emissive:0x2a1d08});
    const fr=(img,x,z,ry,w,h,t,d)=>{const g=new T.Group();g.position.set(x,1.78,z);g.rotation.y=ry;scene.add(g);const src='img/'+img+'.jpg?v=1';
-    const u=U(t,d,()=>show(t,d,src));const tx=new T.TextureLoader().load(src);
+    const u=U(t,'',()=>show(t,'',src));const tx=new T.TextureLoader().load(src);
     M(new T.PlaneGeometry(w,h),0,0,0,.035,{p:g,mat:L({map:tx,color:0xf2ece2}),use:u});
     const lp=.03,fw=.1,W=w+2*lp,Hh=h+2*lp,bx=(bw,bh,x2,y2,z2,dd,m)=>{const k=M(new T.BoxGeometry(bw,bh,dd),0,x2,y2,z2,{p:g,mat:m,use:u})};
     bx(W+2*fw,Hh+2*fw,0,0,.012,.024,wood);
@@ -1076,15 +1076,15 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    fr('cuadro_gnomo',19.6,b.z1-.01,Math.PI,.58,.85,'Cuadro: el gnomo','Un gnomo de Navidad con gorro rojo, dibujado con ceras sobre papel de cuadrícula.');
    fr('cuadro_navidad',13.15,b.z1-.01,Math.PI,.6,.8,'Cuadro: Navidad','Una postal de Navidad con nieve azul, estrellas plateadas, un abeto y el belén.');
    fr('cuadro_caja',16.4,b.z0+.01,0,.6,.8,'Cuadro: la habitación de la caja','Una habitación de muñecas hecha en una caja: paredes de corazones, una ventana con luna y un osito durmiendo.');
-   fr('cuadro_armario',b.x0+.01,6.7,Math.PI/2,.56,1,'Cuadro: el armario pintado','Un armario blanco con un gran corazón pintado a mano y lunares de acuarela.')}
+   fr('cuadro_armario',18.35,b.z0+.01,0,.56,1,'Cuadro: el armario pintado','Un armario blanco con un gran corazón pintado a mano y lunares de acuarela.')}
   /* más muebles antiguos de la biblioteca */
-  prop('vintage_grandfather_clock_01',18.35,0,b.z0+.25,{ry:0,use:U('Reloj de pie','',()=>{for(let i=0;i<8;i++)setTimeout(()=>{tone(392,1.1,'sine',.09);tone(196,1.3,'triangle',.05)},i*800);lure(18.35,3.2,12,'🕰️ ¡El reloj da campanadas! La señora Niebla vendrá a pararlo… aprovecha')})});cols.push([16.95,17.65,b.z1-.5,b.z1]);
+  prop('vintage_grandfather_clock_01',b.x0+.25,0,6.55,{ry:Math.PI/2,use:U('Reloj de pie','',()=>{for(let i=0;i<8;i++)setTimeout(()=>{tone(392,1.1,'sine',.09);tone(196,1.3,'triangle',.05)},i*800);lure(b.x0+1.3,6.55,12,'🕰️ ¡El reloj da campanadas! La señora Niebla vendrá a pararlo… aprovecha')})});cols.push([b.x0,b.x0+.5,6.2,6.9]);
   prop('GothicCommode_01',b.x1-.28,0,4.3,{ry:-Math.PI/2,use:U('Cómoda','')});cols.push([b.x1-.56,b.x1,3.55,5.05]);
   prop('brass_candleholders',b.x1-.3,.86,4.3,{ry:-Math.PI/2,use:U('Candelabros','')});
   prop('ornate_mirror_01',b.x1-.02,1.65,4.3,{ry:-Math.PI/2,use:mirU});
   prop('tea_set_01',14.2,.532,5.1,{ry:.4+Math.PI/2,s:.82,use:U('Juego de té','')});
   
-  for(const[x,z,r]of[[b.x0+.35,7.45,Math.PI/2],[15.4,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
+  for(const[x,z,r]of[[15.4,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
@@ -2109,7 +2109,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);if(AMBS){const A=AMBS,t=ac.currentTime,out=P.x<-.1,inG=P.room==='G';
       A.wind.gain.value+=((out?.11:inG?.05:0)-A.wind.gain.value)*.04;A.fridge.gain.value+=((P.room==='C'?.03:0)-A.fridge.gain.value)*.05;
       if((out||inG)&&t>A.tC){A.tC=t+.5+Math.random()*1.4;const f=4200+Math.random()*500,n=2+(Math.random()*3|0);for(let k=0;k<n;k++)setTimeout(()=>tone(f,.03,'square',.0045),k*55)}
-      {const dC=Math.min(Math.hypot(P.x-9.8,P.z-8.3),Math.hypot(P.x-18.35,P.z-2.3));if(dC<7&&!out&&t>A.tK){A.tK=t+1;A.tk^=1;tone(A.tk?2300:1900,.025,'square',.012*(1-dC/7))}}
+      {const dC=Math.min(Math.hypot(P.x-9.8,P.z-8.3),Math.hypot(P.x-12.25,P.z-6.55));if(dC<7&&!out&&t>A.tK){A.tK=t+1;A.tk^=1;tone(A.tk?2300:1900,.025,'square',.012*(1-dC/7))}}
       if(P.room==='B'&&t>A.tD){A.tD=t+2+Math.random()*3.5;tone(1600+Math.random()*500,.07,'sine',.035);setTimeout(()=>tone(900,.12,'sine',.02),70)}}boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=(P.room==='M'?Math.max(.25,1-dM/10):0)*.9}{const dk=P.room==='M'?.9:P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:P.room==='C'?.4:P.room==='V'?.5:P.room==='G'?1.05:AMB0;amb.intensity+=(dk*(LOFF[P.room]?.28:1)*(self.DARK&&P.room!=='G'?.4:1)-amb.intensity)*.05}
     if(!paused)nUpdate(dt,t);
     
