@@ -1707,10 +1707,10 @@ addEventListener('keyup',e=>K[e.code]=0);
 const cv=$('cv');const lock=()=>{if(!touch&&started&&!padOpen)try{const p=cv.requestPointerLock&&cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv&&started&&!gp&&!G.over){use();return}dragging=true;lock()});
 addEventListener('mouseup',()=>dragging=false);
-addEventListener('mousemove',e=>{if(!started||padOpen||gp)return;if(document.pointerLockElement===cv||dragging){P.yaw-=e.movementX*.0026;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-e.movementY*.0026))}});
+addEventListener('mousemove',e=>{if(!started||padOpen||gp||VLOCK())return;if(document.pointerLockElement===cv||dragging){P.yaw-=e.movementX*.0026;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-e.movementY*.0026))}});
 const joy={id:null,ox:0,oy:0,dx:0,dy:0},look={id:null,x:0,y:0};
 cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){TAPS[t.identifier]={x:t.clientX,y:t.clientY,t:performance.now(),m:0};if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.style.display='block'}else if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
-cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];if(tp)tp.m=Math.max(tp.m,Math.hypot(t.clientX-tp.x,t.clientY-tp.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];if(tp)tp.m=Math.max(tp.m,Math.hypot(t.clientX-tp.x,t.clientY-tp.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===look.id){if(VLOCK()){look.x=t.clientX;look.y=t.clientY;continue}P.yaw-=(t.clientX-look.x)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-look.y)*.005));look.x=t.clientX;look.y=t.clientY}}e.preventDefault()},{passive:false});
 const tend=e=>{for(const t of e.changedTouches){const tp=TAPS[t.identifier];delete TAPS[t.identifier];if(tp&&e.type==='touchend'&&tp.m<14&&performance.now()-tp.t<400)tapUse(t.clientX,t.clientY);if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none';$('knob').style.transform=''}if(t.identifier===look.id)look.id=null}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 $('bLight').style.display='none';$('bUse').onclick=()=>use();$('bLight').onclick=()=>toggle();$('bMus').onclick=()=>music();
@@ -1786,9 +1786,10 @@ $('ptry').onclick=()=>{if(code.join('')===SAFECODE){closePad();G.corona=true;inv
   else{const p=$('pad');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');creak(.15)}};
 
 /* interaction */
+/* mientras se ve el vídeo del cambio de edad no se puede mirar ni tocar nada */function VLOCK(){return !!(G.inCap&&REG.reflBusy&&performance.now()<REG.reflBusy)}
 const ray=new T.Raycaster();ray.far=2.6;let target=null,tObj=null;
-function pick(){target=null;if(!hidden&&!msgOpen&&!padOpen){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(uses,false)[0];target=h?h.object.userData.use:null;tObj=h?h.object:null}
-  $('cross').classList.toggle('on',!!target);const pr=$('prompt');
+function pick(){target=null;if(!hidden&&!msgOpen&&!padOpen&&!VLOCK()){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(uses,false)[0];target=h?h.object.userData.use:null;tObj=h?h.object:null}
+  $('cross').classList.toggle('on',!!target);$('cross').style.visibility=VLOCK()?'hidden':'';const pr=$('prompt');
   if(target){const t=target.door?(target.door.lock&&!G[target.door.lock]?'Puerta cerrada':target.door.open?'Cerrar puerta':'Abrir puerta'):target.hide?'Esconderse: '+target.t:target.t;pr.textContent=t;pr.style.display='none'}else pr.style.display='none'}
 const TAPS={};const ray2=new T.Raycaster();
 function tapUse(x,y){if(!started||G.over||gp||padOpen)return;if(msgOpen||hidden||G.inCap)return use();const ndc={x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1};ray2.far=2.9;ray2.setFromCamera(ndc,cam);const h=ray2.intersectObjects(uses,false)[0];
