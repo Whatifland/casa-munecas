@@ -175,7 +175,7 @@ const SAFECODE=LAY?(()=>{let c=1000+lhash('codigo')%9000;if(c===1893)c=1894;retu
 const SP={
  laiak:[{x:12.6,y:.02,z:9.05,r:.6,d:'en el suelo del pasillo'},{x:15.9,y:.02,z:3.2,r:1.2,d:'en el salón, junto al televisor'},{x:24.4,y:.02,z:7.3,r:.3,d:'en la cocina, en el suelo junto a la puerta'},{x:20.7,y:.02,z:11.3,r:2,d:'en el dormitorio de la señora, junto a la entrada'}],
  ludo:[{d:'dentro de la caja de juguetes'},{x:2.32,y:.675,z:6.65,r:.8,d:'encima del escritorio'},{x:7.6,y:.825,z:3.13,r:0,d:'encima de la cómoda'},{x:5.15,y:.02,z:4.3,r:1.3,d:'en el suelo, a los pies de la cama'}],
- laton:[{x:16.32,y:.421,z:4.85,r:.9,d:'en la mesita junto a su mecedora'},{x:14.1,y:.535,z:4.75,r:2.2+Math.PI/2,d:'en la mesa baja del salón'},{x:20.55,y:.02,z:2.95,r:.4,d:'en el suelo, delante del sillón'}],
+ laton:[{x:15.1,y:.421,z:4.85,r:.9,d:'en la mesita junto a su mecedora'},{x:14.1,y:.535,z:4.75,r:2.2+Math.PI/2,d:'en la mesa baja del salón'},{x:20.55,y:.02,z:2.95,r:.4,d:'en el suelo, delante del sillón'}],
  palanca:[{x:6.4,y:.02,z:17.15,r:.5,d:'en el suelo, entre las cajas militares'},{x:14.4,y:.02,z:17.1,r:1.4,d:'en el suelo, delante del banco de trabajo'},{x:3.5,y:.02,z:20.4,r:2.4,d:'en el suelo, junto a las cajas del fondo'}],
  paleta:[{x:31.45,y:.955,z:4.75,r:2.2,d:'en la encimera de la cocina'},{x:31.5,y:.46,z:2.6,r:.6,d:'encima de la caja de madera del rincón de la cocina'},{x:26.0,y:.835,z:5.15,r:1.1,d:'encima de la mesa de la cocina'}],
  tierra:[{x:30.9,z:15.35,d:'bajo el columpio'},{x:34.3,z:12.7,d:'cerca de las dedaleras del fondo'},{x:29.9,z:10.3,d:'junto a la entrada del jardín'}],
@@ -372,7 +372,7 @@ let shF=0;
 
 /* Salón de la señora Niebla */
 b=BB.N;
-const SEAT={x:15,z:5,face:Math.PI};let SEATK=.16;
+/* la mecedora, frente a la tele */const SEAT={x:16.3,z:5,face:Math.PI};let SEATK=.16;
 const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
 const tvU=U('Televisor','');
 const scr=M(new T.PlaneGeometry(.38,.3),0,14.95,1.05,2.7,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});
@@ -403,7 +403,7 @@ const KL=new T.Group();{const q=SPAT('laton');KL.position.set(q.x,q.y,q.z);KL.ro
  anim.push(()=>{if(held&&!busy){const T1=camT();pm.position.copy(T1.p);pm.quaternion.copy(T1.q)}});
  const pu=U('Papel','',()=>{if(busy)return;G.paper=true;creak(.02);noise(.12,.05,2600);held=!held;fly(held)});pm.userData.use=pu;uses.push(pm)}
 const klU=U('Llave','',()=>{if(G.laton)return;G.laton=true;KL.visible=false;inv();track('llave-laton',true);goal('abre la puerta del sótano, en la cocina');(keyFX('laton'),0)&&alertMsg('🗝️ Llave del sótano',1800);creak(.03)});
-{const kl=new T.PointLight(0xffd890,.4,1.2,2);kl.position.set(16.32,.6,4.82);scene.add(kl);anim.push(t=>{kl.intensity=KL.visible?(.15+Math.max(0,Math.sin(t*2.3))*.4):0})}
+{const kl=new T.PointLight(0xffd890,.4,1.2,2);kl.position.set(15.1,.6,4.82);scene.add(kl);anim.push(t=>{kl.intensity=KL.visible?(.15+Math.max(0,Math.sin(t*2.3))*.4):0})}
 /* la llave del cuarto de Laia (cambia de sitio en cada partida) */
 const KLA=new T.Group();{const q=SPAT('laiak');KLA.position.set(q.x,q.y,q.z);KLA.rotation.set(-Math.PI/2,0,q.r);scene.add(KLA);REG.klaG=KLA;setTimeout(()=>prop('llave',0,0,0,{p:KLA,s:.22,solid:0xff6fb0,use:U('Llave rosa','',()=>{if(G.laiaK)return;G.laiaK=true;KLA.visible=false;inv();track('llave-laia',true);keyFX('laia');alertMsg('🗝️ Llave del cuarto de Laia',2000);creak(.03)})}),0);
  const kl=new T.PointLight(0xff80c0,.4,1.2,2);kl.position.set(q.x,q.y+.3,q.z);scene.add(kl);anim.push(t=>{kl.intensity=KLA.visible?(.15+Math.max(0,Math.sin(t*2.6))*.45):0})}
@@ -870,7 +870,7 @@ const CTOY=['Un oso de peluche con un ojo de botón suelto. Lleva una etiqueta: 
 const CSCARE=['¡Una polilla enorme sale volando hacia tu cara! Se pierde en la oscuridad.',
  '¡Un muñeco de resorte salta con un chirrido! Se queda mirándote, balanceándose.'];
 const CEMPTY=['Está vacía. Solo hay polvo.','Vacía. Al fondo, un lazo rosa.','Nada. Huele a naftalina.','Vacía. Alguien llegó antes que tú.','Vacía, salvo por una canica que rueda hasta el fondo.'];
-const MILK=[[26.0,5.8,0],[27.65,6.3,1],[24.7,2.7,2],[3.6,2.25,0],[2.35,6.8,1],[14.2,5.65,2],[16.6,4.6,0],[17.9,7.6,1],[21.2,15.35,0]],MILKG=[];
+const MILK=[[26.0,5.8,0],[27.65,6.3,1],[24.7,2.7,2],[3.6,2.25,0],[2.35,6.8,1],[14.2,5.65,2],[15.55,4.2,0],[17.9,7.6,1],[21.2,15.35,0]],MILKG=[];
 const CH=[],SPOT={};
 function chestSpot(t,base,key){const c={t,base,key,k:'e0',op:false,lid:null};CH.push(c);if(key)SPOT[key]=c;return c}
 chestSpot('Caja de juguetes','Peonzas y bloques rotos.','toy');chestSpot('Aparador','Cubiertos de plata y recortes de periódico: «Desaparecidos cuatro niños — 1984».','apa');chestSpot('Nevera','Está fría. Alguien ha rayado en la puerta: «L + M + S + L. Saldremos».','est');
@@ -1088,7 +1088,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
-  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',12.52,.655,4.22,{p:REG.BKO,s:.14,ry:Math.PI/2,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
+  prop('WoodenTable_02',15.1,0,4.85,{col:1});prop('radio',12.52,.655,4.22,{p:REG.BKO,s:.14,ry:Math.PI/2,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
   prop('ArmChair_01',b.x1-.6,0,2.92,{ry:-Math.PI/2,use:Hd('Sillón','Detrás del sillón')});cols.push([b.x1-1.05,b.x1-.15,2.45,3.4]);
   prop('CoffeeTable_01',14.2,0,5.0,{ry:Math.PI/2,col:1,use:U('Mesita','')});prop('vintage_oil_lamp',14.3,.525,4.5,{s:.6});
   B(.36,.06,.5,0x6a1a2a,14.15,.525,5.45,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{alertMsg('📷 Chicago, 1893.',3200);if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
@@ -1335,7 +1335,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     else prop(n,x,0,z,opts);cols.push([x-hw,x+hw,z-hd,z+hd])}
   assignCh();
   /* maletas: la tapa del modelo queda por debajo del borde; se sube hasta enrasarla (se comprueba en el mundo, cerrada) */
-  {let n=0;const it=setInterval(()=>{if(++n>150)clearInterval(it);scene.traverse(o=>{if(!o.isMesh||!/suitcase_0\d_top/i.test(o.name))return;let g=o.parent;while(g&&g.parent&&g.parent!==scene)g=g.parent;if(!g)return;let bot=-1e9;const nm=o.name.replace(/_top.*/i,'');g.traverse(m=>{if(m.isMesh&&m!==o&&m.name.indexOf(nm)===0&&/_bottom/i.test(m.name))bot=Math.max(bot,new T.Box3().setFromObject(m).max.y)});if(bot<-1e8)return;let pv=o.parent,open=false;while(pv&&pv!==g){if(Math.abs(pv.rotation.x)+Math.abs(pv.rotation.z)>.01&&pv!==o.parent.parent)open=true;pv=pv.parent}const piv=o.parent;if(Math.abs(piv.rotation.x)+Math.abs(piv.rotation.z)>.01)return;const tb=new T.Box3().setFromObject(o),dy=bot-tb.max.y+.03;if(dy>.004&&dy<.08){const wp=o.getWorldPosition(new T.Vector3());wp.y+=dy;o.position.copy(o.parent.worldToLocal(wp))}})},800)}
+  {let n=0;const it=setInterval(()=>{if(++n>150)clearInterval(it);scene.traverse(o=>{if(!o.isMesh||!/suitcase_0\d_top/i.test(o.name)||o.userData.lifted)return;let g=o.parent;while(g&&g.parent&&g.parent!==scene)g=g.parent;if(!g)return;let bot=-1e9;const nm=o.name.replace(/_top.*/i,'');g.traverse(m=>{if(m.isMesh&&m!==o&&m.name.indexOf(nm)===0&&/_bottom/i.test(m.name))bot=Math.max(bot,new T.Box3().setFromObject(m).max.y)});if(bot<-1e8)return;let pv=o.parent,open=false;while(pv&&pv!==g){if(Math.abs(pv.rotation.x)+Math.abs(pv.rotation.z)>.01&&pv!==o.parent.parent)open=true;pv=pv.parent}const piv=o.parent;if(Math.abs(piv.rotation.x)+Math.abs(piv.rotation.z)>.01)return;const tb=new T.Box3().setFromObject(o),dy=bot-tb.max.y+.03;/* solo una vez: repetirlo la iba subiendo y al abrir la maleta la tapa salía volando */o.userData.lifted=1;if(dy>.004&&dy<.08){const wp=o.getWorldPosition(new T.Vector3());wp.y+=dy;o.position.copy(o.parent.worldToLocal(wp))}})},800)}
   /* baño antiguo («The Bathroom (Free)», de Evan, CC BY): bañera con cortina, lavabo con espejo, toallas, velas y tazas */
   {const bb=BB.B;light(bb.cx,bb.cz,0xfff0d8,.6,7,2.7);S(.08,0xfff0c0,bb.cx,2.8,bb.cz,{emi:0xffd890});
    /* esconderse dentro de la bañera, detrás de la cortina */const tubH=Hd('Bañera','Dentro de la bañera, detrás de la cortina');tubH.cam={x:bb.x0+.62,y:.55,z:bb.z0+.42,yaw:Math.PI};
