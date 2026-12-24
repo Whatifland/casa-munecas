@@ -615,13 +615,14 @@ function machineFX(x,z,MQM){const E0=new T.Color(0x8c9094),EE=new T.Color(0xd8f6
   const bolt=(l,a,b2)=>{const p=l.geometry.attributes.position;for(let i=0;i<14;i++){const f=i/13,j=i&&i<13?.14:0;p.setXYZ(i,a[0]+(b2[0]-a[0])*f+(Math.random()-.5)*j,a[1]+(b2[1]-a[1])*f+(Math.random()-.5)*j,a[2]+(b2[2]-a[2])*f+(Math.random()-.5)*j)}p.needsUpdate=true};
   const el=new T.PointLight(0x8fe4ff,0,7,2);el.position.set(x,2.2,z-.4);scene.add(el);
   const rad=new T.PointLight(0x66ff55,0,6,2);rad.position.set(x,1.3,z-.6);scene.add(rad);
-  let next=6+Math.random()*6,mode='',left=0,ph=[],tick=0,last=0;let force='';if(/dbg/.test(location.hash))window.__mfx=m=>{force=m||'';next=0};
+  let next=6+Math.random()*6,mode='',left=0,ph=[],tick=0,last=0;let force='',fLeft=0;if(/dbg/.test(location.hash))window.__mfx=m=>{force=m||'';next=0};self.MFX=(m,d)=>{force=m;fLeft=d||0;next=0;left=0};
   anim.push(t=>{const dt=Math.min(.1,t-last||0);last=t;const near=P.room==='M'?Math.max(0,1-Math.hypot(P.x-x,P.z-z)/14):0;
     if(left<=0){if(mode){mode='';setE(E0,0)}arcs.forEach(l=>l.visible=false);el.intensity=0;rad.intensity*=.9;next-=dt;
-      if(next<=0){mode=force||(Math.random()<.6?'el':'rad');force='';left=mode==='el'?1.1+Math.random()*.9:2.6;next=8+Math.random()*10;
+      if(next<=0){mode=force||(Math.random()<.6?'el':'rad');force='';left=fLeft||(mode==='el'?1.1+Math.random()*.9:2.6);fLeft=0;next=8+Math.random()*10;
         if(near>0&&mode==='el'){noise(.35,.12*near,5200);noise(.25,.1*near,3000,.3);noise(.4,.12*near,6000,.6)}}
       return}
     left-=dt;
+    if(mode==='both'){/* durante el envejecimiento o el rejuvenecimiento: rayos, brillo verde y chisporroteo a la vez */const nb=Math.max(near,.75),kr=.5+Math.sin(t*9)*.5;rad.intensity=2.5+kr*2.5;tick-=dt;if(tick<=0){tick=.05+Math.random()*.06;const E=ends();arcs.forEach((l,i)=>{const e=E[i%5];l.visible=Math.random()<.85;if(l.visible)bolt(l,e[0],[e[1][0]+(i>4?.02:0),e[1][1]+(i>4?.02:0),e[1][2]])});const k=Math.random();el.intensity=1.2+k*2.5;setE(Math.random()<.5?EE:ER,.4+k*.6);if(Math.random()<.55)noise(.06+Math.random()*.12,(.06+Math.random()*.08)*nb,3500+Math.random()*3500);if(Math.random()<.15)noise(.25,.1*nb,180)}return}
     if(mode==='el'){tick-=dt;if(tick<=0){tick=.05+Math.random()*.06;const E=ends();arcs.forEach((l,i)=>{const e=E[i%5];l.visible=Math.random()<.8;if(l.visible)bolt(l,e[0],[e[1][0]+(i>4?.02:0),e[1][1]+(i>4?.02:0),e[1][2]])});const k=Math.random();el.intensity=1.5+k*3;setE(EE,.3+k*.7)}}
     else{const k=.5+Math.sin(t*9)*.5;rad.intensity=2+k*2.5;setE(ER,.5+k*.5);if(near>0&&Math.random()<dt*14)noise(.015,.18*near,7000)}});
 }
@@ -668,7 +669,7 @@ function reflAge(){const bk=a=>{let n=9;for(const x of RSTEP)if(a>=x)n=x;return 
   ld(RF.a,im(from));RF.t={a:O,b:0,v:0};
   /* al rejuvenecer (antimateria) se ve el vídeo del último paso al revés */const yng=bk(from)>b1,kU=b1+'_'+RSTEP[Math.min(RSTEP.length-1,RSTEP.indexOf(b1)+1)],vf=yng?(RVID[kU]&&RVID[kU]+'_rev'):RVID[key];
   if(bk(from)!==b1&&vf){/* vídeo de la transformación (Google Flow) reflejado en el cristal */if(!RF.vt){RF.vt=new T.VideoTexture(V);RF.v.material.map=RF.vt;RF.v.material.needsUpdate=true}
-    V.src='video/refl/'+vf+'.mp4?v=2';V.preload='auto';V.muted=true;V.load();REG.reflBusy=performance.now()+11000;V.onplaying=()=>{V.onplaying=null;RF.t={a:0,b:0,v:O}};V.onerror=()=>{REG.reflBusy=0};V.play().catch(()=>{V.oncanplay=()=>{V.oncanplay=null;V.play().catch(()=>{})}});
+    V.src='video/refl/'+vf+'.mp4?v=2';try{self.MFX&&self.MFX('both',10.5)}catch(e){}V.preload='auto';V.muted=true;V.load();REG.reflBusy=performance.now()+11000;V.onplaying=()=>{V.onplaying=null;RF.t={a:0,b:0,v:O}};V.onerror=()=>{REG.reflBusy=0};V.play().catch(()=>{V.oncanplay=()=>{V.oncanplay=null;V.play().catch(()=>{})}});
     V.loop=false;const hold=()=>{REG.reflBusy=0;V.pause();try{V.currentTime=Math.max(0,V.duration-.06)}catch(e){}};V.ontimeupdate=()=>{if(V.duration&&V.currentTime>V.duration-.12){V.ontimeupdate=null;hold();REG.reflT=setTimeout(()=>RF.t={a:0,b:0,v:0},2600)}};
     V.onended=()=>{V.ontimeupdate=null;hold();clearTimeout(REG.reflT);REG.reflT=setTimeout(()=>RF.t={a:0,b:0,v:0},2600)};REG.reflT2=setTimeout(()=>RF.t={a:0,b:0,v:0},14000);return}
   ld(RF.b,im(to));REG.reflBusy=performance.now()+4500;REG.reflT2=setTimeout(()=>RF.t={a:0,b:O,v:0},1600);REG.reflT=setTimeout(()=>RF.t={a:0,b:0,v:0},8000)}
