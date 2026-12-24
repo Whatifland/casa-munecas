@@ -1213,16 +1213,16 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     function carve(B,sp){const dep=sp.dep||.09,fr=sp.fr||.04,lo=Math.min(sp.f-sp.sg*dep,sp.f+sp.sg*fr),hi=Math.max(sp.f-sp.sg*dep,sp.f+sp.sg*fr),X=sp.ax==='x',A=X?2:0,F=X?0:2,mid=(sp.a0+sp.a1)/2,w=sp.a1-sp.a0,hh=sp.y1-sp.y0;
       const hc=sp.k==='door'?(sp.h==='a0'?sp.a0:sp.a1):mid,piv=new T.Group();piv.position.set(X?sp.f:hc,0,X?hc:sp.f);scene.add(piv);
       const O={t:0,o:0},u=sp.u||U(sp.t,'',()=>{if(sp.gate&&!sp.gate())return;O.t=O.t?0:1;if(sp.k==='drawer')drawerSnd(!!O.t);else creak(.04)});sp.O=O;const reg=m=>{m.userData.use=u;uses.push(m)};
-      let FM=-1e9;
+      const FV=[];
       for(const b of B){const V=b.V,body=[],door=[];
         for(let i=0;i<V.length;i+=24){const tri=[V.slice(i,i+8),V.slice(i+8,i+16),V.slice(i+16,i+24)],cf=(tri[0][F]+tri[1][F]+tri[2][F])/3;
           const amin=Math.min(tri[0][A],tri[1][A],tri[2][A]),amax=Math.max(tri[0][A],tri[1][A],tri[2][A]),ymin=Math.min(tri[0][1],tri[1][1],tri[2][1]),ymax=Math.max(tri[0][1],tri[1][1],tri[2][1]);
           if(cf<lo||cf>hi||amax<=sp.a0||amin>=sp.a1||ymax<=sp.y0||ymin>=sp.y1){for(const q of tri)body.push(...q);continue}
-          let inP=clipP(clipP(clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false),1,sp.y0,true),1,sp.y1,false);fan(inP,door);for(const q of inP)FM=Math.max(FM,(q[F]-sp.f)*sp.sg);
+          let inP=clipP(clipP(clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false),1,sp.y0,true),1,sp.y1,false);fan(inP,door);for(const q of inP)FV.push((q[F]-sp.f)*sp.sg);
           fan(clipP(tri,A,sp.a0,false),body);fan(clipP(tri,A,sp.a1,true),body);const midA=clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false);fan(clipP(midA,1,sp.y0,false),body);fan(clipP(midA,1,sp.y1,true),body)}
         b.V=body;if(door.length){const m=new T.Mesh(geo(door,piv.position.x,piv.position.z),b.mat);piv.add(m);reg(m)}}
       const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
-      if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);/* la caja del cajón empieza justo detrás del frente de verdad (si no, queda un hueco de varios centímetros) */const tz=FM>-1?Math.min(dep,Math.max(0,.04-FM))+.15:dep+.15;tr.position.set(X?-sp.sg*tz:0,(sp.y0+sp.y1)/2,X?0:-sp.sg*tz);piv.add(tr);reg(tr);
+      if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);/* la caja del cajón empieza justo detrás del frente de verdad (si no, queda un hueco de varios centímetros) *//* el frente es curvo: la caja empieza detrás de la parte más hundida del frente (si no, asomaba por las esquinas) */const fv=FV.filter(v=>v>-dep*.5).sort((a,b)=>a-b),FM=fv.length?fv[Math.floor(fv.length*.05)]:-1e9;const tz=FM>-1?Math.min(dep,Math.max(0,.015-FM))+.15:dep+.15;tr.position.set(X?-sp.sg*tz:0,(sp.y0+sp.y1)/2,X?0:-sp.sg*tz);piv.add(tr);reg(tr);
         if(sp.extra)sp.extra(piv,tr,dep,hh);const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
       else{const DB=new T.MeshLambertMaterial({color:0x2e1c10}),db=new T.Mesh(X?new T.BoxGeometry(.015,hh-.02,w-.02):new T.BoxGeometry(w-.02,hh-.02,.015),DB);db.position.set(X?-sp.sg*(dep-.012):mid-hc,(sp.y0+sp.y1)/2,X?mid-hc:-sp.sg*(dep-.012));piv.add(db);reg(db);
         const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
