@@ -1399,9 +1399,11 @@ const pd=()=>Math.hypot(P.x-N.x,P.z-N.z);
 function far(){return SPAWN.map(s=>[s,Math.hypot((s[0]+.5)*CS-P.x,(s[1]+.5)*CS-P.z)]).sort((a,b2)=>b2[1]-a[1])[0][0]}
 function spawn(){const s=far();N.x=(s[0]+.5)*CS;N.z=(s[1]+.5)*CS;N.path=[];N.st='patrol';N.pt=40+Math.random()*25;NG.visible=true;creak(.12);setTimeout(()=>creak(.08),900);N.vt=6+Math.random()*6}
 function leave(){N.st='leave';const s=far();goTo(s[0],s[1])}
-function nClamp(){const[c0,r0]=cellOf(N.x,N.z);if(at(c0,r0)!=='M')return;/* sótano: lejos de los racks de las paredes */N.z=Math.max(17.5,Math.min(22.6,N.z));if(!(N.z>20.2&&N.z<22))N.x=Math.max(3.4,Math.min(16.6,N.x))}
+function nClamp(){const[c0,r0]=cellOf(N.x,N.z);if(at(c0,r0)!=='M')return;/* sótano: lejos de los racks de las paredes */N.z=Math.max(17.5,Math.min(21.3,N.z));N.x=Math.max(3.4,N.x);if(!(N.z>20.2&&N.z<22))N.x=Math.min(16.6,N.x)}
 function stepN(sp,dt){if(!N.path.length)return true;const[c,r]=N.path[0],tx=(c+.5)*CS,tz=(r+.5)*CS,dx=tx-N.x,dz=tz-N.z,d=Math.hypot(dx,dz);
-  {const[c1,r1]=cellOf(N.x,N.z);if(at(c1,r1)==='M'||at(c,r)==='M'){const ox=N.x,oz=N.z;N.x=tx;N.z=tz;nClamp();const ctx=N.x,ctz=N.z;N.x=ox;N.z=oz;if(Math.hypot(ctx-tx,ctz-tz)>.01){const ex=ctx-N.x,ez=ctz-N.z,e=Math.hypot(ex,ez);if(e<.08){N.path.shift();return!N.path.length}const m=Math.min(e,sp*dt);N.x+=ex/e*m;N.z+=ez/e*m;N.face=Math.atan2(ex,ez);return false}}}
+  {const[c1,r1]=cellOf(N.x,N.z);if(at(c1,r1)==='M'||at(c,r)==='M'){/* sótano: va por el pasillo central y solo cruza hacia la escalera por el hueco entre los racks (z 20.4–21.8), sin cortar en diagonal */const ox=N.x,oz=N.z;N.x=tx;N.z=tz;nClamp();let gx=N.x,gz=N.z;N.x=ox;N.z=oz;const fx=gx,fz=gz;
+    if(N.x>16.65&&gx<=16.65&&!(Math.abs(gz-N.z)<.05)){gx=16.5;gz=N.z}else if(gx>16.65&&N.x<=16.65&&!(N.z>20.4&&N.z<21.8)){gx=N.x;gz=Math.max(20.6,Math.min(21.6,gz))}
+    const ex=gx-N.x,ez=gz-N.z,e=Math.hypot(ex,ez);if(e<.08){if(gx===fx&&gz===fz){N.path.shift();return!N.path.length}N.x=gx;N.z=gz;return false}const m=Math.min(e,sp*dt);N.x+=ex/e*m;N.z+=ez/e*m;N.face=Math.atan2(ex,ez);return false}}
   if(d<.08){N.path.shift();return!N.path.length}const m=Math.min(d,sp*dt);N.x+=dx/d*m;N.z+=dz/d*m;N.face=Math.atan2(dx,dz);return false}
 function canSee(rr){if(hidden||!NG.visible||N.asleep)return false;const dx=P.x-N.x,dz=P.z-N.z,d=Math.hypot(dx,dz),range=(rr||(flash.userData.on?9:5.5))*DIF().see;if(d>range)return false;
   if(d>1.8){let a=Math.atan2(dx,dz)-N.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.15)return false}
