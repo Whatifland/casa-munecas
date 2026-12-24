@@ -1286,7 +1286,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    {const pg=new T.SphereGeometry(1,28,14),pa=pg.attributes.position;for(let i=0;i<pa.count;i++){let x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const sq=Math.max(Math.abs(x),Math.abs(z));const k=.75+.25*sq;x*=1/k;z*=1/k;if(y>0)y*=1-.45*Math.exp(-(x*x+z*z)*2.5);pa.setXYZ(i,x,y,z)}pg.computeVertexNormals();const pw=new T.Mesh(pg,new T.MeshLambertMaterial({map:stx,color:0xb4ae9e}));pw.scale.set(.15,.06,.25);pw.position.set(-L/2+.27,Y+.185,0);pw.rotation.z=-.12;g.add(pw)}
    /* sábana arrugada que cuelga por un lado */
    {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.006+.006*Math.abs(Math.sin(x*11+y*7))+.004*Math.abs(Math.sin(x*23));const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*2.6+.012*Math.sin(x*17);pp.setZ(i,z)}sg.computeVertexNormals();
-    const sm=mk(sg,new T.MeshLambertMaterial({map:stx,color:0x9e988a,side:T.DoubleSide}),.25,Y+.138,0,g,-Math.PI/2);sm.rotation.z=.04}
+    /* sábana quitada: atravesaba el colchón */}
    /* cabecero */mk(new T.BoxGeometry(.03,.5,W-.04),CH,-L/2+.02,Y+.2,0,g);mk(new T.BoxGeometry(.02,.4,W-.14),new T.MeshLambertMaterial({color:0x5d665b}),-L/2+.03,Y+.2,0,g);
    g.traverse(m=>{if(m.isMesh){m.userData.use=gU;uses.push(m)}});
    cols.push([10.55-L/2-.03,10.55+L/2+.03,16.2,16.62+W/2+.05]);
@@ -1381,7 +1381,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    putH('s_cab',13.1,0,23.5,Math.PI,1.85,rkU);cols.push([12.7,13.5,23.05,24]);
    const brU=U('Bidón oxidado','',()=>alertMsg('Un bidón oxidado. Huele a algo químico…',2000));
    putH('s_barrel',15.55,0,23.45,0,.9,brU);putH('s_barrel',12.35,0,22.55,1.3,.9,brU);cols.push([15.15,15.95,23.05,23.85],[11.95,12.75,22.15,22.95]);
-   putH('s_osc',12.35,.9,22.55,-Math.PI*.15,.32,U('Osciloscopio','',()=>alertMsg('📈 Una línea verde tiembla en la pantalla… la máquina está viva.',2400)))}
+   putH('s_osc',12.35,.9,22.55,Math.PI*.85,.32,U('Osciloscopio','',()=>alertMsg('📈 Una línea verde tiembla en la pantalla… la máquina está viva.',2400)))}
 light(35,6,0xffd8a8,.8,7,2.6);light(35,3,0xffc890,.8,6,-1.2);
 /* escaleras al sótano: un hueco con peldaños que bajan, y otros que suben en el sótano */
 {const brk=L({map:brick}),stepM=L({map:planks(18,14)}),blk=L({color:0x050506});
@@ -1878,7 +1878,7 @@ function over(){addRec('f-derrota');track('fin-99');endScreen('FIN DE<br>LA PART
 {const mkKey=(p,tint,x,z,r)=>{const k=new T.Group();k.position.set(x,0,z);k.rotation.z=r;p.add(k);prop('llave',0,0,0,{p:k,s:.2,solid:tint});return k};
  /* el llavero de la señora Niebla: abre los cuartos de Leo y Mikey */
  const q=SPAT('llav'),LV=new T.Group();LV.position.set(q.x,q.y,q.z);LV.rotation.set(-Math.PI/2,0,q.r);scene.add(LV);REG.llavG=LV;
- {const ring=new T.Mesh(new T.TorusGeometry(.03,.005,6,18),L({color:0xc8a040,emissive:0x2a1a04}));ring.position.set(-.05,0,.004);LV.add(ring)}
+ 
  const lvU=U('Llavero','',()=>{if(G.llav)return;G.llav=true;LV.visible=false;inv();track('llavero',true);itemFX(REG.ringMk,'llav',null,0xffd890);alertMsg('🗝️ El llavero de la señora Niebla. Abre los cuartos de Leo y de Mikey',2600);creak(.03)});
  REG.ringMk=()=>{const g=new T.Group();const c=LV.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,.4);c.visible=true;c.scale.setScalar(1.3);g.add(c);return g};setTimeout(()=>{mkKey(LV,0xd0a030,0,0,.3);0;LV.traverse(o=>{});const hb=new T.Mesh(new T.BoxGeometry(.26,.2,.06),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hb.userData.use=lvU;uses.push(hb);LV.add(hb)},0);
  {const kl=new T.PointLight(0xffd890,.35,1.2,2);kl.position.set(q.x,q.y+.3,q.z);scene.add(kl);anim.push(t=>{kl.intensity=LV.visible?(.12+Math.max(0,Math.sin(t*2.1))*.35):0})}
