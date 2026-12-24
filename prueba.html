@@ -1986,18 +1986,26 @@ REG.flyNote=(m,cap)=>{if(m.userData.busy)return;const held=!m.userData.held;m.us
     if(!held){const h=m.userData.home;h.par.add(m);m.position.copy(h.p);m.quaternion.copy(h.q);m.scale.copy(h.s);m.material.depthTest=true;m.renderOrder=0}m.userData.busy=0};st()};
 
 /* mesa de la cocina: madera maciza y gruesa (antes era blanca y con la luz se quemaba) */
-{const cx=26.44,cz=5.28,W=2.3,D=.92,TOP=.835;const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#6b4527';g.fillRect(0,0,512,256);
+{const cx=26.44,cz=5.28,W=2.3,D=.92,TOP=.835;const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#b48858';g.fillRect(0,0,512,256);
  for(let i=0;i<70;i++){const y=Math.random()*256,c=Math.random()<.5?'rgba(40,22,10,':'rgba(150,100,60,';g.strokeStyle=c+(.12+Math.random()*.22)+')';g.lineWidth=1+Math.random()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x/60+i)*3+(Math.random()-.5)*2);g.stroke()}
  for(let i=0;i<4;i++){g.fillStyle='rgba(30,16,8,.35)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*256,10+Math.random()*10,4+Math.random()*3,0,0,7);g.fill()}
  for(const y of[64,128,192]){g.fillStyle='rgba(25,12,5,.55)';g.fillRect(0,y-1,512,2)}
- const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;const wm=new T.MeshLambertMaterial({map:tx,color:0xc8a888});const tU=U('Mesa','');
+ const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;const wm=new T.MeshLambertMaterial({map:tx,color:0xf2dcc0});const tU=U('Mesa','');
  const box=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),wm);m.position.set(x,y,z);scene.add(m);m.userData.use=tU;uses.push(m);return m};
  box(W,.09,D,cx,TOP-.045,cz);for(const sx of[-1,1])for(const sz of[-1,1])box(.11,TOP-.09,.11,cx+sx*(W/2-.12),(TOP-.09)/2,cz+sz*(D/2-.1));
  box(W-.3,.1,.04,cx,TOP-.14,cz-D/2+.09);box(W-.3,.1,.04,cx,TOP-.14,cz+D/2-.09);box(.04,.1,D-.24,cx-W/2+.13,TOP-.14,cz);box(.04,.1,D-.24,cx+W/2-.13,TOP-.14,cz);
+ /* mesa de biblioteca: tablero con cuero verde embutido y remate de latón */{const lm=new T.MeshLambertMaterial({color:0x2f5a3a});const le=new T.Mesh(new T.BoxGeometry(W-.36,.006,D-.3),lm);le.position.set(cx,TOP+.003,cz);scene.add(le);le.userData.use=tU;uses.push(le);
+  const br=new T.MeshStandardMaterial({color:0xc9a45a,metalness:.7,roughness:.35});for(const sz of[-1,1]){const b2=new T.Mesh(new T.BoxGeometry(W-.34,.008,.012),br);b2.position.set(cx,TOP+.004,cz+sz*(D/2-.15));scene.add(b2)}for(const sx of[-1,1]){const b2=new T.Mesh(new T.BoxGeometry(.012,.008,D-.3),br);b2.position.set(cx+sx*(W/2-.18),TOP+.004,cz);scene.add(b2)}}
  /* las sillas del modelo (blancas y rosas) pasan a ser de madera oscura, a juego con la mesa */
  {const ct=setInterval(()=>{const cs=[];scene.traverse(o=>{if(o.isMesh&&/^node_00(09|10|11|12|16)$/.test(o.parent&&o.parent.name||'')){const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3());if(Math.hypot(c.x-cx,c.z-cz)<1.7)cs.push(o)}});cs.forEach(o=>{o.visible=false})},1500);setTimeout(()=>clearInterval(ct),90000);
   /* sillas de madera de verdad alrededor de la mesa (las del modelo de cocina se esconden) */
-  for(const[x,z,r]of[[cx-.55,cz-D/2-.3,0],[cx+.55,cz-D/2-.3,0],[cx-.55,cz+D/2+.3,Math.PI],[cx+.55,cz+D/2+.3,Math.PI],[cx-W/2-.32,cz,Math.PI/2],[cx+W/2+.32,cz,-Math.PI/2]])prop('dining_chair_02',x,0,z,{ry:r,use:U('Silla','')})}
+  /* sillas de biblioteca de madera clara (hechas a mano): asiento, cuatro patas, travesaños y respaldo de lamas con el remate curvo */
+  {const cm=new T.MeshLambertMaterial({map:tx,color:0xf6e2c6});const cU=U('Silla','');const chair=(x,z,r)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);const bx=(w,h,d,px,py,pz,rx=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),cm);m.position.set(px,py,pz);m.rotation.x=rx;g.add(m);m.userData.use=cU;uses.push(m);return m};
+   const SW=.44,SD=.42,SH=.46;bx(SW,.04,SD,0,SH,0);for(const sx of[-1,1]){bx(.04,SH,.04,sx*(SW/2-.03),SH/2,SD/2-.03);bx(.04,SH,.04,sx*(SW/2-.03),SH/2,-SD/2+.03);bx(.035,.5,.035,sx*(SW/2-.03),SH+.25,-SD/2+.03,-.08)}
+   bx(SW-.08,.025,.025,0,.14,SD/2-.03);bx(SW-.08,.025,.025,0,.14,-SD/2+.03);for(const sx of[-1,1])bx(.025,.025,SD-.08,sx*(SW/2-.03),.2,0);
+   for(const y of[.6,.72])bx(SW-.06,.05,.02,0,y,-SD/2+.025-(y-SH)*.08,-.08);const tr=bx(SW+.02,.07,.035,0,.87,-SD/2+.0-.03,-.08);
+   for(const sx of[-.1,0,.1])bx(.035,.24,.015,sx,.66,-SD/2+.025-.016,-.08)};
+   for(const[x,z,r]of[[cx-.55,cz-D/2-.3,0],[cx+.55,cz-D/2-.3,0],[cx-.55,cz+D/2+.3,Math.PI],[cx+.55,cz+D/2+.3,Math.PI],[cx-W/2-.32,cz,Math.PI/2],[cx+W/2+.32,cz,-Math.PI/2]])chair(x,z,r)}}
  /* esconde la mesa blanca del modelo de la cocina */
  setTimeout(()=>{const rc=new T.Raycaster();const hid=new Set();for(const[dx,dz]of[[0,0],[-.6,0],[.6,0],[0,-.3],[0,.3],[-.9,.2],[.9,-.2]]){rc.set(new T.Vector3(cx+dx,1.6,cz+dz),new T.Vector3(0,-1,0));rc.far=1.5;const hs=rc.intersectObjects(scene.children,true);for(const h of hs){if(h.object.material===wm)break;let o=h.object,kit=false;while(o){if(o.userData&&o.userData.kit){kit=true;break}o=o.parent}if(kit&&h.point.y>.6&&h.point.y<.95){const bb=new T.Box3().setFromObject(h.object),sz=bb.getSize(new T.Vector3());if(sz.x<3.2&&sz.z<1.6&&sz.y<1.0){h.object.visible=false;hid.add(h.object.name)}break}}}REG.kitHid=[...hid]},4500)}
 
