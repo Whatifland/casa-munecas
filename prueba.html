@@ -1657,7 +1657,8 @@ function nUpdate(dt,t){
     else if(S.v){N.lt=(N.lt||0)+dt;N.face=(N.vf===undefined?(N.vf=N.face):N.vf)+Math.sin(N.lt*.6)*1.4}
     if(N.tt<=0){BROOM.visible=false;N.vf=undefined;nextTask()}}
 
-  else if(N.st==='inv'){if(N.iw>0){N.iw-=dt;N.face+=dt*1.3*(N.ldir||1);if(N.iw<=0){N.st='back';N.path=[]}}
+  else if(N.st==='inv'){/* si se atasca (por ejemplo en el marco de una puerta), vuelve al centro de su casilla y, si sigue atascada, se rinde */{const now=performance.now();if(!N.vT||now-N.vT>1000){N.vx=N.x;N.vz=N.z;N.vst=0}N.vT=now;if(N.iw>0||Math.hypot(N.x-N.vx,N.z-N.vz)>.5){N.vx=N.x;N.vz=N.z;N.vst=0}else{N.vst+=dt;if(N.vst>2.5&&!N.vsnap){N.vsnap=1;const[c,r]=cellOf(N.x,N.z);N.x=(c+.5)*CS;N.z=(r+.5)*CS;N.path=[]}if(N.vst>5){N.vst=0;N.vsnap=0;N.st='back';N.path=[]}}if(N.vst===0)N.vsnap=0}
+     if(N.iw>0){N.iw-=dt;N.face+=dt*1.3*(N.ldir||1);if(N.iw<=0){N.st='back';N.path=[]}}
     else{if(!N.path.length){const[c,r]=cellOf(N.ix,N.iz);goTo(c,r);if(!N.path.length){N.iw=N.ilong||3.2;N.ilong=0;N.ldir=Math.random()<.5?-1:1}}else if(stepN(1.7*DIF().sp,dt)){N.iw=N.ilong||3.2;N.ilong=0;N.ldir=Math.random()<.5?-1:1}}}
   else{N.st='back';N.path=[]}
   NG.visible=true;NG.position.set(N.x,0,N.z);NG.rotation.y=N.face;NG.rotation.x=0;animN(dt,t,N.path.length>0||N.st==='chase',N.st==='chase',d);if(NROOT)NROOT.rotation.y=0;{BROOM.visible=N.st==='work'&&N.task==='sweep';if(BROOM.visible)BROOM.rotation.z=Math.sin(t*3.2)*.35;const mv=N.path.length>0||N.st==='chase';if(mv)nPlay(NA.female_walk?'female_walk':'old_man_walk',NA.female_walk?(N.st==='chase'?1.45:1.0):(N.st==='chase'?2.1:1.35));else if(N.st==='work'&&N.task==='sweep')nPlay(N.pause>0?'old_man_idle':'old_man_walk',.8);else if(N.st==='work'&&N.task==='cook')nPlay(N.wt%11<3.4?'picking_up_object':'looking_down');else if((N.st==='inv'&&N.iw>0)||(N.st==='work'&&NT[N.task]&&NT[N.task].v))nPlay('looking_around');else nPlay('old_man_idle')}
@@ -1954,8 +1955,9 @@ if(gl){const CT={x:4.5,z:10.9,wi:1,st:'walk',t:0,cd:0,calm:0,face:0};self.CAT=CT
 REG.dragRide=done=>{try{if(G.over)return false;const[sc0,sr0]=cellOf(P.x,P.z);if(P.x<0||!ROOMS[fl(sc0,sr0)]&&at(sc0,sr0)!=='d'&&at(sc0,sr0)!=='=')return false;
   const st=STS.s,su=STS.u;if(!st||!su)return false;const toW=([c,r])=>[(c+.5)*CS,(r+.5)*CS];let A=[[P.x,P.z]];
   const inM=at(sc0,sr0)==='M';if(!inM){const p1=bfs(sc0,sr0,st[0],st[1]);if(!p1)return false;p1.forEach(c=>A.push(toW(c)))}
-  const d=self.CAPD&&self.CAPD[1];const end=d?[d.cx,d.cz+1.3]:[11,21];
-  let B=inM?[]:[toW(su)];B.push([16.4,21]);B.push([11.5,21]);B.push(end);if(inM)A=A.concat(B),B=[];
+  const d=self.CAPD&&self.CAPD[1];const end=d?[d.cx,d.cz-1.2]:[11,21];
+  /* el viaje acaba dentro de la cápsula, mirando hacia la pared de enfrente, y el cristal se cierra */if(d){d.tgt=d.ang=1.9*d.sg}
+  let B=inM?[]:[toW(su)];B.push([16.4,21]);B.push([11.5,21]);B.push(end);if(d)B.push([d.cx,d.cz+.05]);if(inM)A=A.concat(B),B=[];
   const seg=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return L};
   const legs=[[A,seg(A)]];if(B.length)legs.push([B,seg(B)]);const tot=legs.reduce((a,l)=>a+l[1][l[1].length-1],0)||1;
   const T0=performance.now(),DUR=Math.min(3400,Math.max(2200,tot*130));const cvE=$('cv'),f0=cvE.style.filter;cvE.style.filter='blur(2.6px) brightness(.72) saturate(.6)';NG.visible=false;REG.riding=1;
@@ -1967,7 +1969,7 @@ REG.dragRide=done=>{try{if(G.over)return false;const[sc0,sr0]=cellOf(P.x,P.z);if
     const mx=x-last[0],mz=z-last[1];if(Math.hypot(mx,mz)>.002)P.yaw=Math.atan2(mx,mz);last=[x,z];P.x=x;P.z=z;
     REG.rc=[x,z,P.yaw];
     if(k<1)return requestAnimationFrame(step);
-    cvE.style.filter=f0;REG.riding=0;for(const dd of doors)if(dd._rd){dd._rd=0;if(!inDoorway(dd)){dd.open=false;dd.ci=cols.push(dd.col)-1}}const f=$('fade');f.classList.add('on');setTimeout(done,350)};
+    cvE.style.filter=f0;REG.riding=0;for(const dd of doors)if(dd._rd){dd._rd=0;if(!inDoorway(dd)){dd.open=false;dd.ci=cols.push(dd.col)-1}}P.yaw=0;P.pitch=0;done()};
   requestAnimationFrame(step);hum&&hum(1);return true}catch(e){return false}};
 anim.push(()=>{if(!REG.riding||!REG.rc)return;const n=performance.now(),[x,z,y]=REG.rc;cam.position.set(x,.5+Math.sin(n/90)*.04,z);cam.rotation.set(.25+Math.sin(n/130)*.05,y,Math.sin(n/170)*.12)});
 
