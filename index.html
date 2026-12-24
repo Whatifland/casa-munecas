@@ -799,7 +799,7 @@ if(loc)c.updateMatrixWorld(true);const cInv=loc?new T.Matrix4().copy(c.matrixWor
       const pv=new T.Group();pv.position.copy(H2);LY.add(pv);LY.updateMatrixWorld(true);pv.attach(nd);
       /* el sentido del giro se elige probando: la tapa tiene que subir, no atravesar el suelo */
       {const cy=a=>{pv.rotation[ax2]=a;LY.updateMatrixWorld(true);const b=new T.Box3().setFromObject(nd);return b.min.y+b.max.y};an2=cy(1.75)>=cy(-1.75)?1.75:-1.75;pv.rotation[ax2]=0;LY.updateMatrixWorld(true)}
-      parts.push({piv:pv,ax:ax2,ang:an2,alt:null,c});continue}
+      parts.push({piv:pv,ax:ax2,ang:an2,alt:null,c,ly:LY,nd});continue}
     const b=box(nd);if(b.isEmpty())continue;const cc=b.getCenter(new T.Vector3()),H=new T.Vector3();let ax,ang,alt=null;
     if(kind==='lid'){const k=key(nm);let mk=nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/(clasp|latch|lock)/.test(o.name.toLowerCase()))||nodes.find(o=>o!==nd&&key(o.name.toLowerCase())===k&&/handle/.test(o.name.toLowerCase()));
       let axis=(b.max.x-b.min.x)>=(b.max.z-b.min.z)?'z':'x',fr=1;if(mk){const m=box(mk).getCenter(new T.Vector3()),dx=m.x-cc.x,dz=m.z-cc.z;fr=(axis==='x'?dx:dz)>=0?1:-1}
@@ -810,7 +810,7 @@ if(loc)c.updateMatrixWorld(true);const cInv=loc?new T.Matrix4().copy(c.matrixWor
     else{const fr=(cc.z-bc.z)>=0?1:-1,sd=(cc.x-bc.x)>=0?1:-1;H.set(sd>0?b.max.x:b.min.x,cc.y,fr>0?b.min.z:b.max.z);ax='y';ang=sd*fr*1.5}
     const piv=new T.Group();piv.position.copy(H);c.add(piv);c.updateMatrixWorld(true);piv.attach(nd);parts.push({piv,ax,ang,alt,c})}
   g.rotation.y=ry;g.updateMatrixWorld(true);O.parts=parts;O.g=g;O.ins=new T.Vector3(bc.x,body.min.y+(body.max.y-body.min.y)*.22,bc.z).add(c.position);if(O.onReady)O.onReady();O.o=O.t||0;O.t=O.t||0;
-  anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;let far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;{const wc=p.c.localToWorld(p.alt.cc.clone()),wall=E=>{const w=p.c.localToWorld(E.clone());const dx=w.x-wc.x,dz=w.z-wc.z,l=Math.hypot(dx,dz)||1;for(const r of[.25,.5,.75]){const x=w.x+dx/l*r,z=w.z+dz/l*r;if(wallPt(x,z)||cols.some(c=>x>c[0]&&x<c[1]&&z>c[2]&&z<c[3]&&!(wc.x>c[0]&&wc.x<c[1]&&wc.z>c[2]&&wc.z<c[3])))return true}return false};const wa=wall(p.alt.A),wb=wall(p.alt.B);if(wa!==wb)far=wa?p.alt.A:p.alt.B}const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
+  anim.push(()=>{O.o+=(O.t-O.o)*.12;for(const p of parts){if(p.ly&&O.t>0&&!p.chk&&O.o<.02){/* se vuelve a comprobar al abrir (ya colocada en su sitio): la tapa siempre hacia arriba */p.chk=1;const cy=a=>{p.piv.rotation[p.ax]=a;p.ly.updateMatrixWorld(true);const b=new T.Box3().setFromObject(p.nd);return b.min.y+b.max.y};p.ang=cy(1.75)>=cy(-1.75)?1.75:-1.75;p.piv.rotation[p.ax]=0;p.ly.updateMatrixWorld(true)}if(p.alt){if(O.t>0&&O.o<.03&&!p.ch){p.ch=1;const pl=p.c.worldToLocal(new T.Vector3(P.x,1,P.z)),k=p.alt.axis;let far=(pl[k]>p.alt.cc[k])?p.alt.A:p.alt.B;{const wc=p.c.localToWorld(p.alt.cc.clone()),wall=E=>{const w=p.c.localToWorld(E.clone());const dx=w.x-wc.x,dz=w.z-wc.z,l=Math.hypot(dx,dz)||1;for(const r of[.25,.5,.75]){const x=w.x+dx/l*r,z=w.z+dz/l*r;if(wallPt(x,z)||cols.some(c=>x>c[0]&&x<c[1]&&z>c[2]&&z<c[3]&&!(wc.x>c[0]&&wc.x<c[1]&&wc.z>c[2]&&wc.z<c[3])))return true}return false};const wa=wall(p.alt.A),wb=wall(p.alt.B);if(wa!==wb)far=wa?p.alt.A:p.alt.B}const d=far.clone().sub(p.piv.position);p.piv.position.copy(far);for(const ch of p.piv.children)ch.position.sub(d);p.ang=(far===p.alt.A?1:-1)*(k==='z'?-1.2:1.2)}if(O.t===0&&O.o<.01)p.ch=0}p.piv.rotation[p.ax]=p.ang*O.o}})}
 /* tapa que se abre (baúl): parte la malla por altura y la gira sobre la bisagra */
 function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(c);g.rotation.y=ry;g.updateMatrixWorld(true);bb.min.sub(g.position);bb.max.sub(g.position);
   const cut=bb.min.y+(bb.max.y-bb.min.y)*L.frac,hz=L.back>0?bb.max.z:bb.min.z,piv=new T.Group();piv.position.set(0,cut,hz);g.add(piv);
@@ -831,7 +831,7 @@ function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){
   else if(k[0]==='n'){/* papel de verdad dentro de la caja: al tocarlo sube hasta la cara */const full=chTxt(k),mm=full.match(/^(.*?)[:.]\s*«([\s\S]*)»\.?$/);const src=mm?noteImg(mm[2],/recorte|periódico/i.test(mm[1])?'news':'hand'):cImg(k,c);
     const tx=new T.TextureLoader().load(src);const nm=new T.Mesh(new T.PlaneGeometry(.21,.145),new T.MeshLambertMaterial({map:tx,side:T.DoubleSide,emissive:0x1a1810}));nm.rotation.set(-Math.PI/2,0,.35);nm.position.y=.008;G0.add(nm);c.noteM=nm;
     const nu=U(c.t,'',()=>REG.flyNote(nm,mm?mm[1]:full));nm.userData.use=nu;uses.push(nm)}
-  else if(k==='t0'){prop('teddy',0,.01,0,{p:G0,s:.15,ry:.4})}
+  else if(k==='t0'){/* tumbado boca arriba, para que no atraviese la tapa al cerrarla */const tg=new T.Group();tg.rotation.set(-Math.PI/2,0,.5);tg.position.y=.035;G0.add(tg);prop('teddy',0,0,0,{p:tg,s:.14})}
   else if(k==='t1'){const cs=[0xd23a3a,0x2f7fd0,0x3bb04a,0xe0c030,0xffffff,0x9a50d0,0x30c0c0,0xff8a30];for(let i=0;i<22;i++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.09;add(new T.SphereGeometry(.016,12,10),M(cs[i%cs.length],{roughness:.08,metalness:.05,transparent:true,opacity:.88}),Math.cos(a)*r,.016+(i>14?.026:0),Math.sin(a)*r*.7)}}
   else if(k==='t2'){add(new T.BoxGeometry(.14,.07,.1),M(0x6b3b2a),0,.035,0);add(new T.CylinderGeometry(.03,.03,.01,16),M(0xd8c28a,{metalness:.6,roughness:.3}),0,.075,0)}
   else if(k==='s1'){add(new T.CylinderGeometry(.03,.03,.16,10,1,true),M(0x999999,{metalness:.7,roughness:.3,wireframe:true}),0,.08,0);const hd=add(new T.SphereGeometry(.05,12,10),M(0xf0dccb),0,.2,0);add(new T.ConeGeometry(.05,.08,10),M(0xc02040),0,.27,0);c.jack=hd}
@@ -1280,11 +1280,11 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      /* barandillas */for(const x of[-.6,0,.6])mk(tube(.2,.01),CH,x,Y+.12,sz*(W/2-.02),g);mk(tube(1.4,.012),CH,0,Y+.22,sz*(W/2-.02),g,0,0,Math.PI/2)}
    for(const sx of[-1,1]){mk(tube(W-.08),CH,sx*(L/2-.06),Y-.04,0,g,Math.PI/2);mk(tube(W-.08),CH,sx*(L/2-.06),.28,0,g,Math.PI/2)}
    mk(new T.BoxGeometry(L-.1,.035,W-.06),RU,0,Y-.01,0,g);mk(new T.BoxGeometry(L-.16,.03,W-.14),RU,0,.3,0,g);
-   const mt=mk(new T.BoxGeometry(L-.14,.09,W-.1),MAT,0,Y+.05,0,g);
-   mk(new T.BoxGeometry(.34,.08,.44),new T.MeshLambertMaterial({map:stx,color:0xa29c8e}),-L/2+.3,Y+.13,0,g,0,0,-.18);
+   const mt=mk(new T.BoxGeometry(L-.14,.13,W-.08),MAT,0,Y+.07,0,g);
+   {const pg=new T.SphereGeometry(1,28,14),pa=pg.attributes.position;for(let i=0;i<pa.count;i++){let x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const sq=Math.max(Math.abs(x),Math.abs(z));const k=.75+.25*sq;x*=1/k;z*=1/k;if(y>0)y*=1-.45*Math.exp(-(x*x+z*z)*2.5);pa.setXYZ(i,x,y,z)}pg.computeVertexNormals();const pw=new T.Mesh(pg,new T.MeshLambertMaterial({map:stx,color:0xb4ae9e}));pw.scale.set(.15,.06,.25);pw.position.set(-L/2+.27,Y+.185,0);pw.rotation.z=-.12;g.add(pw)}
    /* sábana arrugada que cuelga por un lado */
-   {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.012*Math.sin(x*11+y*7)+.008*Math.sin(x*23);const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*2.6+.012*Math.sin(x*17);pp.setZ(i,z)}sg.computeVertexNormals();
-    const sm=mk(sg,new T.MeshLambertMaterial({map:stx,color:0x9e988a,side:T.DoubleSide}),.25,Y+.1,0,g,-Math.PI/2);sm.rotation.z=.04}
+   {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.006+.006*Math.abs(Math.sin(x*11+y*7))+.004*Math.abs(Math.sin(x*23));const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*2.6+.012*Math.sin(x*17);pp.setZ(i,z)}sg.computeVertexNormals();
+    const sm=mk(sg,new T.MeshLambertMaterial({map:stx,color:0x9e988a,side:T.DoubleSide}),.25,Y+.138,0,g,-Math.PI/2);sm.rotation.z=.04}
    /* cabecero */mk(new T.BoxGeometry(.03,.5,W-.04),CH,-L/2+.02,Y+.2,0,g);mk(new T.BoxGeometry(.02,.4,W-.14),new T.MeshLambertMaterial({color:0x5d665b}),-L/2+.03,Y+.2,0,g);
    g.traverse(m=>{if(m.isMesh){m.userData.use=gU;uses.push(m)}});
    cols.push([10.55-L/2-.03,10.55+L/2+.03,16.2,16.62+W/2+.05]);
@@ -1363,7 +1363,6 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     const tz=b.z1-3.4;for(const y of[0,.45])prop('wooden_crate_02',tx,y,tz,{ry:Math.PI/2,use:insU});cols.push([tx-.6,tx+.6,tz-.28,tz+.28]);const ll=new T.PointLight(0xffd9a0,1.3,4.5,1.6);ll.position.set(tx,1.9,tz-.3);scene.add(ll);C(.012,.012,.9,0x222222,tx,1.95,tz-.3);
     for(const[n,dx,sc,ry]of list)prop(n,tx+dx,.905,tz,{s:sc,ry:Math.PI+ry,use:insU})}}
   prop('old_military_crate',b.x1-.8,0,b.z1-.5,{ry:Math.PI,col:1,use:U('Caja militar','')});
-  prop('power_box_01',b.cx+2.4,1.3,b.z0+.06,{use:U('Cuadro eléctrico','')});
   prop('vintage_microscope',b.x1-3.6,.905,b.z0+.3,{use:U('Microscopio','')});
   prop('portable_cassette_player',b.x1-2.7,.905,b.z0+.38,{ry:.25,use:U('Casete','')})}
   /* aparatos alrededor de la máquina (como en la imagen de referencia): racks de equipos, armario de control, estantería, bidones y osciloscopio */
