@@ -1272,7 +1272,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    GL=new T.MeshPhongMaterial({color:0x5a3214,transparent:true,opacity:.82,shininess:90}),GL2=new T.MeshPhongMaterial({color:0x9fb9c4,transparent:true,opacity:.55,shininess:90});
    const mk=(geo,mat,x,y,z,par,rx,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m};
    const tube=(len,r)=>new T.CylinderGeometry(r||.014,r||.014,len,8);
-   const gU=U('Camilla','Una camilla antigua de hospital. Las sábanas huelen a polvo y a medicina.'),tU=U('Instrumental médico','Frascos viejos, un estetoscopio y una bandeja de metal. Todo muy limpio… demasiado limpio.');
+   const gU=U('Camilla',''),tU=U('Instrumental médico','');
    const g=new T.Group();g.position.set(10.55,0,16.62);g.rotation.y=0;scene.add(g);
    const L=1.9,W=.62,Y=.72;
    for(const sx of[-1,1])for(const sz of[-1,1]){mk(tube(Y-.1),CH,sx*(L/2-.06),(Y-.1)/2+.1,sz*(W/2-.04),g);const wh=mk(new T.CylinderGeometry(.045,.045,.03,12),BK,sx*(L/2-.06),.05,sz*(W/2-.04),g,Math.PI/2);mk(new T.BoxGeometry(.03,.06,.05),CH,sx*(L/2-.06),.09,sz*(W/2-.04),g)}
@@ -1304,7 +1304,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    mk(new T.CylinderGeometry(.2,.22,.04,16),CH,0,.02,0,lp);mk(tube(1.55,.016),CH,0,.8,0,lp);mk(tube(.5,.012),CH,.22,1.57,0,lp,0,0,-1.2);
    const hd=new T.Mesh(new T.CylinderGeometry(.09,.2,.16,20,1,true),new T.MeshPhongMaterial({map:mtx,color:0x7a8086,side:T.DoubleSide,shininess:40}));hd.position.set(.45,1.62,0);hd.rotation.z=-.45;lp.add(hd);
    mk(new T.CircleGeometry(.19,20),new T.MeshLambertMaterial({color:0x8d8f86}),.48,1.555,0,lp,Math.PI/2).rotation.y=-.45;
-   lp.traverse(m=>{if(m.isMesh){m.userData.use=U('Lámpara de quirófano','Una lámpara de quirófano vieja. Está apagada… por ahora.');uses.push(m)}});cols.push([8.9,9.4,16.3,16.8])}
+   lp.traverse(m=>{if(m.isMesh){m.userData.use=U('Lámpara de quirófano','');uses.push(m)}});cols.push([8.9,9.4,16.3,16.8])}
 
   for(const[n,x,y,z,r]of CR)prop(n,x,y,z,{ry:r,use:crU});
   /* caja fuerte de galería: «Antique Iron Safe» (pixelgrapher). La puerta se recorta del modelo y se abre al acertar el código */
