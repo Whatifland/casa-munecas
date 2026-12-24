@@ -1072,7 +1072,19 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     const md=new T.Group();md.position.set(SPAT('tierra').x,0,SPAT('tierra').z);md.rotation.y=.7;scene.add(md);REG.mound=md;let dg=0;
     const mu=U('Tierra removida','',()=>{if(G.dug)return;if(!G.paleta){noise(.15,.12,260);alertMsg('Alguien ha enterrado algo aquí… con las manos no puedes cavar',2800);return}
       if(!need('paleta','la paleta'))return;G.sel=null;G.dug=true;keyUseFX('paleta',()=>{G.palaU=true;inv()},null,{LP:new T.Vector3(md.position.x,.15,md.position.z),mk:()=>{const q=new T.Group();prop('paleta',0,-.1,0,{s:.6,p:q});q.rotation.z=-Math.PI/2.4;return q}});for(let i=0;i<4;i++)setTimeout(()=>noise(.22,.28,300+i*40),i*260);setTimeout(()=>alertMsg('🌱 Cavas con la paleta… ¡hay una llave enterrada!',2400),900)});
-    prop('tierra',0,0,0,{p:md,use:mu});anim.push((t,dt)=>{const k=(G.dug||G.oxid)?.18:1;md.scale.y+=(k-md.scale.y)*.06})}
+    /* montón de tierra hecho a mano: bordes difuminados y hierba alrededor y por encima, para que no se vea un cuadro */
+    {const cv=document.createElement('canvas');cv.width=cv.height=256;const g2=cv.getContext('2d');const gr=g2.createRadialGradient(128,128,10,128,128,126);gr.addColorStop(0,'rgba(74,52,34,1)');gr.addColorStop(.55,'rgba(70,50,32,.95)');gr.addColorStop(.8,'rgba(58,46,30,.55)');gr.addColorStop(1,'rgba(50,44,30,0)');g2.fillStyle=gr;g2.fillRect(0,0,256,256);
+     for(let i=0;i<900;i++){const a=Math.random()*6.28,r=Math.pow(Math.random(),.7)*110,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r,v=40+Math.random()*50|0;g2.fillStyle=`rgba(${v+22},${v+8},${v-6},${.35+Math.random()*.5})`;g2.fillRect(x,y,1+Math.random()*3,1+Math.random()*3)}
+     const tx=new T.CanvasTexture(cv);const disc=new T.Mesh(new T.CircleGeometry(.75,32),new T.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=.008;md.add(disc);disc.userData.use=mu;uses.push(disc);
+     const dome=new T.Mesh(new T.SphereGeometry(.42,22,8,0,Math.PI*2,0,Math.PI/2),new T.MeshLambertMaterial({map:tx,color:0xc8b8a8}));dome.scale.y=.32;dome.position.y=.0;md.add(dome);dome.userData.use=mu;uses.push(dome);
+     const hole=new T.Mesh(new T.CircleGeometry(.22,20),new T.MeshLambertMaterial({color:0x1c140c}));hole.rotation.x=-Math.PI/2;hole.position.y=.02;hole.visible=false;md.add(hole);
+     /* matas de hierba: planos cruzados con una textura de briznas */
+     const gc=document.createElement('canvas');gc.width=128;gc.height=128;const gg=gc.getContext('2d');for(let i=0;i<46;i++){const x=6+Math.random()*116,h=50+Math.random()*76,bend=(Math.random()-.5)*26,c=60+Math.random()*60|0;gg.strokeStyle=`rgb(${c*.45|0},${c+30},${c*.35|0})`;gg.lineWidth=2+Math.random()*2;gg.beginPath();gg.moveTo(x,128);gg.quadraticCurveTo(x+bend*.3,128-h*.6,x+bend,128-h);gg.stroke()}
+     const gt=new T.CanvasTexture(gc);const gm=new T.MeshLambertMaterial({map:gt,transparent:true,alphaTest:.35,side:T.DoubleSide});
+     const tuft=(x,z,h,w)=>{const q=new T.Group();q.position.set(x,0,z);q.rotation.y=Math.random()*3;for(let k=0;k<2;k++){const m=new T.Mesh(new T.PlaneGeometry(w,h),gm);m.position.y=h/2;m.rotation.y=k*Math.PI/2;q.add(m)}md.add(q)};
+     for(let i=0;i<16;i++){const a=i/16*6.28+Math.random()*.3,r=.55+Math.random()*.3;tuft(Math.cos(a)*r,Math.sin(a)*r,.18+Math.random()*.16,.3+Math.random()*.15)}
+     for(let i=0;i<7;i++){const a=Math.random()*6.28,r=.28+Math.random()*.15;tuft(Math.cos(a)*r,Math.sin(a)*r,.07+Math.random()*.05,.16)}
+     anim.push(()=>{const dug=G.dug||G.oxid;const k=dug?.08:1;dome.scale.y+=(.32*k-dome.scale.y)*.06;hole.visible=dug})}}
    /* la palanca, en el sótano entre las cajas militares */
    {const pg=new T.Group();{const q=SPAT('palanca');pg.position.set(q.x,q.y,q.z);pg.rotation.y=q.r}scene.add(pg);
     const pu=U('Palanca','',()=>{if(G.palanca)return;G.palanca=true;pg.visible=false;creak(.03);track('palanca',true);inv();itemFX(()=>{const g=new T.Group();const k=new T.Group();k.rotation.set(.3,0,Math.PI/2);g.add(k);prop('palanca',0,0,0,{s:.35,p:k});return g},'palanca',null,0xc8d0d8);alertMsg('🔧 Una palanca de hierro. Sirve para abrir cosas atascadas',2600)});
