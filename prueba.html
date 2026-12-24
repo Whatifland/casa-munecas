@@ -384,7 +384,7 @@ light(12.5,5,0xffd8a8,1.0,12,2.6);light(19.5,5,0xffd8a8,1.0,12,2.6);
 {const vt=(()=>{const t=new T.TextureLoader().load('img/ventana.jpg');t.userData={vent:1};return t})();const pm=L({map:vt,color:0xb4b8c0,emissive:0x0a1428});winMats.push(pm);const pn=new T.Mesh(new T.PlaneGeometry(1.06,1.34),pm);pn.position.set(19.5,1.65,b.z0+.03);scene.add(pn);
   const swz=b.z0+.1;setTimeout(()=>{const wg=prop('window2',19.5,.89,swz,{ry:-Math.PI/2,use:U('Ventana','')});const wt=setInterval(()=>{let n=0;wg.traverse(o=>{if(!o.isMesh)return;n++;const nm=o.name||'';o.material=o.material.clone();if(/Frame/.test(nm))o.material.color.setHex(0x5a3a24);else if(/Curtain/.test(nm)){o.material.color.setHex(0x7a2034);o.material.side=T.DoubleSide}else o.material.color.setHex(0x4a3a2c)});if(n)clearInterval(wt)},400)},0)}
 const pTex=ctex((g,w,h)=>{g.fillStyle='#2a1a12';g.fillRect(0,0,w,h);g.fillStyle='#1a2a30';g.fillRect(16,16,w-32,h-32);g.fillStyle='#0c0c10';g.beginPath();g.ellipse(w/2,h*.85,70,60,0,Math.PI,0);g.fill();g.fillStyle='#c8a890';g.beginPath();g.ellipse(w/2,h*.42,34,44,0,0,7);g.fill();g.strokeStyle='#e8e0d0';g.lineWidth=4;for(let i=0;i<16;i++){g.beginPath();g.moveTo(w/2-30+Math.random()*60,h*.3+Math.random()*60);g.lineTo(w/2-30+Math.random()*60,h*.3+Math.random()*60);g.stroke()}grain(g,w,h,.2)},1,1,128,160);
-M(new T.PlaneGeometry(.8,1),0,b.x1-.02,1.7,6.35,{mat:L({map:pTex}),use:U('Retrato','')}).rotation.y=-Math.PI/2;
+M(new T.PlaneGeometry(.8,1),0,b.x1-.02,1.75,5.62,{mat:L({map:pTex}),use:U('Retrato','')}).rotation.y=-Math.PI/2;
 /* la llave del sótano, en la mesita junto a la mecedora */
 const KL=new T.Group();{const q=SPAT('laton');KL.position.set(q.x,q.y,q.z);KL.rotation.set(-Math.PI/2,0,q.r)}scene.add(KL);REG.klG=KL;
 /* el papel con la clave de la caja fuerte (cambia de sitio y de número en cada partida) */
@@ -640,7 +640,7 @@ function liftTex(tx){try{const im=tx.image,w=im.width,h=im.height,cv=document.cr
   cx.putImageData(d,0,0);const t2=new T.CanvasTexture(cv);t2.flipY=tx.flipY;t2.encoding=tx.encoding;t2.wrapS=tx.wrapS;t2.wrapT=tx.wrapT;return t2}catch(e){return tx}}
 /* máquina nueva (modelo Hunyuan) */
 if(T.GLTFLoader){core.visible=false;setTimeout(()=>gl.load(GHB+'m/maquina.glb?v=1',g2=>{const m=g2.scene;m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),sz=bb.getSize(new T.Vector3()),k=2.9/sz.y;m.scale.setScalar(k);const c2=bb.getCenter(new T.Vector3());m.rotation.y=MQROT;m.position.set(mx+c2.x*k,-bb.min.y*k,mz+.1+c2.z*k);
-  const MQM=[],TXL=new Map();m.traverse(o=>{if(o.isMesh){const mt=o.material;let tx=mt.map;if(tx){if(!TXL.has(tx)){const t2=liftTex(tx);try{const cv=t2.image,cx=cv.getContext&&cv.getContext('2d');if(cx){const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){if(Math.min(a[i],a[i+1],a[i+2])>130){for(let c=0;c<3;c++)a[i+c]=130+(a[i+c]-130)*.35;a[i]*=.92;a[i+1]*=.97}}cx.putImageData(d,0,0);t2.needsUpdate=true}}catch(e){}TXL.set(tx,t2)}tx=TXL.get(tx)}o.material=new T.MeshLambertMaterial({map:tx,emissive:0x8c9094,emissiveMap:tx});MQM.push(o.material);o.userData.use=cU;uses.push(o)}});scene.add(m);light(mx,mz-1.6,0xd8ecff,1.4,7,2.5);{const sl=new T.SpotLight(0xfff6e8,2.6,0,.75,.6,0);sl.position.set(mx,2.8,mz-1.3);sl.target.position.set(mx,1.0,mz+.1);scene.add(sl,sl.target);prop('dlamp',mx,3-.222,mz-1.3,{use:U('Lámpara','')});light(mx,mz-.9,0xfff2dc,1.4,9,2.6)}light(mx-1.8,mz-2.2,0xbfe6ff,.35,5,1.2);light(mx+1.8,mz-2.2,0xbfe6ff,.35,5,1.2);machineFX(mx,mz+.1,MQM);makeCapDoors()},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
+  const MQM=[],TXL=new Map();m.traverse(o=>{if(o.isMesh){const mt=o.material;let tx=mt.map;if(tx){if(!TXL.has(tx)){const t2=liftTex(tx);try{const cv=t2.image,cx=cv.getContext&&cv.getContext('2d');if(cx){const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){if(Math.min(a[i],a[i+1],a[i+2])>130){for(let c=0;c<3;c++)a[i+c]=130+(a[i+c]-130)*.35;a[i]*=.92;a[i+1]*=.97}}cx.putImageData(d,0,0);t2.needsUpdate=true}}catch(e){}TXL.set(tx,t2)}tx=TXL.get(tx)}o.material=new T.MeshLambertMaterial({map:tx,emissive:0x8c9094,emissiveMap:tx,transparent:true,opacity:1});MQM.push(o.material);o.userData.use=cU;uses.push(o)}});scene.add(m);light(mx,mz-1.6,0xd8ecff,1.4,7,2.5);{const sl=new T.SpotLight(0xfff6e8,2.6,0,.75,.6,0);sl.position.set(mx,2.8,mz-1.3);sl.target.position.set(mx,1.0,mz+.1);scene.add(sl,sl.target);prop('dlamp',mx,3-.222,mz-1.3,{use:U('Lámpara','')});light(mx,mz-.9,0xfff2dc,1.4,9,2.6)}light(mx-1.8,mz-2.2,0xbfe6ff,.35,5,1.2);light(mx+1.8,mz-2.2,0xbfe6ff,.35,5,1.2);machineFX(mx,mz+.1,MQM);self.MQM=MQM;makeCapDoors()},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
 let capOpenCol=false;
 /* puertas de cristal de las cápsulas: al tocarlas se abren y hay que acercarse para entrar */
 const CPR={R:.5,H:1.45,Y:1.33,A:1.75,ZF:-.17,DX:1.04};
@@ -662,9 +662,9 @@ function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]
       const gm=new T.Mesh(new T.CylinderGeometry(R+.005,R+.005,CPR.H*.95,24,1,true,Math.PI-1.1,2.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,side:T.DoubleSide,color:0xcfe6f2}));
       gm.position.set(cx-hx,CPR.Y,cz-hz);gm.renderOrder=4;gm.visible=false;piv.add(gm);self.RFL.glare=gm}}
    const u=i?rcU:leftU;piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});
-   D.push({i,cx,cz,piv,hole,inL,open:0,ang:0,tgt:0,sg:i?-1:1})}
+   D.push({i,cx,cz,piv,hole,inL,gm,open:0,ang:0,tgt:0,sg:i?-1:1})}
   self.CAPD=D;
-  anim.push(()=>{for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=Math.abs(d.ang)>.05;d.inL.intensity=d.hole.visible?.9:0}
+  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=G.inCap?.35:1;for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.14:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=Math.abs(d.ang)>.05;d.inL.intensity=d.hole.visible?.9:0}
     const RF=self.RFL;if(RF){if(RF.glare)RF.glare.visible=!!G.inCap;const w=(1+Math.sin(performance.now()/900)*.12);for(const k of['a','b','v']){const m=RF[k],o=m.material;o.opacity+=((RF.t[k]*w)-o.opacity)*.04;m.visible=o.opacity>.005}}
     if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt!==0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.8))<.5){capGoIn(d);break}})}
 function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt!==0){d.tgt=0;creak(.06);return}d.tgt=1.9*d.sg;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
@@ -1232,7 +1232,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('propane_torch_02',b.x1-4.4,.905,b.z0+.35,{});
   for(const[x,dz,r]of[[b.cx-3,0,.55],[b.cx+3,.25,-1.1]])prop('metal_stool_03',x,0,b.z0+2.6+dz,{col:1,ry:r});
   /* camilla antigua e instrumental médico (procedural) */
-  {const CH=new T.MeshPhongMaterial({color:0xb9bec4,shininess:70,specular:0x777777}),RU=new T.MeshLambertMaterial({color:0x6f5a48}),MAT=new T.MeshLambertMaterial({color:0x8f9a8c}),SH=new T.MeshLambertMaterial({color:0xd8d6cc}),BK=new T.MeshLambertMaterial({color:0x1c1c1c}),
+  {const CH=new T.MeshPhongMaterial({color:0x6c7177,shininess:40,specular:0x333333}),RU=new T.MeshLambertMaterial({color:0x4a3b30}),MAT=new T.MeshLambertMaterial({color:0x56604f}),SH=new T.MeshLambertMaterial({color:0x9c9686}),BK=new T.MeshLambertMaterial({color:0x1c1c1c}),
    GL=new T.MeshPhongMaterial({color:0x5a3214,transparent:true,opacity:.82,shininess:90}),GL2=new T.MeshPhongMaterial({color:0x9fb9c4,transparent:true,opacity:.55,shininess:90});
    const mk=(geo,mat,x,y,z,par,rx,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m};
    const tube=(len,r)=>new T.CylinderGeometry(r||.014,r||.014,len,8);
@@ -1247,13 +1247,13 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    const mt=mk(new T.BoxGeometry(L-.14,.09,W-.1),MAT,0,Y+.05,0,g);
    mk(new T.BoxGeometry(.34,.08,.44),SH,-L/2+.3,Y+.13,0,g,0,0,-.18);
    /* sábana arrugada que cuelga por un lado */
-   {const sg=new T.PlaneGeometry(1.25,W+.34,18,10),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.012*Math.sin(x*11+y*7)+.008*Math.sin(x*23);const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*1.6;pp.setZ(i,z)}sg.computeVertexNormals();
-    const sm=mk(sg,new T.MeshLambertMaterial({color:0xe4e1d6,side:T.DoubleSide}),.25,Y+.1,0,g,-Math.PI/2);sm.rotation.z=.04}
-   /* cabecero */mk(new T.BoxGeometry(.03,.5,W-.04),CH,-L/2+.02,Y+.2,0,g);mk(new T.BoxGeometry(.02,.4,W-.14),new T.MeshLambertMaterial({color:0xa8b0a5}),-L/2+.03,Y+.2,0,g);
+   {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.012*Math.sin(x*11+y*7)+.008*Math.sin(x*23);const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*5;pp.setZ(i,z)}sg.computeVertexNormals();
+    const sm=mk(sg,new T.MeshLambertMaterial({color:0xa7a191,side:T.DoubleSide}),.25,Y+.1,0,g,-Math.PI/2);sm.rotation.z=.04}
+   /* cabecero */mk(new T.BoxGeometry(.03,.5,W-.04),CH,-L/2+.02,Y+.2,0,g);mk(new T.BoxGeometry(.02,.4,W-.14),new T.MeshLambertMaterial({color:0x5d665b}),-L/2+.03,Y+.2,0,g);
    g.traverse(m=>{if(m.isMesh){m.userData.use=gU;uses.push(m)}});
    {const c=Math.cos(.12),sn=Math.sin(.12);cols.push([15.25-L/2*c-W/2*sn-.02,15.25+L/2*c+W/2*sn+.02,18.6-W/2*c-L/2*sn-.02,18.6+W/2*c+L/2*sn+.02])}
    /* carrito con bandeja */
-   const t=new T.Group();t.position.set(15.55,0,19.45);t.rotation.y=-.25;scene.add(t);
+   const t=new T.Group();t.position.set(15.95,0,19.62);t.rotation.y=-.25;scene.add(t);
    for(const sx of[-1,1])for(const sz of[-1,1]){mk(tube(.8,.012),CH,sx*.24,.42,sz*.16,t);mk(new T.SphereGeometry(.025,8,6),BK,sx*.24,.025,sz*.16,t)}
    for(const y of[.25,.8]){mk(new T.BoxGeometry(.52,.015,.36),CH,0,y,0,t);for(const sz of[-1,1])mk(new T.BoxGeometry(.52,.03,.01),CH,0,y+.02,sz*.18,t);for(const sx of[-1,1])mk(new T.BoxGeometry(.01,.03,.36),CH,sx*.26,y+.02,0,t)}
    /* batea arriñonada */{const sh=new T.Shape();sh.absellipse(0,0,.11,.06,0,Math.PI*2);const k=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}),CH);k.rotation.x=-Math.PI/2;k.position.set(-.1,.815,.04);t.add(k)}
@@ -1262,12 +1262,12 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* estetoscopio */{const s1=mk(new T.TorusGeometry(.07,.006,6,24,Math.PI*1.6),BK,-.08,.815,-.09,t,-Math.PI/2);mk(new T.CylinderGeometry(.022,.022,.012,14),CH,-.17,.815,-.04,t);mk(tube(.08,.004),CH,-.02,.82,-.15,t,0,0,Math.PI/2)}
    /* martillo de reflejos y tijeras romas */mk(tube(.16,.004),CH,.0,.815,.13,t,0,.4,Math.PI/2);{const hm=mk(new T.TorusGeometry(.018,.009,6,10),new T.MeshLambertMaterial({color:0x8a2b20}),-.075,.82,.1,t,Math.PI/2)}
    /* cajas de gasas abajo */mk(new T.BoxGeometry(.18,.1,.12),SH,-.1,.31,0,t);mk(new T.BoxGeometry(.14,.08,.1),new T.MeshLambertMaterial({color:0x7f8f9f}),.12,.3,.03,t);
-   t.traverse(m=>{if(m.isMesh){m.userData.use=tU;uses.push(m)}});cols.push([15.2,15.9,19.15,19.75]);
+   t.traverse(m=>{if(m.isMesh){m.userData.use=tU;uses.push(m)}});cols.push([15.6,16.3,19.32,19.92]);
    /* lámpara de quirófano apagada */
    const lp=new T.Group();lp.position.set(14.1,0,18.1);scene.add(lp);
    mk(new T.CylinderGeometry(.2,.22,.04,16),CH,0,.02,0,lp);mk(tube(1.55,.016),CH,0,.8,0,lp);mk(tube(.5,.012),CH,.22,1.57,0,lp,0,0,-1.2);
-   const hd=new T.Mesh(new T.CylinderGeometry(.09,.2,.16,20,1,true),new T.MeshPhongMaterial({color:0xaeb4ba,side:T.DoubleSide,shininess:60}));hd.position.set(.45,1.62,0);hd.rotation.z=-.45;lp.add(hd);
-   mk(new T.CircleGeometry(.19,20),new T.MeshLambertMaterial({color:0xd9dccf,emissive:0x111108}),.48,1.555,0,lp,Math.PI/2).rotation.y=-.45;
+   const hd=new T.Mesh(new T.CylinderGeometry(.09,.2,.16,20,1,true),new T.MeshPhongMaterial({color:0x6e767c,side:T.DoubleSide,shininess:40}));hd.position.set(.45,1.62,0);hd.rotation.z=-.45;lp.add(hd);
+   mk(new T.CircleGeometry(.19,20),new T.MeshLambertMaterial({color:0x8d8f86}),.48,1.555,0,lp,Math.PI/2).rotation.y=-.45;
    lp.traverse(m=>{if(m.isMesh){m.userData.use=U('Lámpara de quirófano','Una lámpara de quirófano vieja. Está apagada… por ahora.');uses.push(m)}});cols.push([13.85,14.35,17.85,18.35])}
 
   for(const[n,x,y,z,r]of CR)prop(n,x,y,z,{ry:r,use:crU});
