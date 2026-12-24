@@ -1213,15 +1213,16 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     function carve(B,sp){const dep=sp.dep||.09,fr=sp.fr||.04,lo=Math.min(sp.f-sp.sg*dep,sp.f+sp.sg*fr),hi=Math.max(sp.f-sp.sg*dep,sp.f+sp.sg*fr),X=sp.ax==='x',A=X?2:0,F=X?0:2,mid=(sp.a0+sp.a1)/2,w=sp.a1-sp.a0,hh=sp.y1-sp.y0;
       const hc=sp.k==='door'?(sp.h==='a0'?sp.a0:sp.a1):mid,piv=new T.Group();piv.position.set(X?sp.f:hc,0,X?hc:sp.f);scene.add(piv);
       const O={t:0,o:0},u=sp.u||U(sp.t,'',()=>{if(sp.gate&&!sp.gate())return;O.t=O.t?0:1;if(sp.k==='drawer')drawerSnd(!!O.t);else creak(.04)});sp.O=O;const reg=m=>{m.userData.use=u;uses.push(m)};
+      let FM=-1e9;
       for(const b of B){const V=b.V,body=[],door=[];
         for(let i=0;i<V.length;i+=24){const tri=[V.slice(i,i+8),V.slice(i+8,i+16),V.slice(i+16,i+24)],cf=(tri[0][F]+tri[1][F]+tri[2][F])/3;
           const amin=Math.min(tri[0][A],tri[1][A],tri[2][A]),amax=Math.max(tri[0][A],tri[1][A],tri[2][A]),ymin=Math.min(tri[0][1],tri[1][1],tri[2][1]),ymax=Math.max(tri[0][1],tri[1][1],tri[2][1]);
           if(cf<lo||cf>hi||amax<=sp.a0||amin>=sp.a1||ymax<=sp.y0||ymin>=sp.y1){for(const q of tri)body.push(...q);continue}
-          let inP=clipP(clipP(clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false),1,sp.y0,true),1,sp.y1,false);fan(inP,door);
+          let inP=clipP(clipP(clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false),1,sp.y0,true),1,sp.y1,false);fan(inP,door);for(const q of inP)FM=Math.max(FM,(q[F]-sp.f)*sp.sg);
           fan(clipP(tri,A,sp.a0,false),body);fan(clipP(tri,A,sp.a1,true),body);const midA=clipP(clipP(tri,A,sp.a0,true),A,sp.a1,false);fan(clipP(midA,1,sp.y0,false),body);fan(clipP(midA,1,sp.y1,true),body)}
         b.V=body;if(door.length){const m=new T.Mesh(geo(door,piv.position.x,piv.position.z),b.mat);piv.add(m);reg(m)}}
       const bk=new T.Mesh(X?new T.BoxGeometry(.02,hh,w):new T.BoxGeometry(w,hh,.02),DKM);bk.position.set(X?sp.f-sp.sg*(dep+.01):mid,(sp.y0+sp.y1)/2,X?mid:sp.f-sp.sg*(dep+.01));scene.add(bk);reg(bk);
-      if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);tr.position.set(X?-sp.sg*(dep+.15):0,(sp.y0+sp.y1)/2,X?0:-sp.sg*(dep+.15));piv.add(tr);reg(tr);
+      if(sp.k==='drawer'){const tr=new T.Mesh(X?new T.BoxGeometry(.3,hh-.04,w-.04):new T.BoxGeometry(w-.04,hh-.04,.3),DKM);/* la caja del cajón empieza justo detrás del frente de verdad (si no, queda un hueco de varios centímetros) */const tz=FM>-1?Math.min(dep,Math.max(0,.04-FM))+.15:dep+.15;tr.position.set(X?-sp.sg*tz:0,(sp.y0+sp.y1)/2,X?0:-sp.sg*tz);piv.add(tr);reg(tr);
         if(sp.extra)sp.extra(piv,tr,dep,hh);const b0=X?piv.position.x:piv.position.z;anim.push(()=>{O.o+=(O.t-O.o)*.12;if(X)piv.position.x=b0+sp.sg*.3*O.o;else piv.position.z=b0+sp.sg*.3*O.o})}
       else{const DB=new T.MeshLambertMaterial({color:0x2e1c10}),db=new T.Mesh(X?new T.BoxGeometry(.015,hh-.02,w-.02):new T.BoxGeometry(w-.02,hh-.02,.015),DB);db.position.set(X?-sp.sg*(dep-.012):mid-hc,(sp.y0+sp.y1)/2,X?mid-hc:-sp.sg*(dep-.012));piv.add(db);reg(db);
         const th=(X?1:-1)*(sp.h==='a0'?1:-1)*sp.sg;anim.push(()=>{O.o+=(O.t-O.o)*.12;piv.rotation.y=th*1.65*O.o})}}
@@ -1973,7 +1974,7 @@ if(gl){const CT={x:4.5,z:10.9,wi:1,st:'walk',t:0,cd:0,calm:0,face:0};self.CAT=CT
  const sees=()=>{if(hidden||G.inCap||CT.calm>0)return false;const dx=P.x-CT.x,dz=P.z-CT.z,d=Math.hypot(dx,dz);if(d>3.4)return false;let a=Math.atan2(dx,dz)-CT.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.1&&d>1.2)return false;
    for(let s=.3;s<d;s+=.3){const px=CT.x+dx/d*s,pz=CT.z+dz/d*s,[c,r]=cellOf(px,pz),ch=at(c,r);if(wallPt(px,pz))return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true};
  let lst=performance.now();anim.push(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lst)/1000);lst=nw;if(!CT.o||!started||G.over)return;CT.cd-=dt;if(CT.calm>0)CT.calm-=dt;
-  if(CT.st==='walk'){const[tx,tz]=W[CT.wi],dx=tx-CT.x,dz=tz-CT.z,d=Math.hypot(dx,dz);if(d<.12){CT.wi=(CT.wi+1)%W.length;if(Math.random()<.35){CT.st='sit';CT.t=3+Math.random()*5}}else{const sp=.55;CT.x+=dx/d*Math.min(d,sp*dt);CT.z+=dz/d*Math.min(d,sp*dt);const tf=Math.atan2(dx,dz);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*6)}if(CT.mx)CT.mx.update(dt)}
+  if(CT.st==='walk'){const[tx,tz]=W[CT.wi],dx=tx-CT.x,dz=tz-CT.z,d=Math.hypot(dx,dz);if(d<.12){CT.wi=(CT.wi+1)%W.length;if(Math.random()<.35){CT.st='sit';CT.t=3+Math.random()*5}}else{const sp=.3;/* al paso de sus patas (antes patinaba) */CT.x+=dx/d*Math.min(d,sp*dt);CT.z+=dz/d*Math.min(d,sp*dt);const tf=Math.atan2(dx,dz);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*6)}if(CT.mx)CT.mx.update(dt)}
   else{CT.t-=dt;if(CT.st==='alert'){const tf=Math.atan2(P.x-CT.x,P.z-CT.z);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*8)}if(CT.t<=0)CT.st='walk'}
   if(CT.st!=='alert'&&CT.cd<=0&&sees()){CT.st='alert';CT.t=3.5;CT.cd=16;meow(.07);setTimeout(()=>meow(.06),700);alertMsg('🐈‍⬛ ¡El gato negro de la señora Niebla te ha visto y maúlla! Ella lo ha oído…',2800);nNoise(CT.x,CT.z,15);track('gato-maulla',true)}
   CT.o.position.set(CT.x,0,CT.z);CT.o.rotation.y=CT.face;CT.o.visible=P.x>-1})}
