@@ -175,11 +175,11 @@ const SAFECODE=LAY?(()=>{let c=1000+lhash('codigo')%9000;if(c===1893)c=1894;retu
 const SP={
  laiak:[{x:12.6,y:.02,z:9.05,r:.6,d:'en el suelo del pasillo'},{x:15.9,y:.02,z:3.2,r:1.2,d:'en el salón, junto al televisor'},{x:24.4,y:.02,z:7.3,r:.3,d:'en la cocina, en el suelo junto a la puerta'},{x:20.7,y:.02,z:11.3,r:2,d:'en el dormitorio de la señora, junto a la entrada'}],
  ludo:[{d:'dentro de la caja de juguetes'},{x:2.32,y:.675,z:6.65,r:.8,d:'encima del escritorio'},{x:7.6,y:.825,z:3.13,r:0,d:'encima de la cómoda'},{x:5.15,y:.02,z:4.3,r:1.3,d:'en el suelo, a los pies de la cama'}],
- laton:[{x:16.32,y:.421,z:4.85,r:.9,d:'en la mesita junto a su mecedora'},{x:14.1,y:.535,z:4.75,r:2.2+Math.PI/2,d:'en la mesa baja del salón'},{x:19.0,y:.02,z:3.65,r:.4,d:'en el suelo, delante del sillón'}],
+ laton:[{x:16.32,y:.421,z:4.85,r:.9,d:'en la mesita junto a su mecedora'},{x:14.1,y:.535,z:4.75,r:2.2+Math.PI/2,d:'en la mesa baja del salón'},{x:20.55,y:.02,z:2.95,r:.4,d:'en el suelo, delante del sillón'}],
  palanca:[{x:6.4,y:.02,z:17.15,r:.5,d:'en el suelo, entre las cajas militares'},{x:14.4,y:.02,z:17.1,r:1.4,d:'en el suelo, delante del banco de trabajo'},{x:3.5,y:.02,z:20.4,r:2.4,d:'en el suelo, junto a las cajas del fondo'}],
  paleta:[{x:31.45,y:.955,z:4.75,r:2.2,d:'en la encimera de la cocina'},{x:31.5,y:.46,z:2.6,r:.6,d:'encima de la caja de madera del rincón de la cocina'},{x:26.0,y:.835,z:5.15,r:1.1,d:'encima de la mesa de la cocina'}],
  tierra:[{x:30.9,z:15.35,d:'bajo el columpio'},{x:34.3,z:12.7,d:'cerca de las dedaleras del fondo'},{x:29.9,z:10.3,d:'junto a la entrada del jardín'}],
- papel:[{x:14.5,y:.535,z:5.2,r:.3+Math.PI/2,room:'el salón',d:'en la mesa baja, junto al álbum'},{x:3.0,y:.685,z:23.2,r:.2,room:'el sótano',d:'encima de las cajas del fondo'},{x:2.47,y:.675,z:6.42,r:1.9,room:'tu cuarto',d:'en el escritorio'},{x:31.4,y:.948,z:4.3,r:.5,room:'la cocina',d:'en la encimera, delante de los botes'},{x:18.6,y:.02,z:5.9,r:2.6,room:'el salón',d:'en el suelo, cerca de la puerta de la cocina'}]};
+ papel:[{x:14.5,y:.535,z:5.2,r:.3+Math.PI/2,room:'el salón',d:'en la mesa baja, junto al álbum'},{x:3.0,y:.685,z:23.2,r:.2,room:'el sótano',d:'encima de las cajas del fondo'},{x:2.47,y:.675,z:6.42,r:1.9,room:'tu cuarto',d:'en el escritorio'},{x:31.4,y:.948,z:4.3,r:.5,room:'la cocina',d:'en la encimera, delante de los botes'}]};
 SP.llav=[{x:20.95,y:.822,z:15.1,r:.4,d:'en la mesilla de la señora Niebla'},{x:14.3,y:.908,z:16.6,r:1.2,d:'en el banco de trabajo del sótano'},{x:26.0,y:.842,z:5.6,r:2.1,d:'en la mesa de la cocina'}];SP.torch=[{x:3.42,y:.698,z:2.2,r:1.57,d:'en tu mesita de noche'},{x:9.0,y:.002,z:8.6,r:1.6,d:'en el suelo del pasillo, junto al reloj'},{x:31.3,y:.952,z:3.95,r:0,d:'en la encimera de la cocina'}];
 const SPAT=k=>SP[k][LPICK(k,SP[k].length)];
 /* estadísticas anónimas (GoatCounter: sin cookies ni datos personales) */
@@ -376,7 +376,7 @@ const SEAT={x:15,z:5,face:Math.PI};let SEATK=.16;
 const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
 const tvU=U('Televisor','');
 const scr=M(new T.PlaneGeometry(.38,.3),0,14.95,1.05,2.7,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});
-setTimeout(()=>{const tv=prop('Television_01',14.95,.955,2.4,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
+setTimeout(()=>{const tv=prop('Television_01',16.25,.86,2.3,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
 const tvl=new T.PointLight(0xb0c0ff,.6,4,2);tvl.position.set(15,1.0,3.2);scene.add(tvl);anim.push(()=>tvl.intensity=.35+Math.random()*.35);
 const bibU=U('Libros','');
 const radU=U('Radio','',()=>{noise(1.2,.05,900);lure(13.0,3.1,10,'📻 La radio suena a todo volumen… la señora Niebla irá a apagarla')});
@@ -1044,9 +1044,9 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('fancy_picture_frame_01',4.2,1.75,b.z1-.01,{ry:Math.PI,use:U('Cuadro','')});
   prop('WoodenTable_02',b.x1-.6,0,b.z1-.4,{col:1});prop('rubber_duck_toy',b.x1-.6,.42,b.z1-.4,{s:.6,ry:1,use:U('Patito','')});
   b=BB.N;
-  {prop('ClassicConsole_01',15,0,2.36,{dr:{t:'Cajón',rows:[[.70,.84,2]]}});cols.push([14.2,15.8,b.z0,b.z0+.7])}
-  const BKG=new T.Group();BKG.position.set(b.x0+.75,0,2.3);BKG.rotation.y=-Math.PI/2;scene.add(BKG);const BKO=new T.Group();BKO.position.set(-(b.x0+.3),0,-4.6);BKG.add(BKO);REG.BKO=BKO;
-   prop('wooden_bookshelf_worn',b.x0+.3,0,4.6,{p:BKO,ry:Math.PI/2,use:bibU});for(const y of[.65,1.25])prop('book_encyclopedia_set_01',b.x0+.32,y,4.87,{p:BKO,ry:Math.PI/2,use:bibU});cols.push([b.x0+.05,b.x0+1.45,2.0,2.62]);
+  {/* la tele va sobre una cómoda de madera (la consola negra era fea), más a la derecha */prop('GothicCommode_01',16.4,0,b.z0+.3,{use:U('Cómoda','')});cols.push([15.75,17.05,b.z0,b.z0+.66])}
+  const BKG=new T.Group();BKG.position.set(b.x0+1.25,0,2.3);BKG.rotation.y=-Math.PI/2;scene.add(BKG);const BKO=new T.Group();BKO.position.set(-(b.x0+.3),0,-4.6);BKG.add(BKO);REG.BKO=BKO;
+   prop('wooden_bookshelf_worn',b.x0+.3,0,4.6,{p:BKO,ry:Math.PI/2,use:bibU});for(const y of[.65,1.25])prop('book_encyclopedia_set_01',b.x0+.32,y,4.87,{p:BKO,ry:Math.PI/2,use:bibU});cols.push([b.x0+.55,b.x0+1.95,2.0,2.62]);
    /* más libros en la estantería: lomos de piel vieja de colores, alguno inclinado y algún montón tumbado */
    {const runs=[[.11,.21,3.99,5.21],[.39,.22,3.99,5.21],[.67,.22,4.5,4.6],[.96,.24,3.99,5.21],[1.28,.3,3.99,4.6],[1.66,.31,3.99,5.21]],COL=[0x5a2a1a,0x3d1f14,0x6b1e1e,0x2c3a2a,0x1f2a3d,0x7a5a2a,0x4a3a2a,0x241a14,0x6a4a3a,0x3a2a4a,0x8a6a3a,0x2a2a2a],bx=[];
     for(const[y,mh,z0,z1]of runs){let z=z0;while(z<z1-.02){if(Math.random()<.07){z+=.03+Math.random()*.06;continue}
@@ -1060,9 +1060,9 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* piano de galería («Old Piano», adLucem, CC BY) y sofá («Vintage Sofa», Jeremski, CC BY) */
   if(gl){const pz0=b.z0,pz1=b.z1,bx0=b.x0;const putG=(f,x,z,ry,h,cb)=>gl.load(GHB+'m2/'+f+'.glb?v=2',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:T.DoubleSide})}});
       const w=new T.Group();w.add(sc);w.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(w),sz=bb.getSize(new T.Vector3()),k=h/sz.y,c=bb.getCenter(new T.Vector3());sc.position.set(-c.x,-bb.min.y,-c.z);const g=new T.Group();g.add(sc);g.scale.setScalar(k);const o=new T.Group();o.add(g);o.position.set(x,0,z);o.rotation.y=ry;o.userData.noRx=1;scene.add(o);cb&&cb(o,sz.x*k,sz.z*k)},undefined,()=>{});
-    putG('piano2',14.5,2.42,0,1.3,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d),px=17.3;o.position.x=px;if(REG.pianoPic)REG.pianoPic.position.x=px;o.rotation.y=d>w?-Math.PI/2:Math.PI;cols.push([px-ww/2,px+ww/2,pz0,pz0+dd+.05]);o.position.z=pz0+dd/2+.02;o.traverse(m=>{if(m.isMesh){m.userData.use=U('Piano','',()=>{tone(262,.5,'triangle',.06);setTimeout(()=>tone(311,.5,'triangle',.05),220);setTimeout(()=>tone(392,.7,'triangle',.05),440)});uses.push(m)}})});
+    putG('piano2',14.5,2.42,0,1.3,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d),px=17.3;o.position.x=px;if(REG.pianoPic)REG.pianoPic.position.x=px;o.rotation.y=(d>w?-Math.PI/2:Math.PI)+Math.PI;cols.push([px-ww/2,px+ww/2,pz1-dd-.05,pz1]);o.position.z=pz1-dd/2-.02;o.traverse(m=>{if(m.isMesh){m.userData.use=U('Piano','',()=>{tone(262,.5,'triangle',.06);setTimeout(()=>tone(311,.5,'triangle',.05),220);setTimeout(()=>tone(392,.7,'triangle',.05),440)});uses.push(m)}})});
     putG('sofa_v',bx0+.5,5.0,0,.82,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);if(d>w)o.rotation.y+=Math.PI/2;o.rotation.y+=Math.PI/2;o.position.x=bx0+dd/2+.03;o.position.z=5.0;cols.push([bx0,bx0+dd+.05,5.0-ww/2,5.0+ww/2])})}
-  REG.pianoPic=prop('fancy_picture_frame_02',17.3,1.85,b.z0+.01,{use:U('Cuadro','')});
+  REG.pianoPic=prop('fancy_picture_frame_02',17.3,1.85,b.z1-.01,{ry:Math.PI,use:U('Cuadro','')});
   /* cuadros de la familia con marco de biblioteca (nogal oscuro y filete dorado) */
   {const wood=L({color:0x3a2314}),wood2=L({color:0x55331c}),gold=L({color:0xc09a48,emissive:0x2a1d08});
    const fr=(img,x,z,ry,w,h,t,d)=>{const g=new T.Group();g.position.set(x,1.78,z);g.rotation.y=ry;scene.add(g);const src='img/'+img+'.jpg?v=1';
@@ -1075,25 +1075,25 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     };
    fr('cuadro_gnomo',19.6,b.z1-.01,Math.PI,.58,.85,'Cuadro: el gnomo','Un gnomo de Navidad con gorro rojo, dibujado con ceras sobre papel de cuadrícula.');
    fr('cuadro_navidad',13.15,b.z1-.01,Math.PI,.6,.8,'Cuadro: Navidad','Una postal de Navidad con nieve azul, estrellas plateadas, un abeto y el belén.');
-   fr('cuadro_caja',15,b.z0+.01,0,.6,.8,'Cuadro: la habitación de la caja','Una habitación de muñecas hecha en una caja: paredes de corazones, una ventana con luna y un osito durmiendo.');
+   fr('cuadro_caja',16.4,b.z0+.01,0,.6,.8,'Cuadro: la habitación de la caja','Una habitación de muñecas hecha en una caja: paredes de corazones, una ventana con luna y un osito durmiendo.');
    fr('cuadro_armario',b.x0+.01,6.7,Math.PI/2,.56,1,'Cuadro: el armario pintado','Un armario blanco con un gran corazón pintado a mano y lunares de acuarela.')}
   /* más muebles antiguos de la biblioteca */
-  prop('vintage_grandfather_clock_01',17.3,0,b.z1-.25,{ry:Math.PI,use:U('Reloj de pie','',()=>{for(let i=0;i<8;i++)setTimeout(()=>{tone(392,1.1,'sine',.09);tone(196,1.3,'triangle',.05)},i*800);lure(17.3,7.1,12,'🕰️ ¡El reloj da campanadas! La señora Niebla vendrá a pararlo… aprovecha')})});cols.push([16.95,17.65,b.z1-.5,b.z1]);
+  prop('vintage_grandfather_clock_01',18.35,0,b.z0+.25,{ry:0,use:U('Reloj de pie','',()=>{for(let i=0;i<8;i++)setTimeout(()=>{tone(392,1.1,'sine',.09);tone(196,1.3,'triangle',.05)},i*800);lure(18.35,3.2,12,'🕰️ ¡El reloj da campanadas! La señora Niebla vendrá a pararlo… aprovecha')})});cols.push([16.95,17.65,b.z1-.5,b.z1]);
   prop('GothicCommode_01',b.x1-.28,0,4.3,{ry:-Math.PI/2,use:U('Cómoda','')});cols.push([b.x1-.56,b.x1,3.55,5.05]);
   prop('brass_candleholders',b.x1-.3,.86,4.3,{ry:-Math.PI/2,use:U('Candelabros','')});
   prop('ornate_mirror_01',b.x1-.02,1.65,4.3,{ry:-Math.PI/2,use:mirU});
   prop('tea_set_01',14.2,.532,5.1,{ry:.4+Math.PI/2,s:.82,use:U('Juego de té','')});
   
-  for(const[x,z,r]of[[b.x0+.35,7.45,Math.PI/2],[16.6,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
+  for(const[x,z,r]of[[b.x0+.35,7.45,Math.PI/2],[15.4,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
   prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',12.52,.655,4.22,{p:REG.BKO,s:.14,ry:Math.PI/2,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
-  prop('ArmChair_01',19.2,0,2.75,{ry:0,use:Hd('Sillón','Detrás del sillón')});cols.push([18.65,19.75,2.05,3.3]);
+  prop('ArmChair_01',b.x1-.6,0,2.92,{ry:-Math.PI/2,use:Hd('Sillón','Detrás del sillón')});cols.push([b.x1-1.05,b.x1-.15,2.45,3.4]);
   prop('CoffeeTable_01',14.2,0,5.0,{ry:Math.PI/2,col:1,use:U('Mesita','')});prop('vintage_oil_lamp',14.3,.525,4.5,{s:.6});
   B(.36,.06,.5,0x6a1a2a,14.15,.525,5.45,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{alertMsg('📷 Chicago, 1893.',3200);if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
-  {const L2={};prop('treasure_chest',b.x1-.62,0,2.92,{ry:-Math.PI/2,use:baulU,opn:L2});baulU.lid=L2;/* escondida en el baúl: miras desde él hacia la habitación */baulU.cam={x:b.x1-.92,y:.52,z:2.92,yaw:Math.PI/2};cols.push([b.x1-.89,b.x1-.35,2.42,3.42])}
-  prop('mantel_clock_01',15.55,.74,2.3,{ry:0,use:U('Reloj','')});
+  {const L2={};prop('treasure_chest',19.6,0,b.z0+.3,{ry:0,use:baulU,opn:L2});baulU.lid=L2;/* escondida en el baúl: miras desde él hacia la habitación */baulU.cam={x:19.6,y:.52,z:b.z0+.6,yaw:Math.PI};cols.push([19.1,20.1,b.z0,b.z0+.58])}
+  prop('mantel_clock_01',16.82,.86,2.3,{ry:0,use:U('Reloj','')});
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
   {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
   {const g=grp(27.1,5.0,0);g.userData.kit=1;g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
@@ -2109,7 +2109,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(ac){const dL=Math.hypot(P.x-16.2,P.z-5),dM=Math.hypot(P.x-BB.M.cx,P.z-BB.M.cz);if(AMBS){const A=AMBS,t=ac.currentTime,out=P.x<-.1,inG=P.room==='G';
       A.wind.gain.value+=((out?.11:inG?.05:0)-A.wind.gain.value)*.04;A.fridge.gain.value+=((P.room==='C'?.03:0)-A.fridge.gain.value)*.05;
       if((out||inG)&&t>A.tC){A.tC=t+.5+Math.random()*1.4;const f=4200+Math.random()*500,n=2+(Math.random()*3|0);for(let k=0;k<n;k++)setTimeout(()=>tone(f,.03,'square',.0045),k*55)}
-      {const dC=Math.min(Math.hypot(P.x-9.8,P.z-8.3),Math.hypot(P.x-17.3,P.z-7.7));if(dC<7&&!out&&t>A.tK){A.tK=t+1;A.tk^=1;tone(A.tk?2300:1900,.025,'square',.012*(1-dC/7))}}
+      {const dC=Math.min(Math.hypot(P.x-9.8,P.z-8.3),Math.hypot(P.x-18.35,P.z-2.3));if(dC<7&&!out&&t>A.tK){A.tK=t+1;A.tk^=1;tone(A.tk?2300:1900,.025,'square',.012*(1-dC/7))}}
       if(P.room==='B'&&t>A.tD){A.tD=t+2+Math.random()*3.5;tone(1600+Math.random()*500,.07,'sine',.035);setTimeout(()=>tone(900,.12,'sine',.02),70)}}boxG.gain.value=Math.max(.04,1-dL/16)*.8;humG.gain.value=(P.room==='M'?Math.max(.25,1-dM/10):0)*.9}{const dk=P.room==='M'?.9:P.room==='u'||P.room==='s'?.62:P.room==='Z'?.7:P.room==='R'?.42:P.room==='C'?.4:P.room==='V'?.5:P.room==='G'?1.05:AMB0;amb.intensity+=(dk*(LOFF[P.room]?.28:1)*(self.DARK&&P.room!=='G'?.4:1)-amb.intensity)*.05}
     if(!paused)nUpdate(dt,t);
     
