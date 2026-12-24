@@ -680,7 +680,7 @@ function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]
    const u=i?rcU:leftU;piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});
    D.push({i,cx,cz,piv,hole,inL,gm,shell,open:0,ang:0,tgt:0,sg:i?-1:1})}
   self.CAPD=D;
-  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=G.inCap?.6:1;/* (G.inCap sigue activo mientras sales) */for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08;d.shell.visible=(!!G.inCap&&(REG.capIn===d||REG.capLast===d))||Math.abs(d.ang)>.05}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=false;/* al abrir se ve la cabina de metal por dentro (d.shell) */if(!G.inCap)d.shell.visible=Math.abs(d.ang)>.05;d.inL.intensity=Math.abs(d.ang)>.05?1.1:0}
+  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=G.inCap?.6:1;/* (G.inCap sigue activo mientras sales) */for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08;d.shell.visible=(!!G.inCap&&(REG.capIn===d||REG.capLast===d))||Math.abs(d.ang)>.05}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=false;/* al abrir se ve la cabina de metal por dentro (d.shell) */if(!G.inCap)d.shell.visible=Math.abs(d.ang)>.05;d.inL.intensity=Math.abs(d.ang)>.05?1.1:(d.zap||0)}
     const RF=self.RFL;if(RF){if(RF.glare)RF.glare.visible=!!G.inCap;const w=(1+Math.sin(performance.now()/900)*.12);for(const k of['a','b','v']){const m=RF[k],o=m.material;o.opacity+=((RF.t[k]*w)-o.opacity)*(k==='v'?.16:.04);m.visible=o.opacity>.005}}
     if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt!==0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.8))<.5){capGoIn(d);break}})}
 function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt!==0){d.tgt=0;creak(.06);return}d.tgt=1.9*d.sg;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
@@ -1612,7 +1612,7 @@ const NT={sit:{x:SEAT.x,z:SEAT.z},cook:{x:29.7,z:4.6,f:Math.PI/2},sweep:{x:3.6,z
 N.task='sit';N.tt=40+Math.random()*25;
 const BROOM=new T.Group();{const st=new T.Mesh(new T.CylinderGeometry(.016,.016,1.25,6),L({color:0x6a4a2a}));st.position.y=-.63;BROOM.add(st);const br=new T.Mesh(new T.BoxGeometry(.28,.18,.06),L({color:0xb89a52}));br.position.y=-1.23;BROOM.add(br);/* se agarra por arriba: oscila el cepillo, no el palo */BROOM.position.set(.32,1.124,.924);BROOM.rotation.x=.45;BROOM.visible=false;NG.add(BROOM)}
 function nextTask(){const ks=Object.keys(NT).filter(k=>k!==N.task);/* duerme más a menudo y durante más tiempo (antes casi siempre estaba rondando) */N.task=(N.task!=='sleep'&&NT.sleep&&Math.random()<.4)?'sleep':ks[Math.random()*ks.length|0];N.st='go';N.path=[];N.asleep=false;N.tt=N.task==='sleep'?45+Math.random()*30:NT[N.task].v?5+Math.random()*7:(N.task==='sit'?14+Math.random()*10:18+Math.random()*14);N.sdir=1}
-function nNoise(x,z,rad){if(G.over||N.st==='caught'||G.inCap||!NG.visible)return;if(Math.hypot(N.x-x,N.z-z)>rad)return;
+function nNoise(x,z,rad){if(G.over||N.st==='caught'||N.st==='cap'||G.inCap||!NG.visible)return;if(Math.hypot(N.x-x,N.z-z)>rad)return;
   if(N.st==='chase'){N.lx=x;N.lz=z;N.rp=0;return}
   if(N.st==='sit'){setTimeout(()=>{if(N.st!=='sit')return;N.st='inv';N.ix=x;N.iz=z;N.iw=0;N.path=[];creak(.12);voice(1)},700);return}
   const was=N.asleep;N.asleep=false;N.st='inv';N.ix=x;N.iz=z;N.iw=0;N.path=[];setTimeout(()=>voice(1),was?900:200)}
@@ -1632,12 +1632,25 @@ function ratScurry(v=.05){if(!ac)return;for(let i=0;i<7;i++){const t=ac.currentT
 function squeak(){tone(1250,.12,'square',.05);setTimeout(()=>tone(980,.16,'square',.04),110)}
 function noisyStep(dt){for(const o of NOISY){o.cd-=dt;if(o.cd>0||Math.hypot(P.x-o.x,P.z-o.z)>.36)continue;o.cd=3.5;
   const loud=run||K.ShiftLeft||K.ShiftRight;o.glass?crunch():squeak();alertMsg(o.glass?'¡Crac! Has pisado cristales rotos…':'¡Has pisado unos juguetes! Chirrían…',1700);nNoise(o.x,o.z,loud?13:9)}}
+/* después de robarte años, Niebla se queda unos segundos en la otra cápsula reponiéndose (con rayos dentro); cuando sales, se abre y sale contenta */
+function nInCap(){const D=self.CAPD;if(!D){N.st='sit';N.x=SEAT.x;N.z=SEAT.z;N.path=[];NG.visible=true;return}const d=D[0];d.tgt=0;N.st='cap';N.x=d.cx;N.z=d.cz+.05;N.face=Math.PI;N.path=[];NG.visible=true;REG.nCap={d,go:0,open:0};
+  if(!REG.capBolts){const g=new T.Group();scene.add(g);const mat=new T.LineBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false});const ls=[];for(let i=0;i<5;i++){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(new Array(14*3).fill(0),3));const l=new T.Line(geo,mat);g.add(l);ls.push(l)}REG.capBolts={g,ls,mat}}}
+function nCapStep(dt,t){const C=REG.nCap,d=C.d,B=REG.capBolts;NG.visible=true;NG.rotation.y=N.face;NG.rotation.x=0;const now=performance.now();if(!G.inCap&&!C.go)C.go=now;const e=C.go?(now-C.go)/1000:0;
+  const zap=!C.open;B.g.visible=zap;if(zap){d.zap=Math.random()<.35?2.5+Math.random()*2:.4;if(Math.random()<.5)for(const l of B.ls){const pa=l.geometry.attributes.position;const a0=Math.random()*6.28;let x=d.cx+Math.cos(a0)*.42,y=2.05,z=d.cz+Math.sin(a0)*.42;for(let k=0;k<14;k++){pa.setXYZ(k,x,y,z);x+=(Math.random()-.5)*.12;z+=(Math.random()-.5)*.12;y-=.11+Math.random()*.03;x=d.cx+Math.max(-.45,Math.min(.45,x-d.cx));z=d.cz+Math.max(-.45,Math.min(.45,z-d.cz))}pa.needsUpdate=true;l.visible=Math.random()<.8}B.mat.opacity=.5+Math.random()*.5;
+    if(Math.random()<.04)try{noise(.08,.03,1800+Math.random()*1500)}catch(_){}}else d.zap=0;
+  let y=0;if(!C.go||e<5.2){N.x=d.cx;N.z=d.cz+.05;nPlay('old_man_idle',.5)}
+  if(C.go&&e>5&&!C.open){C.open=1;d.tgt=1.9*d.sg;creak(.08);try{noise(.7,.05,650)}catch(_){}}
+  if(C.go&&e>5.6&&e<=6.9){N.z=d.cz+.05-1.15*Math.min(1,(e-5.6)/1.3);nPlay(NA.female_walk?'female_walk':'old_man_walk',.9)}
+  if(C.go&&e>6.9&&e<8.6){N.z=d.cz+.05-1.15;/* sutil alegría: dos saltitos y mira alrededor */y=Math.max(0,Math.sin((e-6.9)*7.4))*.05*(e<8?1:0);nPlay('looking_around',1.2);}
+  NG.position.set(N.x,y,N.z);
+  if(C.go&&e>=8.6){REG.nCap=null;d.zap=0;B.g.visible=false;N.st='go';N.task='sit';N.tt=20;N.path=[];setTimeout(()=>{if(!REG.nCap)d.tgt=0},1500)}}
 function nUpdate(dt,t){
   if(N._ps==='sit'&&N.st!=='sit'&&Math.hypot(N.x-SEAT.x,N.z-SEAT.z)<.6){N.x=SEAT.x+Math.sin(SEAT.face)*.8;N.z=SEAT.z+Math.cos(SEAT.face)*.8;N.path=[]}N._ps=N.st;
   if(NMX)NMX.update(dt);
   if(started)laiaUpdate(dt,t);
   if(started&&!G.over)noisyStep(dt);
   if(N.st==='caught')return;
+  if(N.st==='cap'&&REG.nCap){nCapStep(dt,t);return}
   const d=pd();
   if(N.st==='sit'){N.x=SEAT.x;N.z=SEAT.z;N.lt=(N.lt===undefined?9:N.lt)-dt;if(N.lt<=0){N.look=3.4;N.lt=9+Math.random()*12;N.ldir=Math.random()<.5?-1:1}
     let sw=0;if(N.look>0){N.look-=dt;sw=N.ldir*1.9*Math.sin(Math.max(0,3.4-N.look)/3.4*Math.PI)}N.face=SEAT.face+sw;
@@ -1703,11 +1716,11 @@ function drinkMilk(g){if(G.inCap||G.over||N.st==='caught')return;g.visible=false
   for(let i=uses.length-1;i>=0;i--){let o=uses[i];while(o&&o!==g)o=o.parent;if(o===g)uses.splice(i,1)}target=null;G.milk=(G.milk||0)+1;track('leche-'+G.milk,true);
   if(hidden)unhide();closeMsg();N.st='caught';const f=$('fade');$('fadeT').textContent='Te bebes la leche. Está calentita y dulce… y de repente te entra muchísimo sueño.';f.classList.add('on');hum(1);
   setTimeout(()=>{$('fadeT').textContent='Te despiertas dentro de la máquina…';G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age)},2800);
-  setTimeout(()=>{if(G.age>=99)return over();capEnter();N.st='sit';N.x=SEAT.x;N.z=SEAT.z;N.path=[];NG.visible=true;f.classList.remove('on');
+  setTimeout(()=>{if(G.age>=99)return over();capEnter();nInCap();f.classList.remove('on');
     alertMsg(`${G.age} años · ${touch?'Toca la pantalla':'Pulsa E'} para salir`,3500)},5600)}
 function caught(){laiaTaken(true);N.st='caught';G.caught++;track('atrapada-'+G.caught,true);if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
   scareVideo(()=>{$('scare').classList.remove('on');G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age);hum(1);
-  const fin=()=>{if(G.age>=99)return over();capEnter();N.st='sit';N.x=SEAT.x;N.z=SEAT.z;N.path=[];NG.visible=true;$('fade').classList.remove('on');
+  const fin=()=>{if(G.age>=99)return over();capEnter();nInCap();$('fade').classList.remove('on');
     alertMsg(`${G.age} años · ${touch?'Toca la pantalla':'Pulsa E'} para salir`,3500)};
   if(!(REG.dragRide&&REG.dragRide(fin))){$('fadeT').textContent='La señora Niebla te arrastra hasta el sótano…';$('fade').classList.add('on');setTimeout(fin,3300)}})}
 
