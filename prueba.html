@@ -1225,7 +1225,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('circuit_board',b.x1-3.25,.905,b.z0+.42,{ry:.3,use:U('Placa de circuitos','')});
   prop('vintage_video_camera',b.x1-2.9,.905,b.z0+.45,{ry:Math.PI*.85,use:U('Cámara de vídeo','')});
   prop('propane_torch_02',b.x1-4.4,.905,b.z0+.35,{});
-  for(const x of[b.cx-3,b.cx+3])prop('metal_stool_03',x,0,b.z0+2.6,{col:1});
+  for(const[x,dz,r]of[[b.cx-3,0,.55],[b.cx+3,.25,-1.1]])prop('metal_stool_03',x,0,b.z0+2.6+dz,{col:1,ry:r});
   for(const[n,x,y,z,r]of CR)prop(n,x,y,z,{ry:r,use:crU});
   /* caja fuerte de galería: «Antique Iron Safe» (pixelgrapher). La puerta se recorta del modelo y se abre al acertar el código */
   {const sx=b.x0+.43,sz=b.z0+.6;const sb=B(.8,.9,.7,0x2a2c30,b.x0+.6,0,b.z0+.6,{col:1,use:U('Caja fuerte','',()=>{if(G.corona)return;openPad()})});sb.visible=false;
