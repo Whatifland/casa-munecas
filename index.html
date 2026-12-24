@@ -1324,7 +1324,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
 
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
-   ['wooden_crate_01',14.6,11.72,Math.PI,'Caja de madera',0,.42,.22],
+   ['wooden_crate_01',14.6,11.52,Math.PI,'Caja de madera',0,.42,.22],
    ['vintage_suitcase',13.55,6.95,Math.PI*.75,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
    ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.5,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,0,'Maleta',.5,.45,.3]]){
@@ -1977,7 +1977,7 @@ if(gl){const CT={x:4.5,z:10.9,wi:1,st:'walk',t:0,cd:0,calm:0,face:0};self.CAT=CT
  const sees=()=>{if(hidden||G.inCap||CT.calm>0)return false;const dx=P.x-CT.x,dz=P.z-CT.z,d=Math.hypot(dx,dz);if(d>3.4)return false;let a=Math.atan2(dx,dz)-CT.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.1&&d>1.2)return false;
    for(let s=.3;s<d;s+=.3){const px=CT.x+dx/d*s,pz=CT.z+dz/d*s,[c,r]=cellOf(px,pz),ch=at(c,r);if(wallPt(px,pz))return false;if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)return false}}return true};
  let lst=performance.now();anim.push(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lst)/1000);lst=nw;if(!CT.o||!started||G.over)return;CT.cd-=dt;if(CT.calm>0)CT.calm-=dt;
-  if(CT.st==='walk'){const[tx,tz]=W[CT.wi],dx=tx-CT.x,dz=tz-CT.z,d=Math.hypot(dx,dz);if(d<.12){CT.wi=(CT.wi+1)%W.length;if(Math.random()<.35){CT.st='sit';CT.t=3+Math.random()*5}}else{const sp=.3;/* al paso de sus patas (antes patinaba) */CT.x+=dx/d*Math.min(d,sp*dt);CT.z+=dz/d*Math.min(d,sp*dt);const tf=Math.atan2(dx,dz);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*6)}if(CT.mx)CT.mx.update(dt)}
+  if(CT.st==='walk'){const[tx,tz]=W[CT.wi],dx=tx-CT.x,dz=tz-CT.z,d=Math.hypot(dx,dz);if(d<.12){CT.wi=(CT.wi+1)%W.length;if(Math.random()<.35){CT.st='sit';CT.t=3+Math.random()*5}}else{const sp=.55;/* velocidad de siempre, con las patas al doble de ritmo (antes patinaba) */CT.x+=dx/d*Math.min(d,sp*dt);CT.z+=dz/d*Math.min(d,sp*dt);const tf=Math.atan2(dx,dz);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*6)}if(CT.mx)CT.mx.update(dt*2)}
   else{CT.t-=dt;if(CT.st==='alert'){const tf=Math.atan2(P.x-CT.x,P.z-CT.z);CT.face+=Math.atan2(Math.sin(tf-CT.face),Math.cos(tf-CT.face))*Math.min(1,dt*8)}if(CT.t<=0)CT.st='walk'}
   if(CT.st!=='alert'&&CT.cd<=0&&sees()){CT.st='alert';CT.t=3.5;CT.cd=16;meow(.07);setTimeout(()=>meow(.06),700);alertMsg('🐈‍⬛ ¡El gato negro de la señora Niebla te ha visto y maúlla! Ella lo ha oído…',2800);nNoise(CT.x,CT.z,15);track('gato-maulla',true)}
   CT.o.position.set(CT.x,0,CT.z);CT.o.rotation.y=CT.face;CT.o.visible=P.x>-1})}
