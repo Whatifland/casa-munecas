@@ -657,7 +657,7 @@ if(T.GLTFLoader){core.visible=false;setTimeout(()=>gl.load(GHB+'m/maquina.glb?v=
        sh.fragmentShader='varying vec3 vWP;uniform vec2 uC0;uniform vec2 uC1;uniform float uR;uniform vec2 uY;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vWP.y>uY.x&&vWP.y<uY.y&&(distance(vWP.xz,uC0)<uR||distance(vWP.xz,uC1)<uR))discard;')};mt.needsUpdate=true}}},undefined,()=>{core.visible=true;capL.g.visible=capR.g.visible=true}),0)}
 let capOpenCol=false;
 /* puertas de cristal de las cápsulas: al tocarlas se abren y hay que acercarse para entrar */
-const CPR={R:.5,H:1.45,Y:1.33,A:1.75,ZF:-.17,DX:1.04};
+const CPR={R:.5,H:1.3,Y:1.27,A:1.75,ZF:-.17,DX:1.04};
 function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]]){const cz=mz+.1+CPR.ZF,R=CPR.R,A=CPR.A,t0=Math.PI-A/2;
    const hole=new T.Mesh(new T.CylinderGeometry(R+.012,R+.012,CPR.H,20,1,true,t0,A),new T.MeshBasicMaterial({color:0x0a1822,side:T.DoubleSide}));hole.position.set(cx,CPR.Y,cz);hole.visible=false;scene.add(hole);
    const inL=new T.PointLight(0x9fe8ff,0,2.2,2);inL.position.set(cx,1.6,cz-.1);scene.add(inL);
