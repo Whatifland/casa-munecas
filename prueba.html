@@ -1493,7 +1493,7 @@ if(gl)gl.load(GHB+'m/niebla/niebla_rig.glb?v=3',g=>{const root=g.scene;NROOT=roo
   /* Niebla rejuvenece con los años que te roba: tres cuerpos nuevos (65, 45 y 30 años) con el mismo esqueleto y las mismas animaciones */
   root.traverse(o=>{if(o.isSkinnedMesh&&!REG.nSk)REG.nSk=o});REG.nVar={};
   const nAgeFor=()=>{const a=G.age;return a<=21?0:a<=45?65:a<=70?45:30};
-  const loadVar=ag=>{if(REG.nVar[ag]||!REG.nSk)return;REG.nVar[ag]='load';fetch(GHB+'m/niebla/nskin'+ag+'.json?v=1').then(r=>r.json()).then(D=>{const g=new T.BufferGeometry();
+  const loadVar=ag=>{if(REG.nVar[ag]||!REG.nSk)return;REG.nVar[ag]='load';fetch(GHB+'m/niebla/nskin'+ag+'.json?v=2').then(r=>r.json()).then(D=>{const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(D.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(D.nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(D.uv,2));
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(D.j,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(D.w,4));g.setIndex(D.idx);
     const tx=new T.TextureLoader().load(GHB+'m/niebla/niebla_tex'+ag+'.jpg?v=1');const sk=REG.nSk;const m=new T.SkinnedMesh(g,new T.MeshLambertMaterial({map:tx,skinning:true}));
