@@ -691,7 +691,7 @@ function reflAge(){const bk=a=>{let n=9;for(const x of RSTEP)if(a>=x)n=x;return 
   const b1=bk(to),b0=RSTEP[Math.max(0,RSTEP.indexOf(b1)-1)],key=b0+'_'+b1,O=.55;clearTimeout(REG.reflT);clearTimeout(REG.reflT2);const ld=(m,f)=>{m.material.map=TL.load(f);m.material.needsUpdate=true};
   ld(RF.a,im(from));RF.t={a:O,b:0,v:0};
   /* al rejuvenecer (antimateria) se ve el vídeo del último paso al revés */const yng=bk(from)>b1,kU=b1+'_'+RSTEP[Math.min(RSTEP.length-1,RSTEP.indexOf(b1)+1)],vf=yng?(RVID[kU]&&RVID[kU]+'_rev'):RVID[key];
-  if(bk(from)!==b1&&vf){/* vídeo de la transformación (Google Flow) reflejado en el cristal */if(!RF.vt){RF.vt=new T.VideoTexture(V);RF.v.material.map=RF.vt;RF.v.material.needsUpdate=true}
+  if(bk(from)!==b1&&vf){/* vídeo de la transformación (Google Flow) reflejado en el cristal */if(!RF.vt){RF.vt=new T.VideoTexture(V);/* solo la cara de Sophie: se recorta el centro del vídeo y se difumina el borde, para que no se vea el fondo (escaleras, paredes) */RF.vt.repeat.set(.56,.62);RF.vt.offset.set(.22,.26);{const cv2=document.createElement('canvas');cv2.width=cv2.height=128;const x2=cv2.getContext('2d'),g2=x2.createRadialGradient(64,60,4,64,64,60);g2.addColorStop(0,'#fff');g2.addColorStop(.45,'#ddd');g2.addColorStop(.8,'#222');g2.addColorStop(1,'#000');x2.fillStyle=g2;x2.fillRect(0,0,128,128);RF.v.material.alphaMap=new T.CanvasTexture(cv2)}RF.v.material.map=RF.vt;RF.v.material.needsUpdate=true}
     V.src='video/refl/'+vf+'.mp4?v=2';try{self.MFX&&self.MFX('both',5.5)}catch(e){}V.preload='auto';V.muted=true;V.defaultPlaybackRate=2;V.load();V.playbackRate=2;REG.reflBusy=performance.now()+6000;V.onplaying=()=>{V.onplaying=null;V.playbackRate=2;RF.t={a:0,b:0,v:O}};V.onerror=()=>{REG.reflBusy=0};V.play().catch(()=>{V.oncanplay=()=>{V.oncanplay=null;V.play().catch(()=>{})}});
     V.loop=false;const hold=()=>{REG.reflBusy=0;V.pause();try{V.currentTime=Math.max(0,V.duration-.06)}catch(e){}};V.ontimeupdate=()=>{if(V.duration&&V.currentTime>V.duration-.12){V.ontimeupdate=null;hold()}};
     V.onended=()=>{V.ontimeupdate=null;hold()};/* el último fotograma se queda en el cristal hasta que se abre la puerta */return}
@@ -796,7 +796,7 @@ if(loc)c.updateMatrixWorld(true);const cInv=loc?new T.Matrix4().copy(c.matrixWor
       const hn=nodes.find(o=>/handle/i.test(o.name)&&!sel.has(o));const hc=hn?wb(hn).getCenter(new T.Vector3()):null;
       const alongX=(lb.max.x-lb.min.x)>=(lb.max.z-lb.min.z),H2=new T.Vector3();let ax2,an2;
       /* bisagra: en el lado que da a la pared (si hay una cerca); si no, en el lado contrario al asa */
-      const k2=alongX?'z':'x',eMin=bb2.min[k2],eMax=bb2.max[k2],nearW=sg=>{const e=new T.Vector3(lc.x,0,lc.z);e[k2]=sg>0?eMax:eMin;const w0=LY.localToWorld(e.clone()),d=new T.Vector3();d[k2]=sg;const w1=LY.localToWorld(e.clone().add(d)).sub(w0);for(const r of[.15,.35,.6,.9]){const x=w0.x+w1.x*r,z=w0.z+w1.z*r;if(wallPt(x,z))return r}return 9};
+      /* la bisagra va en el borde de la propia tapa (con la caja entera a veces quedaba lejísimos y la tapa salía volando) */const k2=alongX?'z':'x',eMin=lb.min[k2],eMax=lb.max[k2],nearW=sg=>{const e=new T.Vector3(lc.x,0,lc.z);e[k2]=sg>0?eMax:eMin;const w0=LY.localToWorld(e.clone()),d=new T.Vector3();d[k2]=sg;const w1=LY.localToWorld(e.clone().add(d)).sub(w0);for(const r of[.15,.35,.6,.9]){const x=w0.x+w1.x*r,z=w0.z+w1.z*r;if(wallPt(x,z))return r}return 9};
       let hs;{const wMin=nearW(-1),wMax=nearW(1);if(wMin<9||wMax<9)hs=wMin<=wMax?-1:1;else hs=hc?(hc[k2]>=bc2[k2]?-1:1):-1}
       if(alongX)H2.set(lc.x,lb.min.y,hs<0?eMin:eMax);else H2.set(hs<0?eMin:eMax,lb.min.y,lc.z);ax2=alongX?'x':'z';
       const pv=new T.Group();pv.position.copy(H2);LY.add(pv);LY.updateMatrixWorld(true);pv.attach(nd);{/* la tapa del modelo queda por debajo del borde: se sube hasta enrasarla */const bt=wb(c),lt=wb(nd);let topB=-1e9;c.traverse(o=>{if(o.isMesh&&o!==nd&&!/clasp|handle/i.test(o.name)){let a2=o;while(a2&&a2!==nd)a2=a2.parent;if(!a2){const b=wb(o);if(!b.isEmpty())topB=Math.max(topB,b.max.y)}}});if(topB>lt.max.y&&topB-lt.max.y<.05)nd.position.y+=topB-lt.max.y+.002}
@@ -1084,7 +1084,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('ornate_mirror_01',b.x1-.02,1.65,4.3,{ry:-Math.PI/2,use:mirU});
   prop('tea_set_01',14.2,.532,5.1,{ry:.4+Math.PI/2,s:.82,use:U('Juego de té','')});
   
-  for(const[x,z,r]of[[15.4,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
+  for(const[x,z,r]of[[16.25,b.z1-.35,Math.PI]])prop('dining_chair_02',x,0,z,{ry:r,col:1,use:U('Silla','')});
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
@@ -1325,7 +1325,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
    ['wooden_crate_01',14.6,11.52,Math.PI,'Caja de madera',0,.42,.22],
-   ['vintage_suitcase',13.55,6.95,Math.PI*.75,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
+   ['vintage_suitcase',13.55,6.95,Math.PI*.75,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,-Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
    ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.5,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,0,'Maleta',.5,.45,.3]]){
     const c=chestSpot(t,'');c.lid={};const opts={ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined};
