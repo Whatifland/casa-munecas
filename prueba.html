@@ -617,10 +617,17 @@ const rcU=U('Cápsula derecha','',()=>{if(self.CAPD)return capTouch(1);
   playClip('video/flotar.mp4',()=>alertMsg(`${G.age} años`,2200))});
 /* la máquina chisporrotea de vez en cuando: rayos eléctricos o brillo radiactivo */
 function machineFX(x,z,MQM){const E0=new T.Color(0x8c9094),EE=new T.Color(0xd8f6ff),ER=new T.Color(0x6cff3a);const setE=(c,k)=>MQM.forEach(mt=>mt.emissive.copy(E0).lerp(c,k));
-  const mk=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(14*3),3));const l=new T.Line(g,new T.LineBasicMaterial({color:0xbff6ff,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}));l.frustumCulled=false;l.visible=false;scene.add(l);return l};
+  /* rayos con grosor: un núcleo blanco fino y un halo azul ancho, en cintas que miran siempre a la cámara, con un camino quebrado al azar */
+  const gtx=(()=>{const c=document.createElement('canvas');c.width=8;c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,8,64);return new T.CanvasTexture(c)})();
+  const NP=22,strip=(col,op)=>{const g=new T.BufferGeometry(),pos=new Float32Array(NP*2*3),uv=new Float32Array(NP*2*2),idx=[];for(let i=0;i<NP;i++){uv[i*4]=i/(NP-1);uv[i*4+1]=0;uv[i*4+2]=i/(NP-1);uv[i*4+3]=1;if(i<NP-1){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+    g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:gtx,color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;scene.add(m);return m};
+  const mk=()=>{const o={core:strip(0xffffff,1),glow:strip(0x6fc8ff,.75),pts:[]};Object.defineProperty(o,'visible',{get(){return o.core.visible},set(v){o.core.visible=o.glow.visible=v}});return o};
   const arcs=[mk(),mk(),mk(),mk(),mk(),mk(),mk(),mk(),mk(),mk()];
   const ends=()=>{const q=MQX,s=Math.random()<.5?-1:1,f=z-.62;return[[[x,2.5,f],[x+s*q*.9,2.2,f-.1]],[[x,2.5,f],[x-s*q*.9,2.0,f-.1]],[[x+(Math.random()-.5)*.3,1.2,f],[x+(Math.random()-.5)*.3,2.45,f]],[[x-q,.5+Math.random()*1.5,z-.72],[x-q+(Math.random()-.5)*.6,.5+Math.random()*1.5,z-.72]],[[x+q,.5+Math.random()*1.5,z-.72],[x+q+(Math.random()-.5)*.6,.5+Math.random()*1.5,z-.72]]]};
-  const bolt=(l,a,b2)=>{const p=l.geometry.attributes.position;for(let i=0;i<14;i++){const f=i/13,j=i&&i<13?.14:0;p.setXYZ(i,a[0]+(b2[0]-a[0])*f+(Math.random()-.5)*j,a[1]+(b2[1]-a[1])*f+(Math.random()-.5)*j,a[2]+(b2[2]-a[2])*f+(Math.random()-.5)*j)}p.needsUpdate=true};
+  const V=new T.Vector3(),Tn=new T.Vector3(),Sd=new T.Vector3(),Cp=new T.Vector3();
+  const fill=(m,pts,w)=>{const p=m.geometry.attributes.position;cam.getWorldPosition(Cp);for(let i=0;i<NP;i++){const a2=pts[Math.max(0,i-1)],b3=pts[Math.min(NP-1,i+1)];Tn.subVectors(b3,a2).normalize();V.subVectors(Cp,pts[i]).normalize();Sd.crossVectors(Tn,V).normalize().multiplyScalar(w*(i===0||i===NP-1?.35:1));p.setXYZ(i*2,pts[i].x+Sd.x,pts[i].y+Sd.y,pts[i].z+Sd.z);p.setXYZ(i*2+1,pts[i].x-Sd.x,pts[i].y-Sd.y,pts[i].z-Sd.z)}p.needsUpdate=true};
+  const bolt=(l,a,b2)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b2),len=A.distanceTo(B),pts=[],d=new T.Vector3();for(let i=0;i<NP;i++){const f=i/(NP-1);d.x+=(Math.random()-.5)*len*.09;d.y+=(Math.random()-.5)*len*.09;d.z+=(Math.random()-.5)*len*.09;const env=Math.sin(Math.PI*f);pts.push(new T.Vector3().lerpVectors(A,B,f).addScaledVector(d,env))}
+    l.pts=pts;fill(l.core,pts,.006+Math.random()*.004);fill(l.glow,pts,.05+Math.random()*.03)};
   const el=new T.PointLight(0x8fe4ff,0,7,2);el.position.set(x,2.2,z-.4);scene.add(el);
   const rad=new T.PointLight(0x66ff55,0,6,2);rad.position.set(x,1.3,z-.6);scene.add(rad);
   let next=6+Math.random()*6,mode='',left=0,ph=[],tick=0,last=0;let force='',fLeft=0;if(/dbg/.test(location.hash))window.__mfx=m=>{force=m||'';next=0};self.MFX=(m,d)=>{force=m;fLeft=d||0;next=0;left=0};
@@ -648,6 +655,12 @@ const CPR={R:.5,H:1.45,Y:1.33,A:1.75,ZF:-.17,DX:1.04};
 function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]]){const cz=mz+.1+CPR.ZF,R=CPR.R,A=CPR.A,t0=Math.PI-A/2;
    const hole=new T.Mesh(new T.CylinderGeometry(R+.012,R+.012,CPR.H,20,1,true,t0,A),new T.MeshBasicMaterial({color:0x0a1822,side:T.DoubleSide}));hole.position.set(cx,CPR.Y,cz);hole.visible=false;scene.add(hole);
    const inL=new T.PointLight(0x9fe8ff,0,2.2,2);inL.position.set(cx,1.6,cz-.1);scene.add(inL);
+   /* por dentro, todo lo que no es la puerta de cristal es metal: solo se ve el laboratorio a través del cristal */
+   const shell=new T.Group();shell.position.set(cx,0,cz);shell.visible=false;scene.add(shell);{const sm=new T.MeshLambertMaterial({color:0x5e656b,emissive:0x0c1012,side:T.DoubleSide}),Ri=R-.035,y0=CPR.Y-CPR.H/2,y1=CPR.Y+CPR.H/2;
+    const sd=new T.Mesh(new T.CylinderGeometry(Ri,Ri,CPR.H+.02,28,1,true,t0+A-.02,Math.PI*2-A+.04),sm);sd.position.y=CPR.Y;shell.add(sd);
+    const lo=new T.Mesh(new T.CylinderGeometry(Ri,Ri,y0+.01,28,1,true),sm);lo.position.y=y0/2;shell.add(lo);
+    const hi=new T.Mesh(new T.CylinderGeometry(Ri,Ri,1.2,28,1,true),sm);hi.position.y=y1+.6-.005;shell.add(hi);
+    for(const yy of[y0,y1]){const rg=new T.Mesh(new T.TorusGeometry(Ri-.005,.018,6,32),new T.MeshLambertMaterial({color:0x3e4448}));rg.rotation.x=Math.PI/2;rg.position.y=yy;shell.add(rg)}}
    const th=i?t0:t0+A,hx=cx+(R+.03)*Math.sin(th),hz=cz+(R+.03)*Math.cos(th);const piv=new T.Group();piv.position.set(hx,0,hz);scene.add(piv);
    const gm=new T.MeshLambertMaterial({color:0xcff4ff,emissive:0x1d3c4a,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false});
    const gl2=new T.Mesh(new T.CylinderGeometry(R+.03,R+.03,CPR.H,20,1,true,t0,A),gm);gl2.position.set(cx-hx,CPR.Y,cz-hz);piv.add(gl2);
@@ -663,9 +676,9 @@ function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]
       const gm=new T.Mesh(new T.CylinderGeometry(R+.005,R+.005,CPR.H*.95,24,1,true,Math.PI-1.1,2.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,side:T.DoubleSide,color:0xcfe6f2}));
       gm.position.set(cx-hx,CPR.Y,cz-hz);gm.renderOrder=4;gm.visible=false;piv.add(gm);self.RFL.glare=gm}}
    const u=i?rcU:leftU;piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});
-   D.push({i,cx,cz,piv,hole,inL,gm,open:0,ang:0,tgt:0,sg:i?-1:1})}
+   D.push({i,cx,cz,piv,hole,inL,gm,shell,open:0,ang:0,tgt:0,sg:i?-1:1})}
   self.CAPD=D;
-  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=G.inCap?.6:1;for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=Math.abs(d.ang)>.05;d.inL.intensity=d.hole.visible?.9:0}
+  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=G.inCap?.6:1;for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08;d.shell.visible=!!G.inCap&&REG.capIn===d}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=Math.abs(d.ang)>.05;d.inL.intensity=d.hole.visible?.9:0}
     const RF=self.RFL;if(RF){if(RF.glare)RF.glare.visible=!!G.inCap;const w=(1+Math.sin(performance.now()/900)*.12);for(const k of['a','b','v']){const m=RF[k],o=m.material;o.opacity+=((RF.t[k]*w)-o.opacity)*.04;m.visible=o.opacity>.005}}
     if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt!==0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.8))<.5){capGoIn(d);break}})}
 function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt!==0){d.tgt=0;creak(.06);return}d.tgt=1.9*d.sg;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
