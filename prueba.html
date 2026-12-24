@@ -1040,10 +1040,10 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     bx.forEach(([d,h,t,x,y,z,lean,ry],i)=>{e.set(lean,ry,0);q.setFromEuler(e);mt.compose(new T.Vector3(x,y,z),q,new T.Vector3(d,h,t));im.setMatrixAt(i,mt);c.setHex(COL[Math.random()*COL.length|0]).multiplyScalar(.8+Math.random()*.4);im.setColorAt(i,c)});
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.userData.use=bibU;uses.push(im);BKO.add(im)}
   /* piano de galería («Old Piano», adLucem, CC BY) y sofá («Vintage Sofa», Jeremski, CC BY) */
-  if(gl){const pz0=b.z0,pz1=b.z1;const putG=(f,x,z,ry,h,cb)=>gl.load(GHB+'m2/'+f+'.glb?v=2',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:T.DoubleSide})}});
+  if(gl){const pz0=b.z0,pz1=b.z1,bx0=b.x0;const putG=(f,x,z,ry,h,cb)=>gl.load(GHB+'m2/'+f+'.glb?v=2',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material;if(om.map)om.map.encoding=T.LinearEncoding;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.map?0xffffff:om.color,side:T.DoubleSide})}});
       const w=new T.Group();w.add(sc);w.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(w),sz=bb.getSize(new T.Vector3()),k=h/sz.y,c=bb.getCenter(new T.Vector3());sc.position.set(-c.x,-bb.min.y,-c.z);const g=new T.Group();g.add(sc);g.scale.setScalar(k);const o=new T.Group();o.add(g);o.position.set(x,0,z);o.rotation.y=ry;o.userData.noRx=1;scene.add(o);cb&&cb(o,sz.x*k,sz.z*k)},undefined,()=>{});
-    putG('piano2',14.5,2.42,0,1.3,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d),px=b.x0+1.55+ww/2;o.position.x=px;if(REG.pianoPic)REG.pianoPic.position.x=px;o.rotation.y=d>w?-Math.PI/2:Math.PI;cols.push([px-ww/2,px+ww/2,pz0,pz0+dd+.05]);o.position.z=pz0+dd/2+.02;o.traverse(m=>{if(m.isMesh){m.userData.use=U('Piano','',()=>{tone(262,.5,'triangle',.06);setTimeout(()=>tone(311,.5,'triangle',.05),220);setTimeout(()=>tone(392,.7,'triangle',.05),440)});uses.push(m)}})});
-    putG('sofa_v',b.x0+.5,5.0,0,.82,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);if(d>w)o.rotation.y+=Math.PI/2;o.rotation.y+=Math.PI/2;o.position.x=b.x0+dd/2+.03;o.position.z=5.0;cols.push([b.x0,b.x0+dd+.05,5.0-ww/2,5.0+ww/2])})}
+    putG('piano2',14.5,2.42,0,1.3,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d),px=bx0+1.55+ww/2;o.position.x=px;if(REG.pianoPic)REG.pianoPic.position.x=px;o.rotation.y=d>w?-Math.PI/2:Math.PI;cols.push([px-ww/2,px+ww/2,pz0,pz0+dd+.05]);o.position.z=pz0+dd/2+.02;o.traverse(m=>{if(m.isMesh){m.userData.use=U('Piano','',()=>{tone(262,.5,'triangle',.06);setTimeout(()=>tone(311,.5,'triangle',.05),220);setTimeout(()=>tone(392,.7,'triangle',.05),440)});uses.push(m)}})});
+    putG('sofa_v',bx0+.5,5.0,0,.82,(o,w,d)=>{const ww=Math.max(w,d),dd=Math.min(w,d);if(d>w)o.rotation.y+=Math.PI/2;o.rotation.y+=Math.PI/2;o.position.x=bx0+dd/2+.03;o.position.z=5.0;cols.push([bx0,bx0+dd+.05,5.0-ww/2,5.0+ww/2])})}
   REG.pianoPic=prop('fancy_picture_frame_02',14.5,1.85,b.z0+.01,{use:U('Cuadro','')});
   /* cuadros de la familia con marco de biblioteca (nogal oscuro y filete dorado) */
   {const wood=L({color:0x3a2314}),wood2=L({color:0x55331c}),gold=L({color:0xc09a48,emissive:0x2a1d08});
@@ -1251,7 +1251,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* sábana de hilo amarillenta, con arrugas y manchas */const stx=tx(256,256,(g,w,h)=>{g.fillStyle='#d6d0bd';g.fillRect(0,0,w,h);for(let i=0;i<26;i++){const y=Math.random()*h;g.fillStyle=`rgba(90,80,60,${.05+Math.random()*.08})`;g.fillRect(0,y,w,2+Math.random()*5)}for(let i=0;i<w;i+=2){g.fillStyle='rgba(255,255,255,.03)';g.fillRect(i,0,1,h)}speck(g,w,h,2000,.12);spots(g,w,h,8,'rgba(150,120,60,.3)',8,36)});
    /* tablero de madera oscura */const wtx=tx(256,64,(g,w,h)=>{g.fillStyle='#4a3626';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.strokeStyle=`rgba(${Math.random()<.5?'20,12,6':'110,80,55'},.35)`;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+Math.random()*6-3,w*.6,y+Math.random()*6-3,w,y+Math.random()*4-2);g.stroke()}speck(g,w,h,800,.2)});
    /* etiqueta de frasco antigua */const ltx=tx(128,64,(g,w,h)=>{g.fillStyle='#e6dcc0';g.fillRect(0,0,w,h);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#3a2a1a';for(let i=0;i<3;i++)g.fillRect(14,16+i*12,30+Math.random()*60,3);spots(g,w,h,3,'rgba(140,100,50,.4)',6,16)});
-   const CH=new T.MeshPhongMaterial({map:mtx,color:0xffffff,shininess:50,specular:0x444444}),RU=new T.MeshLambertMaterial({map:wtx}),MAT=new T.MeshLambertMaterial({map:ttx}),SH=new T.MeshLambertMaterial({map:ltx}),BK=new T.MeshLambertMaterial({color:0x1c1c1c}),
+   const CH=new T.MeshPhongMaterial({map:mtx,color:0x8c9196,shininess:45,specular:0x3a3a3a}),RU=new T.MeshLambertMaterial({map:wtx,color:0xb0a090}),MAT=new T.MeshLambertMaterial({map:ttx,color:0x9a9585}),SH=new T.MeshLambertMaterial({map:ltx,color:0xa8a090}),BK=new T.MeshLambertMaterial({color:0x1c1c1c}),
    GL=new T.MeshPhongMaterial({color:0x5a3214,transparent:true,opacity:.82,shininess:90}),GL2=new T.MeshPhongMaterial({color:0x9fb9c4,transparent:true,opacity:.55,shininess:90});
    const mk=(geo,mat,x,y,z,par,rx,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m};
    const tube=(len,r)=>new T.CylinderGeometry(r||.014,r||.014,len,8);
@@ -1264,10 +1264,10 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    for(const sx of[-1,1]){mk(tube(W-.08),CH,sx*(L/2-.06),Y-.04,0,g,Math.PI/2);mk(tube(W-.08),CH,sx*(L/2-.06),.28,0,g,Math.PI/2)}
    mk(new T.BoxGeometry(L-.1,.035,W-.06),RU,0,Y-.01,0,g);mk(new T.BoxGeometry(L-.16,.03,W-.14),RU,0,.3,0,g);
    const mt=mk(new T.BoxGeometry(L-.14,.09,W-.1),MAT,0,Y+.05,0,g);
-   mk(new T.BoxGeometry(.34,.08,.44),new T.MeshLambertMaterial({map:stx}),-L/2+.3,Y+.13,0,g,0,0,-.18);
+   mk(new T.BoxGeometry(.34,.08,.44),new T.MeshLambertMaterial({map:stx,color:0xa29c8e}),-L/2+.3,Y+.13,0,g,0,0,-.18);
    /* sábana arrugada que cuelga por un lado */
-   {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.012*Math.sin(x*11+y*7)+.008*Math.sin(x*23);const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*5;pp.setZ(i,z)}sg.computeVertexNormals();
-    const sm=mk(sg,new T.MeshLambertMaterial({map:stx,side:T.DoubleSide}),.25,Y+.1,0,g,-Math.PI/2);sm.rotation.z=.04}
+   {const sg=new T.PlaneGeometry(1.25,W+.2,18,12),pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i);let z=.012*Math.sin(x*11+y*7)+.008*Math.sin(x*23);const over=Math.abs(y)-(W/2-.05);if(over>0)z-=over*2.6+.012*Math.sin(x*17);pp.setZ(i,z)}sg.computeVertexNormals();
+    const sm=mk(sg,new T.MeshLambertMaterial({map:stx,color:0x9e988a,side:T.DoubleSide}),.25,Y+.1,0,g,-Math.PI/2);sm.rotation.z=.04}
    /* cabecero */mk(new T.BoxGeometry(.03,.5,W-.04),CH,-L/2+.02,Y+.2,0,g);mk(new T.BoxGeometry(.02,.4,W-.14),new T.MeshLambertMaterial({color:0x5d665b}),-L/2+.03,Y+.2,0,g);
    g.traverse(m=>{if(m.isMesh){m.userData.use=gU;uses.push(m)}});
    cols.push([10.55-L/2-.03,10.55+L/2+.03,16.2,16.62+W/2+.05]);
@@ -1285,7 +1285,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
    /* lámpara de quirófano apagada */
    const lp=new T.Group();lp.position.set(9.15,0,16.55);lp.rotation.y=-.5;scene.add(lp);
    mk(new T.CylinderGeometry(.2,.22,.04,16),CH,0,.02,0,lp);mk(tube(1.55,.016),CH,0,.8,0,lp);mk(tube(.5,.012),CH,.22,1.57,0,lp,0,0,-1.2);
-   const hd=new T.Mesh(new T.CylinderGeometry(.09,.2,.16,20,1,true),new T.MeshPhongMaterial({color:0x6e767c,side:T.DoubleSide,shininess:40}));hd.position.set(.45,1.62,0);hd.rotation.z=-.45;lp.add(hd);
+   const hd=new T.Mesh(new T.CylinderGeometry(.09,.2,.16,20,1,true),new T.MeshPhongMaterial({map:mtx,color:0x7a8086,side:T.DoubleSide,shininess:40}));hd.position.set(.45,1.62,0);hd.rotation.z=-.45;lp.add(hd);
    mk(new T.CircleGeometry(.19,20),new T.MeshLambertMaterial({color:0x8d8f86}),.48,1.555,0,lp,Math.PI/2).rotation.y=-.45;
    lp.traverse(m=>{if(m.isMesh){m.userData.use=U('Lámpara de quirófano','Una lámpara de quirófano vieja. Está apagada… por ahora.');uses.push(m)}});cols.push([8.9,9.4,16.3,16.8])}
 
