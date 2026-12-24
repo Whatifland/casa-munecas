@@ -379,7 +379,7 @@ const scr=M(new T.PlaneGeometry(.38,.3),0,14.95,1.05,2.7,{mat:new T.MeshBasicMat
 setTimeout(()=>{const tv=prop('Television_01',14.95,.955,2.4,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
 const tvl=new T.PointLight(0xb0c0ff,.6,4,2);tvl.position.set(15,1.0,3.2);scene.add(tvl);anim.push(()=>tvl.intensity=.35+Math.random()*.35);
 const bibU=U('Libros','');
-const radU=U('Radio','',()=>{noise(1.2,.05,900);lure(16.3,5.6,10,'📻 La radio suena a todo volumen… la señora Niebla irá a apagarla')});
+const radU=U('Radio','',()=>{noise(1.2,.05,900);lure(13.3,4.6,10,'📻 La radio suena a todo volumen… la señora Niebla irá a apagarla')});
 light(12.5,5,0xffd8a8,1.0,12,2.6);light(19.5,5,0xffd8a8,1.0,12,2.6);
 {const vt=(()=>{const t=new T.TextureLoader().load('img/ventana.jpg');t.userData={vent:1};return t})();const pm=L({map:vt,color:0xb4b8c0,emissive:0x0a1428});winMats.push(pm);const pn=new T.Mesh(new T.PlaneGeometry(1.06,1.34),pm);pn.position.set(19.5,1.65,b.z0+.03);scene.add(pn);
   const swz=b.z0+.1;setTimeout(()=>{const wg=prop('window2',19.5,.89,swz,{ry:-Math.PI/2,use:U('Ventana','')});const wt=setInterval(()=>{let n=0;wg.traverse(o=>{if(!o.isMesh)return;n++;const nm=o.name||'';o.material=o.material.clone();if(/Frame/.test(nm))o.material.color.setHex(0x5a3a24);else if(/Curtain/.test(nm)){o.material.color.setHex(0x7a2034);o.material.side=T.DoubleSide}else o.material.color.setHex(0x4a3a2c)});if(n)clearInterval(wt)},400)},0)}
@@ -1054,7 +1054,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
   const rock=prop('Rockingchair_01',SEAT.x,0,SEAT.z,{ry:Math.PI,use:U('Mecedora','',()=>{if(N.st==='sit')wake()})});REG.rock=rock;
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
-  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.32,.42,4.85,{s:.14,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
+  prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',12.52,.655,4.22,{s:.14,ry:Math.PI/2,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
   prop('ArmChair_01',13.5,0,3.75,{ry:Math.PI*.75,use:Hd('Sillón','Detrás del sillón')});cols.push([12.95,14.05,3.2,4.3]);
   prop('CoffeeTable_01',17.3,0,3.9,{col:1,use:U('Mesita','')});prop('vintage_oil_lamp',17.8,.525,4.0,{s:.6});
   B(.5,.06,.36,0x6a1a2a,16.85,.525,3.85,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{show('Álbum de fotos','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
@@ -1076,7 +1076,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      const mu=U('Vaso de leche','',()=>alertMsg('🥛 Mejor no… la leche de la señora Niebla huele un poco rara.',2400));
      o.traverse(m=>{if(m.isMesh){m.userData.use=/Glass|Milk|Straw/.test(m.name)?mu:cu;uses.push(m)}})},undefined,()=>{}),2500);
    /* patas de la mesa */
-   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(KWx(x),.405,KWz(z));scene.add(l)}
+   const lm=new T.MeshLambertMaterial({color:0xf4eef0});for(const x of[25.73,27.51])for(const z of[5.73,6.48]){const l=new T.Mesh(new T.CylinderGeometry(.032,.024,.81,10),lm);l.position.set(KWx(x),.405,KWz(z));l.visible=false;scene.add(l)}
    {const kg=new T.Group();kg.position.set(SPAT('tierra').x,.03,SPAT('tierra').z);kg.rotation.set(-Math.PI/2,0,1.2);scene.add(kg);const ku=U('Llave oxidada','',()=>{if(G.oxid||!G.dug)return;G.oxid=true;kg.visible=false;inv();creak(.03);track('llave-oxidada',true);(keyFX('oxid'),0)&&alertMsg('🗝️ Llave oxidada: abre un cerrojo de la puerta principal',2600)});
     prop('llave',0,0,0,{s:.2,p:kg,solid:KEYTINT.oxid,use:ku});REG.oxidK=kg;anim.push(()=>{kg.visible=!G.oxid&&!!G.dug})
     /* la llave oxidada está enterrada: hace falta la paleta del jardín (está en la cocina) */
@@ -1882,6 +1882,18 @@ REG.flyNote=(m,cap)=>{if(m.userData.busy)return;const held=!m.userData.held;m.us
   else{const h=m.userData.home;h.par.updateMatrixWorld(true);cam.updateMatrixWorld(true);const wp=h.p.clone().applyMatrix4(h.par.matrixWorld),pq=new T.Quaternion();h.par.getWorldQuaternion(pq);const wq=pq.multiply(h.q);p0=m.position.clone();q0=m.quaternion.clone();p1=wp.applyMatrix4(new T.Matrix4().copy(cam.matrixWorld).invert());const cq=new T.Quaternion();cam.getWorldQuaternion(cq);q1=cq.invert().multiply(wq)}
   const st=()=>{const k=Math.min(1,(performance.now()-t0)/450),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;m.position.lerpVectors(p0,p1,e);m.quaternion.copy(q0).slerp(q1,e);if(k<1)return requestAnimationFrame(st);
     if(!held){const h=m.userData.home;h.par.add(m);m.position.copy(h.p);m.quaternion.copy(h.q);m.material.depthTest=true;m.renderOrder=0}m.userData.busy=0};st()};
+
+/* mesa de la cocina: madera maciza y gruesa (antes era blanca y con la luz se quemaba) */
+{const cx=26.44,cz=5.28,W=2.3,D=.92,TOP=.835;const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#6b4527';g.fillRect(0,0,512,256);
+ for(let i=0;i<70;i++){const y=Math.random()*256,c=Math.random()<.5?'rgba(40,22,10,':'rgba(150,100,60,';g.strokeStyle=c+(.12+Math.random()*.22)+')';g.lineWidth=1+Math.random()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x/60+i)*3+(Math.random()-.5)*2);g.stroke()}
+ for(let i=0;i<4;i++){g.fillStyle='rgba(30,16,8,.35)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*256,10+Math.random()*10,4+Math.random()*3,0,0,7);g.fill()}
+ for(const y of[64,128,192]){g.fillStyle='rgba(25,12,5,.55)';g.fillRect(0,y-1,512,2)}
+ const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;const wm=new T.MeshLambertMaterial({map:tx,color:0xc8a888});const tU=U('Mesa','');
+ const box=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),wm);m.position.set(x,y,z);scene.add(m);m.userData.use=tU;uses.push(m);return m};
+ box(W,.09,D,cx,TOP-.045,cz);for(const sx of[-1,1])for(const sz of[-1,1])box(.11,TOP-.09,.11,cx+sx*(W/2-.12),(TOP-.09)/2,cz+sz*(D/2-.1));
+ box(W-.3,.1,.04,cx,TOP-.14,cz-D/2+.09);box(W-.3,.1,.04,cx,TOP-.14,cz+D/2-.09);box(.04,.1,D-.24,cx-W/2+.13,TOP-.14,cz);box(.04,.1,D-.24,cx+W/2-.13,TOP-.14,cz);
+ /* esconde la mesa blanca del modelo de la cocina */
+ setTimeout(()=>{const rc=new T.Raycaster();const hid=new Set();for(const[dx,dz]of[[0,0],[-.6,0],[.6,0],[0,-.3],[0,.3],[-.9,.2],[.9,-.2]]){rc.set(new T.Vector3(cx+dx,1.6,cz+dz),new T.Vector3(0,-1,0));rc.far=1.5;const hs=rc.intersectObjects(scene.children,true);for(const h of hs){if(h.object.material===wm)break;let o=h.object,kit=false;while(o){if(o.userData&&o.userData.kit){kit=true;break}o=o.parent}if(kit&&h.point.y>.6&&h.point.y<.95){const bb=new T.Box3().setFromObject(h.object),sz=bb.getSize(new T.Vector3());if(sz.x<3.2&&sz.z<1.6&&sz.y<1.0){h.object.visible=false;hid.add(h.object.name)}break}}}REG.kitHid=[...hid]},4500)}
 /* minimap */
 const mm=$('mm'),mx2=mm.getContext('2d'),MC=10,RC={B:'#3a4a44',R:'#5a3a4a',N:'#4a3a2a',C:'#4a1e28',P:'#3a3226',Z:'#2a2c2a',s:'#111',u:'#111',M:'#1c2a40',d:'#3a3226',V:'#3a2030',G:'#1e3a1e',L:'#6a3a50'};
 function drawMap(){mx2.clearRect(0,0,240,160);MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{let col=ch==='#'?'#0a0d14':RC[fl(c,r)];if(ch==='d'){const o=doorAt(c,r);if(o&&!o.open)col=o.lock?'#8a2030':'#6a4a2a'}mx2.fillStyle=col;mx2.fillRect(c*MC,r*MC,MC,MC)}));
