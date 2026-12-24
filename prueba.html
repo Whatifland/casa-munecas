@@ -680,7 +680,7 @@ function makeCapDoors(){const D=[];for(const[i,cx]of[[0,mx-CPR.DX],[1,mx+CPR.DX]
    const u=i?rcU:leftU;piv.traverse(m=>{if(m.isMesh){m.userData.use=u;uses.push(m)}});
    D.push({i,cx,cz,piv,hole,inL,gm,shell,open:0,ang:0,tgt:0,sg:i?-1:1})}
   self.CAPD=D;
-  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=(G.inCap||REG.nCap)?.6:1;/* (G.inCap sigue activo mientras sales) */for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08;d.shell.visible=(!!G.inCap&&(REG.capIn===d||REG.capLast===d))||Math.abs(d.ang)>.05}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=false;/* al abrir se ve la cabina de metal por dentro (d.shell) */if(!G.inCap)d.shell.visible=Math.abs(d.ang)>.05;d.inL.intensity=Math.abs(d.ang)>.05?1.1:(d.zap||0)}
+  anim.push(()=>{/* desde dentro de la cápsula el cristal deja ver el laboratorio */{const want=REG.nCap&&!G.inCap?.3:G.inCap?.6:1;/* (G.inCap sigue activo mientras sales) */for(const m of(self.MQM||[]))if(Math.abs(m.opacity-want)>.002)m.opacity+=(want-m.opacity)*.08;for(const d of D){const w2=G.inCap?.22:.38;d.gm.opacity+=(w2-d.gm.opacity)*.08;d.shell.visible=(!!G.inCap&&(REG.capIn===d||REG.capLast===d))||Math.abs(d.ang)>.05}}for(const d of D){d.ang+=(d.tgt-d.ang)*.12;d.piv.rotation.y=d.ang;d.hole.visible=false;/* al abrir se ve la cabina de metal por dentro (d.shell) */if(!G.inCap)d.shell.visible=Math.abs(d.ang)>.05;d.inL.intensity=Math.abs(d.ang)>.05?1.1:(d.zap||0)}
     const RF=self.RFL;if(RF){if(RF.glare)RF.glare.visible=!!G.inCap;const w=(1+Math.sin(performance.now()/900)*.12);for(const k of['a','b','v']){const m=RF[k],o=m.material;o.opacity+=((RF.t[k]*w)-o.opacity)*(k==='v'?.16:.04);m.visible=o.opacity>.005}}
     if(G.inCap||G.over||N.st==='caught'||!started||performance.now()<(REG.capCD||0))return;for(const d of D)if(d.tgt!==0&&Math.hypot(P.x-d.cx,P.z-(d.cz-.8))<.5){capGoIn(d);break}})}
 function capTouch(i){const d=self.CAPD[i];if(G.inCap)return;if(d.tgt!==0){d.tgt=0;creak(.06);return}d.tgt=1.9*d.sg;creak(.1);noise(.6,.04,700);alertMsg(i?'🧪 La puerta de cristal se abre… acércate para entrar en la cápsula.':'❄️ La puerta de cristal se abre. Dentro hace un frío que pela… acércate si quieres entrar.',2600)}
@@ -696,7 +696,9 @@ function reflAge(){const bk=a=>{let n=9;for(const x of RSTEP)if(a>=x)n=x;return 
     V.loop=false;const hold=()=>{REG.reflBusy=0;V.pause();try{V.currentTime=Math.max(0,V.duration-.06)}catch(e){}};V.ontimeupdate=()=>{if(V.duration&&V.currentTime>V.duration-.12){V.ontimeupdate=null;hold()}};
     V.onended=()=>{V.ontimeupdate=null;hold()};/* el último fotograma se queda en el cristal hasta que se abre la puerta */return}
   ld(RF.b,im(to));REG.reflAnim=performance.now();try{self.MFX&&bk(from)!==b1&&self.MFX('both',6)}catch(e){}REG.reflBusy=performance.now()+4500;REG.reflT2=setTimeout(()=>RF.t={a:0,b:O,v:0},1600)}
-function capEnter(){G.inCap=true;REG.reflBusy=performance.now()+7000;setTimeout(reflAge,600);if(self.CAPD){const d=self.CAPD[1];REG.capIn=d;d.tgt=0;d.ang=0;P.x=d.cx;P.z=d.cz+.05;P.yaw=0;P.pitch=0;$('frost').classList.add('on');return}capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
+/* si la máquina del sótano aún no ha terminado de cargar (pasa la primera vez que te atrapan), se espera con la pantalla en negro: si no, aparecías en una cápsula provisional junto a la escalera y sin reflejo */
+function capReady(cb){if(self.CAPD||!T.GLTFLoader)return true;const t0=REG.capW||(REG.capW=performance.now());if(performance.now()-t0>20000)return true;$('fade').classList.add('on');setTimeout(cb,250);return false}
+function capEnter(){REG.capW=0;G.inCap=true;REG.reflBusy=performance.now()+7000;setTimeout(reflAge,600);if(self.CAPD){const d=self.CAPD[1];REG.capIn=d;d.tgt=0;d.ang=0;P.x=d.cx;P.z=d.cz+.05;P.yaw=0;P.pitch=0;$('frost').classList.add('on');return}capR.door.visible=false;capR.door.rotation.y=0;P.x=capR.x;P.z=capR.z;P.yaw=0;P.pitch=0;$('frost').classList.add('on')}
 function ageTxt(a){return a>=87?`${a} años:\ncasi no puedes andar, te tiemblan las manos y lo ves todo borroso`:a>=75?`${a} años:\ncaminas muy despacio y te tiemblan las manos`:a>=69?`${a} años:\ncaminas mucho más despacio`:a>=51?`${a} años:\nya caminas más despacio`:a>9?`${a} años:\ntodavía te mueves bien… a los 51 empezarás a ir más lenta`:''}
 function capExit(){if(!G.inCap)return;if(REG.reflBusy&&performance.now()<REG.reflBusy)return;if(self.RFL&&!(self.CAPD&&REG.capIn)){self.RFL.t={a:0,b:0,v:0};clearTimeout(REG.reflT2)}{const t=ageTxt(G.age);if(t)setTimeout(()=>alertMsg(t+(G.age>=80?'\n¡Cuidado! A los 99 se acaba todo':''),4200),1000)}if(self.CAPD&&REG.capIn){const d=REG.capIn;REG.capIn=null;REG.capLast=d;d.tgt=1.9*d.sg;creak(.07);noise(.9,.05,600);const st=performance.now(),z0=P.z;
    /* al salir no cambia nada dentro: solo se abre la puerta; el cristal, el metal y el reflejo vuelven a la normalidad cuando ya estás fuera */
@@ -1639,7 +1641,7 @@ function nInCap(){const D=self.CAPD;if(!D){N.st='sit';N.x=SEAT.x;N.z=SEAT.z;N.pa
 function nCapStep(dt,t){const C=REG.nCap,d=C.d,B=REG.capBolts;NG.visible=true;NG.rotation.y=N.face;NG.rotation.x=0;const now=performance.now();if(!G.inCap&&!C.go)C.go=now;const e=C.go?(now-C.go)/1000:0;
   const zap=!C.open;B.g.visible=zap;if(zap){d.zap=Math.random()<.35?2.5+Math.random()*2:.4;if(Math.random()<.5)for(const l of B.ls){const pa=l.geometry.attributes.position;const a0=Math.random()*6.28;let x=d.cx+Math.cos(a0)*.42,y=2.05,z=d.cz+Math.sin(a0)*.42;for(let k=0;k<14;k++){pa.setXYZ(k,x,y,z);x+=(Math.random()-.5)*.12;z+=(Math.random()-.5)*.12;y-=.11+Math.random()*.03;x=d.cx+Math.max(-.45,Math.min(.45,x-d.cx));z=d.cz+Math.max(-.45,Math.min(.45,z-d.cz))}pa.needsUpdate=true;l.visible=Math.random()<.8}B.mat.opacity=.5+Math.random()*.5;
     if(Math.random()<.04)try{noise(.08,.03,1800+Math.random()*1500)}catch(_){}}else d.zap=0;
-  let y=0;if(!C.go||e<15.2){N.x=d.cx;N.z=d.cz+.05;nPlay('old_man_idle',.5)}
+  let y=0;if(!C.go||e<15.2){N.x=d.cx;N.z=d.cz+.05;nPlay('old_man_idle',0)}
   if(C.go&&e>15&&!C.open){C.open=1;d.tgt=1.9*d.sg;creak(.08);try{noise(.7,.05,650)}catch(_){}}
   if(C.go&&e>15.6&&e<=16.9){N.z=d.cz+.05-1.15*Math.min(1,(e-15.6)/1.3);nPlay(NA.female_walk?'female_walk':'old_man_walk',.9)}
   if(C.go&&e>16.9&&e<18.6){N.z=d.cz+.05-1.15;/* sutil alegría: dos saltitos y mira alrededor */y=Math.max(0,Math.sin((e-16.9)*7.4))*.05*(e<18?1:0);nPlay('looking_around',1.2);}
@@ -1720,11 +1722,11 @@ function drinkMilk(g){if(G.inCap||G.over||N.st==='caught')return;g.visible=false
   for(let i=uses.length-1;i>=0;i--){let o=uses[i];while(o&&o!==g)o=o.parent;if(o===g)uses.splice(i,1)}target=null;G.milk=(G.milk||0)+1;track('leche-'+G.milk,true);
   if(hidden)unhide();closeMsg();N.st='caught';const f=$('fade');$('fadeT').textContent='Te bebes la leche. Está calentita y dulce… y de repente te entra muchísimo sueño.';f.classList.add('on');hum(1);
   setTimeout(()=>{$('fadeT').textContent='Te despiertas dentro de la máquina…';G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age)},2800);
-  setTimeout(()=>{if(G.age>=99)return over();capEnter();nInCap();f.classList.remove('on');
+  setTimeout(function fin2(){if(G.age>=99)return over();if(!capReady(fin2))return;capEnter();nInCap();f.classList.remove('on');
     alertMsg(`${G.age} años · ${touch?'Toca la pantalla':'Pulsa E'} para salir`,3500)},5600)}
 function caught(){laiaTaken(true);N.st='caught';G.caught++;track('atrapada-'+G.caught,true);if(hidden)unhide();closeMsg();shriek();$('red').classList.remove('on');$('scare').classList.add('on');
   scareVideo(()=>{$('scare').classList.remove('on');G.age=Math.min(99,G.age+DIF().steal);drawAge(G.age);hum(1);
-  const fin=()=>{if(G.age>=99)return over();capEnter();nInCap();$('fade').classList.remove('on');
+  const fin=()=>{if(G.age>=99)return over();if(!capReady(fin))return;capEnter();nInCap();$('fade').classList.remove('on');
     alertMsg(`${G.age} años · ${touch?'Toca la pantalla':'Pulsa E'} para salir`,3500)};
   if(!(REG.dragRide&&REG.dragRide(fin))){$('fadeT').textContent='La señora Niebla te arrastra hasta el sótano…';$('fade').classList.add('on');setTimeout(fin,3300)}})}
 
