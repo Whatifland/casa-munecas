@@ -1364,6 +1364,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     const tz=b.z1-3.4;for(const y of[0,.45])prop('wooden_crate_02',tx,y,tz,{ry:Math.PI/2,use:insU});cols.push([tx-.6,tx+.6,tz-.28,tz+.28]);const ll=new T.PointLight(0xffd9a0,1.3,4.5,1.6);ll.position.set(tx,1.9,tz-.3);scene.add(ll);C(.012,.012,.9,0x222222,tx,1.95,tz-.3);
     for(const[n,dx,sc,ry]of list)prop(n,tx+dx,.905,tz,{s:sc,ry:Math.PI+ry,use:insU})}}
   prop('old_military_crate',b.x1-.8,0,b.z1-.5,{ry:Math.PI,col:1,use:U('Caja militar','')});
+   /* caja de los plomos: en el trozo de pared libre detrás de la máquina */prop('power_box_01',7.72,1.3,b.z1-.06,{ry:Math.PI,use:U('Cuadro eléctrico','')});
   prop('vintage_microscope',b.x1-3.6,.905,b.z0+.3,{use:U('Microscopio','')});
   prop('portable_cassette_player',b.x1-2.7,.905,b.z0+.38,{ry:.25,use:U('Casete','')})}
   /* aparatos alrededor de la máquina (como en la imagen de referencia): racks de equipos, armario de control, estantería, bidones y osciloscopio */
