@@ -376,7 +376,7 @@ const SEAT={x:15,z:5,face:Math.PI};let SEATK=.16;
 const tvTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;setInterval(()=>{const im=g.createImageData(64,48);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*200|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);t.needsUpdate=true},90);return t})();
 const tvU=U('Televisor','');
 const scr=M(new T.PlaneGeometry(.38,.3),0,14.95,1.05,2.7,{mat:new T.MeshBasicMaterial({map:tvTex}),use:tvU});
-setTimeout(()=>{const tv=prop('Television_01',16.25,.86,2.3,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
+setTimeout(()=>{const tv=prop('Television_01',16.3,1.21,2.3,{use:tvU});const it=setInterval(()=>{let n=0;tv.traverse(o=>{if(o.isMesh)n++});if(!n)return;clearInterval(it);tv.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(tv),sz=bb.getSize(new T.Vector3());scr.geometry.dispose();scr.geometry=new T.PlaneGeometry(sz.x*.62,sz.y*.55);scr.position.set((bb.min.x+bb.max.x)/2-sz.x*.06,bb.min.y+sz.y*.55,bb.max.z+.006)},400)},0);
 const tvl=new T.PointLight(0xb0c0ff,.6,4,2);tvl.position.set(15,1.0,3.2);scene.add(tvl);anim.push(()=>tvl.intensity=.35+Math.random()*.35);
 const bibU=U('Libros','');
 const radU=U('Radio','',()=>{noise(1.2,.05,900);lure(13.0,3.1,10,'📻 La radio suena a todo volumen… la señora Niebla irá a apagarla')});
@@ -1075,7 +1075,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     };
    fr('cuadro_gnomo',19.6,b.z1-.01,Math.PI,.58,.85,'Cuadro: el gnomo','Un gnomo de Navidad con gorro rojo, dibujado con ceras sobre papel de cuadrícula.');
    fr('cuadro_navidad',13.15,b.z1-.01,Math.PI,.6,.8,'Cuadro: Navidad','Una postal de Navidad con nieve azul, estrellas plateadas, un abeto y el belén.');
-   fr('cuadro_caja',16.4,b.z0+.01,0,.6,.8,'Cuadro: la habitación de la caja','Una habitación de muñecas hecha en una caja: paredes de corazones, una ventana con luna y un osito durmiendo.');
+   fr('cuadro_caja',14.95,b.z0+.01,0,.6,.8,'Cuadro: la habitación de la caja','Una habitación de muñecas hecha en una caja: paredes de corazones, una ventana con luna y un osito durmiendo.');
    fr('cuadro_armario',18.35,b.z0+.01,0,.56,1,'Cuadro: el armario pintado','Un armario blanco con un gran corazón pintado a mano y lunares de acuarela.')}
   /* más muebles antiguos de la biblioteca */
   prop('vintage_grandfather_clock_01',b.x0+.25,0,6.55,{ry:Math.PI/2,use:U('Reloj de pie','',()=>{for(let i=0;i<8;i++)setTimeout(()=>{tone(392,1.1,'sine',.09);tone(196,1.3,'triangle',.05)},i*800);lure(b.x0+1.3,6.55,12,'🕰️ ¡El reloj da campanadas! La señora Niebla vendrá a pararlo… aprovecha')})});cols.push([b.x0,b.x0+.5,6.2,6.9]);
@@ -1093,7 +1093,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('CoffeeTable_01',14.2,0,5.0,{ry:Math.PI/2,col:1,use:U('Mesita','')});prop('vintage_oil_lamp',14.3,.525,4.5,{s:.6});
   B(.36,.06,.5,0x6a1a2a,14.15,.525,5.45,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{alertMsg('📷 Chicago, 1893.',3200);if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
   {const L2={};prop('treasure_chest',19.6,0,b.z0+.3,{ry:0,use:baulU,opn:L2});baulU.lid=L2;/* escondida en el baúl: miras desde él hacia la habitación */baulU.cam={x:19.6,y:.52,z:b.z0+.6,yaw:Math.PI};cols.push([19.1,20.1,b.z0,b.z0+.58])}
-  prop('mantel_clock_01',16.82,.86,2.3,{ry:0,use:U('Reloj','')});
+  prop('mantel_clock_01',16.85,1.21,2.3,{ry:0,use:U('Reloj','')});
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
   {const cp=new T.Mesh(new T.PlaneGeometry(9.8,6),L({color:0xf6f1f0,emissive:0x5e5a59}));cp.rotation.x=Math.PI/2;cp.position.set(27.1,H-.005,5);scene.add(cp)}
   {const g=grp(27.1,5.0,0);g.userData.kit=1;g.scale.set(.63/.44,.46/.44,.55/.44);const ku=U('Cocina','');prop('kitchen',0,0,0,{p:g,use:ku});
