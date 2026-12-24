@@ -1884,6 +1884,7 @@ function over(){addRec('f-derrota');track('fin-99');endScreen('FIN DE<br>LA PART
  {const kl=new T.PointLight(0xffd890,.35,1.2,2);kl.position.set(q.x,q.y+.3,q.z);scene.add(kl);anim.push(t=>{kl.intensity=LV.visible?(.12+Math.max(0,Math.sin(t*2.1))*.35):0})}
  /* la linterna: con ella ves en los apagones, pero la señora Niebla te ve desde más lejos */
  const qt=SPAT('torch'),TG=new T.Group();TG.position.set(qt.x,qt.y,qt.z);TG.rotation.y=qt.r;scene.add(TG);REG.torchG=TG;
+ /* brillo suave intermitente para que la linterna se vea */{const TM=[];const it=setInterval(()=>{TG.traverse(o=>{if(o.isMesh&&!o.userData.tg){o.userData.tg=1;o.material=o.material.clone();if(o.material.emissive)TM.push(o.material)}});if(TM.length)clearInterval(it)},600);setTimeout(()=>clearInterval(it),60000);anim.push(t=>{if(!TG.visible)return;const k=.5+.5*Math.sin(t*3.2);for(const m of TM)m.emissive.setRGB(.35*k,.3*k,.18*k)})}
  const tU=U('Linterna','',()=>{if(G.torch)return;G.torch=true;TG.visible=false;track('linterna',true);itemFX(()=>{const g=new T.Group();const c=TG.children[0].clone();c.rotation.z=Math.PI/2;g.add(c);return g},'torch',null,0xfff0c0);
    alertMsg(FINE?'🔦 ¡Una linterna! Está en tu barra de objetos: elígela o pulsa F para encenderla. Ojo: con la luz encendida, la señora Niebla te ve desde más lejos':'🔦 ¡Una linterna! Tócala en la barra de objetos para encenderla. Ojo: con la luz encendida, la señora Niebla te ve desde más lejos',4400);creak(.03)});
  {const tb=new T.Group();TG.add(tb);const body=new T.Mesh(new T.CylinderGeometry(.022,.022,.15,14),L({color:0xb02020}));body.rotation.z=Math.PI/2;body.position.y=.024;tb.add(body);
@@ -2068,7 +2069,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(!paused)nUpdate(dt,t);
     
     {const wx=watcher.position.x-cam.position.x,wz=watcher.position.z-cam.position.z,wd=Math.hypot(wx,wz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dot=(wx*fx+wz*fz)/wd;if(dot<.55){const ty=Math.atan2(-wx,-wz);if(Math.abs(Math.atan2(Math.sin(ty-watcher.rotation.y),Math.cos(ty-watcher.rotation.y)))>.5){watcher.rotation.y=ty;if(wd<7&&Math.random()<.5)setTimeout(()=>creak(.025),200)}}}pick();drawMap()}
-  for(const d of doors){const tg=d.open?-Math.PI/2*.95:0;d.ang+=(tg-d.ang)*Math.min(1,dt*5);d.piv.rotation.y=d.ang}
+  for(const d of doors){/* la puerta del jardín interior se abre hacia la cocina (hacia fuera chocaba con el muro) */const tg=d.open?((d.c===14&&d.r===4)?Math.PI/2*.95:-Math.PI/2*.95):0;d.ang+=(tg-d.ang)*Math.min(1,dt*5);d.piv.rotation.y=d.ang}
   anim.forEach(a=>a(t));if(P.room==='C'&&(!touch||(++shF%3===0)))ren.shadowMap.needsUpdate=true;hqTick();if(HQ.on&&HQ.comp)HQ.comp.render();else ren.render(scene,cam);requestAnimationFrame(frame)}
 cam.position.set(P.x,EYE,P.z);
 if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
