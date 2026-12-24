@@ -175,11 +175,11 @@ const SAFECODE=LAY?(()=>{let c=1000+lhash('codigo')%9000;if(c===1893)c=1894;retu
 const SP={
  laiak:[{x:12.6,y:.02,z:9.05,r:.6,d:'en el suelo del pasillo'},{x:15.9,y:.02,z:3.2,r:1.2,d:'en el salón, junto al televisor'},{x:24.4,y:.02,z:7.3,r:.3,d:'en la cocina, en el suelo junto a la puerta'},{x:20.7,y:.02,z:11.3,r:2,d:'en el dormitorio de la señora, junto a la entrada'}],
  ludo:[{d:'dentro de la caja de juguetes'},{x:2.32,y:.675,z:6.65,r:.8,d:'encima del escritorio'},{x:7.6,y:.825,z:3.13,r:0,d:'encima de la cómoda'},{x:5.15,y:.02,z:4.3,r:1.3,d:'en el suelo, a los pies de la cama'}],
- laton:[{x:16.36,y:.43,z:4.7,r:.9,d:'en la mesita junto a su mecedora'},{x:17.55,y:.535,z:3.4,r:2.2,d:'en la mesa baja del salón'},{x:13.3,y:.02,z:4.75,r:.4,d:'en el suelo, delante del sillón'}],
+ laton:[{x:16.36,y:.43,z:4.7,r:.9,d:'en la mesita junto a su mecedora'},{x:17.55,y:.535,z:3.75,r:2.2,d:'en la mesa baja del salón'},{x:13.3,y:.02,z:4.75,r:.4,d:'en el suelo, delante del sillón'}],
  palanca:[{x:6.4,y:.02,z:17.15,r:.5,d:'en el suelo, entre las cajas militares'},{x:14.4,y:.02,z:17.1,r:1.4,d:'en el suelo, delante del banco de trabajo'},{x:3.5,y:.02,z:20.4,r:2.4,d:'en el suelo, junto a las cajas del fondo'}],
  paleta:[{x:31.45,y:.955,z:4.75,r:2.2,d:'en la encimera de la cocina'},{x:31.5,y:.46,z:2.6,r:.6,d:'encima de la caja de madera del rincón de la cocina'},{x:26.0,y:.835,z:5.15,r:1.1,d:'encima de la mesa de la cocina'}],
  tierra:[{x:30.9,z:15.35,d:'bajo el columpio'},{x:34.3,z:12.7,d:'cerca de las dedaleras del fondo'},{x:29.9,z:10.3,d:'junto a la entrada del jardín'}],
- papel:[{x:17.1,y:.535,z:3.82,r:.3,room:'el salón',d:'en la mesa baja, junto al álbum'},{x:3.0,y:.685,z:23.2,r:.2,room:'el sótano',d:'encima de las cajas del fondo'},{x:2.47,y:.675,z:6.42,r:1.9,room:'tu cuarto',d:'en el escritorio'},{x:31.4,y:.955,z:4.3,r:.5,room:'la cocina',d:'en la encimera, delante de los botes'},{x:18.6,y:.02,z:5.9,r:2.6,room:'el salón',d:'en el suelo, cerca de la puerta de la cocina'}]};
+ papel:[{x:17.1,y:.535,z:4.17,r:.3,room:'el salón',d:'en la mesa baja, junto al álbum'},{x:3.0,y:.685,z:23.2,r:.2,room:'el sótano',d:'encima de las cajas del fondo'},{x:2.47,y:.675,z:6.42,r:1.9,room:'tu cuarto',d:'en el escritorio'},{x:31.4,y:.955,z:4.3,r:.5,room:'la cocina',d:'en la encimera, delante de los botes'},{x:18.6,y:.02,z:5.9,r:2.6,room:'el salón',d:'en el suelo, cerca de la puerta de la cocina'}]};
 SP.llav=[{x:20.95,y:.822,z:15.1,r:.4,d:'en la mesilla de la señora Niebla'},{x:14.3,y:.908,z:16.6,r:1.2,d:'en el banco de trabajo del sótano'},{x:26.0,y:.842,z:5.6,r:2.1,d:'en la mesa de la cocina'}];SP.torch=[{x:3.42,y:.698,z:2.2,r:1.57,d:'en tu mesita de noche'},{x:9.0,y:.002,z:8.6,r:1.6,d:'en el suelo del pasillo, junto al reloj'},{x:31.3,y:.952,z:3.95,r:0,d:'en la encimera de la cocina'}];
 const SPAT=k=>SP[k][LPICK(k,SP[k].length)];
 /* estadísticas anónimas (GoatCounter: sin cookies ni datos personales) */
@@ -1048,7 +1048,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   prop('GothicCommode_01',b.x1-.28,0,4.3,{ry:-Math.PI/2,use:U('Cómoda','')});cols.push([b.x1-.56,b.x1,3.55,5.05]);
   prop('brass_candleholders',b.x1-.3,.86,4.3,{ry:-Math.PI/2,use:U('Candelabros','')});
   prop('ornate_mirror_01',b.x1-.02,1.65,4.3,{ry:-Math.PI/2,use:mirU});
-  prop('tea_set_01',17.2,.532,3.55,{ry:.4,s:.82,use:U('Juego de té','')});
+  prop('tea_set_01',17.2,.532,3.9,{ry:.4,s:.82,use:U('Juego de té','')});
   
   for(const z of[6.15,7.2])prop('dining_chair_02',b.x0+.35,0,z,{ry:Math.PI/2,col:1,use:U('Silla','')});
   setTimeout(()=>prop('Chandelier_03',16,H-.02,5,{use:U('Lámpara de araña','')}),0);
@@ -1056,8 +1056,8 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   rock.userData.rockAmp=.06;anim.push(t=>{const u=rock.userData;u.rockAmp+=(.06-u.rockAmp)*.006;rock.rotation.x=Math.sin(t*(1.3+u.rockAmp*4))*u.rockAmp});cols.push([SEAT.x-.45,SEAT.x+.45,SEAT.z-.45,SEAT.z+.45]);
   prop('WoodenTable_02',16.32,0,4.85,{col:1});prop('radio',16.32,.42,4.85,{s:.14,ry:Math.PI,use:radU});prop('llave',0,0,0,{s:.2,p:KL,use:klU,solid:KEYTINT.laton});
   prop('ArmChair_01',13.5,0,3.75,{ry:Math.PI*.75,use:Hd('Sillón','Detrás del sillón')});cols.push([12.95,14.05,3.2,4.3]);
-  prop('CoffeeTable_01',17.3,0,3.55,{col:1,use:U('Mesita','')});prop('vintage_oil_lamp',17.8,.525,3.65,{s:.6});
-  B(.5,.06,.36,0x6a1a2a,16.85,.525,3.5,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{show('Álbum de fotos','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
+  prop('CoffeeTable_01',17.3,0,3.9,{col:1,use:U('Mesita','')});prop('vintage_oil_lamp',17.8,.525,4.0,{s:.6});
+  B(.5,.06,.36,0x6a1a2a,16.85,.525,3.85,{use:U('Álbum de fotos','',()=>{const fv=!G.fotoV;G.fotoV=true;(cb=>playClip('video/tesla.mp4',cb))(()=>{show('Álbum de fotos','Chicago, 1893.','img/foto1893.jpg');if(addRec('l-foto')){track('logro-foto');setTimeout(()=>alertMsg('🏅 Logro: Detective',3000),1200)}})})});
   {const L2={};prop('treasure_chest',b.x1-.8,0,3.3,{ry:-Math.PI/2,use:baulU,opn:L2});baulU.lid=L2;cols.push([b.x1-1.07,b.x1-.53,2.8,3.8])}
   prop('mantel_clock_01',15.55,.74,2.3,{ry:0,use:U('Reloj','')});
   /* cocina rosa de galería («a pink kitchen with decor», dasy444, Sketchfab), estirada para tocar las paredes */
@@ -1239,7 +1239,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
   /* Cajas, maletas y baúles con contenido al azar en cada partida */
   for(let[n,x,z,ry,t,fr,hw,hd]of[
    ['wooden_crate_01',14.6,11.72,Math.PI,'Caja de madera',0,.42,.22],
-   ['vintage_suitcase',19.2,2.55,0,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
+   ['vintage_suitcase',19.2,2.6,Math.PI,'Maleta',.5,.45,.3],['wooden_crate_01',20.8,5.6,Math.PI/2,'Caja de madera',0,.22,.42],
    ['wooden_crate_02',31.5,2.62,Math.PI,'Caja de madera',0,.28,.6],
    ['old_military_crate',5.0,17.05,0,'Caja militar',.8,.5,.5],['wooden_crate_01',8.5,16.75,0,'Caja de madera',0,.42,.22],['vintage_suitcase',3.95,19.2,0,'Maleta',.5,.45,.3]]){
     const c=chestSpot(t,'');c.lid={};const opts={ry,use:U(t,'',()=>openCh(c)),opn:c.lid,only:n==='vintage_suitcase'?/_01_/:undefined};
