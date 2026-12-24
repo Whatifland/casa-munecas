@@ -454,10 +454,10 @@ setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({co
     for(const r of IRS){const[x0,z0,x1,z1]=r.s,L=Math.hypot(x1-x0,z1-z0)||1;r.cd-=dt;let x=x0+(x1-x0)*r.u,z=z0+(z1-z0)*r.u;const d=Math.hypot(P.x-x,P.z-z);
      if(r.st!=='flee'&&r.cd<=0&&!G.inCap&&!hidden&&(d<.55||(loud&&d<2.6))){r.st='flee';r.sp=3.4;r.cd=8;
       r.dir=Math.hypot(P.x-x1,P.z-z1)>Math.hypot(P.x-x0,P.z-z0)?1:-1;
-      tone(2600,.09,'square',.05);setTimeout(()=>tone(3100,.12,'square',.045),90);setTimeout(()=>tone(2800,.1,'square',.035),230);
+      ratSqueak(.06);ratScurry(.06);setTimeout(()=>ratSqueak(.045),260);
       alertMsg('🐀 ¡Una rata chilla y sale corriendo! Ese ruido se oye en toda la casa…',2200);nNoise(x,z,14)}
      if(r.st==='idle'){r.t-=dt;r.mx.update(dt*.15);if(r.t<=0){r.st='walk';r.sp=.8+Math.random()*.5;r.dir=r.u<.5?1:-1}
-      r.sq-=dt;if(d<4&&r.sq<=0){r.sq=3+Math.random()*5;tone(3300+Math.random()*600,.05,'square',.012)}}
+      r.sq-=dt;if(d<4&&r.sq<=0){r.sq=3+Math.random()*5;ratSqueak(.014)}}
      else{r.u+=r.dir*r.sp*dt/L;r.mx.update(dt*r.sp*1.3);if(r.u<=0||r.u>=1){r.u=Math.max(0,Math.min(1,r.u));r.st='idle';r.t=3+Math.random()*6}}
      x=x0+(x1-x0)*r.u;z=z0+(z1-z0)*r.u;r.o.position.set(x,0,z);r.o.rotation.y=Math.atan2((x1-x0)*r.dir,(z1-z0)*r.dir)}})}
   const hit=w=>{if(G.over||N.st==='caught'||G.inCap||REG.bHit)return;REG.bHit=1;shriek();alertMsg(w==='rata'?'🐀 ¡Una rata se te mete entre los pies! Tropiezas y caes al suelo…':'🐦 ¡Un cuervo se lanza a por ti! Te asustas y caes al suelo…',2600);
@@ -467,7 +467,7 @@ setTimeout(()=>{const EXM=L({color:0xd2b49a}),PER=L({color:0xf2ede4}),ROOF=L({co
   anim.push(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-last)/1000);last=nw;const on=G.mdOpen&&started&&!G.over,outside=P.x<-.2,tt=nw/1000;
    const sp=EASY?2.4:3.1,span=14,z0=6,cyc=2*(span/sp+1.1);
    for(const r of BI.rats){r.o.visible=on;if(!on)continue;r.mx.update(dt*(EASY?1.6:2));let u=((tt+r.ph)%cyc)/cyc*2,dir=1;if(u>1){u=2-u;dir=-1}const run=span/sp/(span/sp+1.1),k=Math.min(1,u/run);const z=z0+(dir>0?k:k)*span;r.o.position.set(r.x,0,z);r.o.rotation.y=dir>0?0:Math.PI;if(k>=1)r.mx.update(-dt*(EASY?1.6:2));
-    if(outside){const d=Math.hypot(P.x-r.x,P.z-z);if(d<4&&nw-r.last>700){r.last=nw;tone(2400+Math.random()*900,.06,'square',.02)}if(d<.5&&k<1)hit('rata')}}
+    if(outside){const d=Math.hypot(P.x-r.x,P.z-z);if(d<4&&nw-r.last>900){r.last=nw;Math.random()<.5?ratSqueak(.02):ratScurry(.03)}if(d<.5&&k<1)hit('rata')}}
    for(const c of BI.crows){c.o.visible=on;if(!on)continue;c.mx.update(dt*1.2);c.t+=dt;
     if(c.st==='fly'){c.a+=dt*.45;const x=-10.5+Math.cos(c.a)*7,z=11+Math.sin(c.a)*8,y=6.5+Math.sin(c.a*2)*.6;c.o.position.set(x,y,z);c.o.rotation.y=-c.a;
      if(outside&&c.t>c.next){c.st='dive';c.t=0;c.from=c.o.position.clone();c.to=new T.Vector3(P.x,1.15,P.z);caw(.09);alertMsg('🐦 ¡Un cuervo grazna encima de ti!',1200)}}
@@ -800,10 +800,10 @@ function splitLid(g,c,L){const ry=g.rotation.y;g.rotation.y=0;g.updateMatrixWorl
 /* lo que hay dentro de cada caja se ve */
 function chVis(c){const O=c.lid;if(!O||!O.g||c.vis)return;if(c.k==='cap'&&c.op){c.vis=1;return}const G0=new T.Group();G0.position.copy(O.ins);O.g.add(G0);c.vis=G0;const k=c.k,M=(col,o={})=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.8},o));
   const add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);G0.add(m);return m};
-  if(k==='cap'){const cp=capMesh();cp.position.set(0,.04,0);cp.rotation.z=Math.PI/2;G0.add(cp);c.capM=cp;const gl=new T.PointLight(0x00eaff,.8,1.2,2);gl.position.y=.15;G0.add(gl);c.capL=gl}
+  if(k==='cap'){const cp=capMesh();cp.position.set(0,.04,0);cp.rotation.z=Math.PI/2;G0.add(cp);c.capM=cp;/* sin luz nueva: añadir una luz congela el juego (recompila todos los materiales); el bote ya brilla solo */const gl=new T.Mesh(new T.SphereGeometry(.09,12,8),new T.MeshBasicMaterial({color:0x00eaff,transparent:true,opacity:.18,depthWrite:false}));gl.position.y=.04;G0.add(gl);c.capL={set intensity(v){gl.visible=v>0},get intensity(){return gl.visible?1:0}}}
   else if(k[0]==='n'){add(new T.BoxGeometry(.21,.003,.15),M(0xe9e0c8,{roughness:.95}),0,.005,0,0,.35,0);if(k==='n3'||k==='n6'){add(new T.BoxGeometry(.13,.004,.09),M(0x8a7a62),.04,.01,.02,0,-.2,0)}}
-  else if(k==='t0'){const br=M(0x7a4a2a);add(new T.SphereGeometry(.07,12,10),br,0,.07,0);add(new T.SphereGeometry(.05,12,10),br,0,.16,.01);for(const sx of[-1,1])add(new T.SphereGeometry(.02,8,6),br,sx*.04,.2,.01)}
-  else if(k==='t1'){const cs=[0xd23a3a,0x2f7fd0,0x3bb04a,0xe0c030,0xffffff];cs.forEach((cl,i)=>add(new T.SphereGeometry(.018,10,8),M(cl,{roughness:.2,metalness:.1}),(i-2)*.04,.018,(i%2)*.04-.02))}
+  else if(k==='t0'){prop('teddy',0,.01,0,{p:G0,s:.085,ry:.4})}
+  else if(k==='t1'){const cs=[0xd23a3a,0x2f7fd0,0x3bb04a,0xe0c030,0xffffff,0x9a50d0,0x30c0c0,0xff8a30];for(let i=0;i<22;i++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.09;add(new T.SphereGeometry(.016,12,10),M(cs[i%cs.length],{roughness:.08,metalness:.05,transparent:true,opacity:.88}),Math.cos(a)*r,.016+(i>14?.026:0),Math.sin(a)*r*.7)}}
   else if(k==='t2'){add(new T.BoxGeometry(.14,.07,.1),M(0x6b3b2a),0,.035,0);add(new T.CylinderGeometry(.03,.03,.01,16),M(0xd8c28a,{metalness:.6,roughness:.3}),0,.075,0)}
   else if(k==='s1'){add(new T.CylinderGeometry(.03,.03,.16,10,1,true),M(0x999999,{metalness:.7,roughness:.3,wireframe:true}),0,.08,0);const hd=add(new T.SphereGeometry(.05,12,10),M(0xf0dccb),0,.2,0);add(new T.ConeGeometry(.05,.08,10),M(0xc02040),0,.27,0);c.jack=hd}
   else if(k==='e1'){add(new T.TorusGeometry(.04,.012,8,16),M(0xe06aa0),0,.01,0,Math.PI/2,0,0)}
@@ -844,13 +844,13 @@ chestSpot('Caja de juguetes','Peonzas y bloques rotos.','toy');chestSpot('Aparad
 function assignCh(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const ks=['cap','cap','cap',...sh(CNOTE.map((_,i)=>'n'+i)).slice(0,5),...CTOY.map((_,i)=>'t'+i),...CSCARE.map((_,i)=>'s'+i)].slice(0,CH.length);
   let e=0;while(ks.length<CH.length)ks.push('e'+(e++%CEMPTY.length));sh(ks);CH.forEach((c,i)=>{c.k=ks[i];c.op=false})}
-const CIMG={n0:'dibujo',n1:'carta',n2:'lista',n3:'clase1984',n4:'cuaderno',n5:'diario',n6:'recorte',t0:'oso',t1:'canicas',t2:'musica',s0:'polilla',s1:'resorte',e0:'polvo',e1:'lazo',e2:'naftalina',e3:'revuelto',e4:'canica'},CBASE={toy:'juguetes',apa:'aparador',est:'nevera'};const cImg=(k,c)=>{const n=(c&&CBASE[c.key]&&(k==='cap'||k[0]==='e'))?CBASE[c.key]:CIMG[k];return n?GHB+'img/cajas/caja_'+n+'.jpg?v=3':undefined};
+const CIMG={n0:'dibujo',n1:'carta',n2:'lista',n3:'clase1984',n4:'cuaderno',n5:'diario',n6:'recorte',t0:'oso',t1:'canicas',t2:'musica',s0:'polilla',s1:'resorte',e0:'polvo',e1:'lazo',e2:'naftalina',e3:'revuelto',e4:'canica'},CBASE={toy:'juguetes',apa:'aparador',est:'nevera'};const cImg=(k,c)=>{/* solo se enseñan en grande los papeles y los sustos; los juguetes se ven de verdad dentro de la caja */if(!/^[ns]/.test(k))return undefined;const n=(c&&CBASE[c.key]&&(k==='cap'||k[0]==='e'))?CBASE[c.key]:CIMG[k];return n?GHB+'img/cajas/caja_'+n+'.jpg?v=3':undefined};
 function chTxt(k){const i=+k.slice(1);return({n:CNOTE,t:CTOY,s:CSCARE,e:CEMPTY})[k[0]][i]}
 function openCh(c){if(c.lid&&c.lid.t>0){c.lid.t=0;creak(.035);return}if(c.lid){c.lid.t=1;chVis(c)}const pre=c.base?c.base+' ':'';
   if(c.op){if(cImg(c.k,c))return show(c.t,'',cImg(c.k,c));if(c.k[0]==='n'&&/«/.test(chTxt(c.k)))return showNote(c.t,chTxt(c.k));return show(c.t,pre+(c.k==='cap'?'Ya no queda nada dentro.':chTxt(c.k)))}
   c.op=true;creak(.05);
   if(c.k==='cap'){/* se ve un instante dentro y, al empezar la animación, desaparece de la caja */setTimeout(()=>{if(c.capM){c.capM.visible=false;c.capL.intensity=0}capFX()},650);G.cap++;G.caps++;track('capsula',false);if(G.caps>=3&&addRec('l-antimateria'))setTimeout(()=>alertMsg('🏅 Logro: Coleccionista',3000),900)}
-  else if(cImg(c.k,c)){if(c.k[0]==='s'){noise(.45,.14,2400)}show(c.t,'',cImg(c.k,c))}else if(c.k[0]==='n'&&/«/.test(chTxt(c.k))){showNote(c.t,pre+chTxt(c.k))}else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}show(c.t,pre+chTxt(c.k))}
+  else if(cImg(c.k,c)){if(c.k[0]==='s'){noise(.45,.14,2400)}show(c.t,'',cImg(c.k,c))}else if(c.k[0]==='n'&&/«/.test(chTxt(c.k))){showNote(c.t,pre+chTxt(c.k))}else{if(c.k[0]==='s'){noise(.45,.14,2400);const f=$('fx');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity 1s';f.style.opacity=0})}if(/^[te]/.test(c.k))alertMsg(pre+chTxt(c.k),3600);else show(c.t,pre+chTxt(c.k))}
   if(CH.every(x=>x.op)&&addRec('l-cajas')){track('logro-cajas');setTimeout(()=>alertMsg('🏅 Logro: Rebuscadora',3000),1500)}}
 
 /* todo lo que se toca reacciona */
@@ -1513,6 +1513,8 @@ const NOISY=[];
    else for(let j=0;j<5;j++){const m=new T.Mesh(j<3?new T.BoxGeometry(.075,.075,.075):new T.SphereGeometry(.035,10,8),L({color:[0xd83a3a,0x3a7ad8,0xe0c030,0x40b060,0xd8d8d8][j]}));m.position.set((Math.random()-.5)*.4,j<3?.037:.035,(Math.random()-.5)*.4);m.rotation.y=Math.random()*3;g.add(m)}
    NOISY.push({x,z,glass,cd:0})}}
 function crunch(){if(!ac)return;for(let i=0;i<5;i++)noise(.05,.22,4200+Math.random()*2500,i*.045)}
+function ratSqueak(v=.04){if(!ac)return;const n=2+(Math.random()*3|0);for(let i=0;i<n;i++){const t=ac.currentTime+i*(.07+Math.random()*.05),d=.04+Math.random()*.05,f0=3600+Math.random()*1400,o=ac.createOscillator(),g=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*1.35,t+d*.35);o.frequency.linearRampToValueAtTime(f0*.85,t+d);lf.frequency.value=55+Math.random()*30;lg.gain.value=f0*.06;lf.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);lf.start(t);o.stop(t+d+.02);lf.stop(t+d+.02)}}
+function ratScurry(v=.05){if(!ac)return;for(let i=0;i<7;i++){const t=ac.currentTime+i*.045+Math.random()*.02,bf=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),c=bf.getChannelData(0);for(let j=0;j<c.length;j++)c[j]=(Math.random()*2-1)*(1-j/c.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=3000+Math.random()*2500;f.Q.value=1.4;g.gain.value=v*(.5+Math.random()*.5);s.buffer=bf;s.connect(f);f.connect(g);g.connect(mg);s.start(t)}}
 function squeak(){tone(1250,.12,'square',.05);setTimeout(()=>tone(980,.16,'square',.04),110)}
 function noisyStep(dt){for(const o of NOISY){o.cd-=dt;if(o.cd>0||Math.hypot(P.x-o.x,P.z-o.z)>.36)continue;o.cd=3.5;
   const loud=run||K.ShiftLeft||K.ShiftRight;o.glass?crunch():squeak();alertMsg(o.glass?'¡Crac! Has pisado cristales rotos…':'¡Has pisado unos juguetes! Chirrían…',1700);nNoise(o.x,o.z,loud?13:9)}}
