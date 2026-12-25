@@ -1664,7 +1664,7 @@ function nLight(x,z,rm){if(G.over||N.st==='caught'||G.inCap||!NG.visible)return;
   N.st='inv';N.ix=x;N.iz=z;N.iw=0;N.path=[]}
 /* 4.01: cuando la señora Niebla es joven y Sophie ya es muy mayor, no la persigue: se le acerca, le habla con cariño y sigue paseando feliz por la casa (la crueldad está en eso) */
 const KINDL=['Cuidado con las escaleras, que ya no eres una niña.','No bebas leche, cielo… parece que te sienta mal.','¿Estás triste, cariño? No te preocupes, yo te cuidaré.','Qué manos tan frías tienes… ¿quieres una mantita?','Siéntate un ratito, que te cansas enseguida.','Qué bien me sienta esta casa… y tú, qué mayor estás.','No corras, tesoro, que te puedes caer.','Mira qué pelo tengo… antes era como el tuyo.'];
-function nKind(){return G.age>70&&!!REG.nFuseOn&&!self.SINN}
+/* 4.06: buena contigo desde que tienes 60 años */function nKind(){return G.age>=60&&!!REG.nFuseOn&&!self.SINN}
 const nHead=()=>new T.Vector3(N.x,1.9,N.z);
 function kindStep(dt,d,see){if(!nKind()){N.st='back';N.path=[];return}/* te busca como antes (sabe más o menos dónde estás), pero para hablarte */if(see){N.lx=P.x;N.lz=P.z;N.klost=0}else{N.klost=(N.klost||0)+dt;N.ktk=(N.ktk||0)+dt;if(N.ktk>3){N.ktk=0;N.lx=P.x;N.lz=P.z}}N.ksay=(N.ksay===undefined?0:N.ksay)-dt;
   if(d>1.5){if(see&&d<3){const dx=P.x-N.x,dz=P.z-N.z;N.path=[];N.x+=dx/d*1.0*dt;N.z+=dz/d*1.0*dt;N.face=Math.atan2(dx,dz);nClamp();N.kmv=1}else{N.rp-=dt;if(N.rp<=0){N.rp=.5;const[c,r]=cellOf(N.lx,N.lz);goTo(c,r)}stepN(1.1,dt);N.kmv=0}}
