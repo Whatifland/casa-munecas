@@ -743,7 +743,7 @@ const leds=[],RACKQ=[],RACKS=[],DEV={};
    // cables colgando
    for(let c=0;c<3;c++){const y0=.6+rnd()*1.2,zc=z-.35+rnd()*.7,fx=side?-1:1,x0=rx+fx*.3,pts=[new T.Vector3(x0,y0,zc),new T.Vector3(x0+fx*.12,y0*.45,zc+(rnd()-.5)*.3),new T.Vector3(x0+fx*(.25+rnd()*.5),.02,zc+(rnd()-.5)*.8),new T.Vector3(x0+fx*(.6+rnd()*.9),.02,zc+(rnd()-.5)*1.2)];
      M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.012+rnd()*.008,5),[0x111111,0x3a1010,0x1a1a1a,0x5a3a1a][(rnd()*4)|0],0,0,0)}}}
- for(const x of[b.x0+13])PQ.push(()=>prop('ibm',x,0,b.z1-.64,{ry:Math.PI/2,use:U('Ordenador','')})),cols.push([x-1.1,x+1.1,b.z1-1.27,b.z1]);
+ /* (el ordenador negro se quita: en su sitio, otro armario blanco como el de al lado) */
  RACKQ.push(()=>{const inst=(name,list,sc0)=>{(cache[name]||(cache[name]=loadM(name))).then(sc=>{sc.updateMatrixWorld(true);const meshes=[];sc.traverse(o=>{if(o.isMesh)meshes.push(o)});
     const tmp=new T.Object3D(),m4=new T.Matrix4();
     for(const me of meshes){const im=new T.InstancedMesh(me.geometry,me.material,list.length);
@@ -1413,7 +1413,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
     const JN=['j_formol','j_octopus','j_brain'],JH={j_formol:.29,j_octopus:.34,j_brain:.3},JB={};let left=JN.length;
     const place=()=>{let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(const x of SH)for(const y of[.435,.925,1.415]){const n=rnd()<.45?3:2,off=n===3?[-.29,0,.29]:[-.18,.18];for(let k=0;k<n;k++){const nm=JN[Math.floor(rnd()*JN.length)],src=JB[nm];if(!src)continue;const o=src.clone(true);o.position.set(x+off[k]+(rnd()-.5)*.05,y,16.53+(rnd()-.5)*.12);o.rotation.y=rnd()*Math.PI*2;o.scale.multiplyScalar(.9+rnd()*.2);o.traverse(m=>{if(m.isMesh){m.userData.use=shU;uses.push(m)}});scene.add(o)}}};
     for(const nm of JN)gl&&gl.load(GHB+'m2/'+nm+'.glb?v=1',gt=>{const sc=gt.scene;sc.traverse(o=>{if(o.isMesh){const om=o.material,tr=!!om.transparent;o.material=new T.MeshLambertMaterial({map:om.map||null,color:om.color||0xffffff,transparent:tr,opacity:om.opacity,depthWrite:!tr,side:tr?T.DoubleSide:T.FrontSide});if(tr)o.renderOrder=2;o.castShadow=o.receiveShadow=false}});const w=new T.Group();w.add(sc);w.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(w),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());sc.position.set(-c.x,-bb.min.y,-c.z);w.scale.setScalar(JH[nm]/sz.y);const o=new T.Group();o.add(w);o.userData.noRx=1;JB[nm]=o;if(--left===0)place()},undefined,()=>{if(--left===0)place()})}
-   /* armario blanco girado contra la pared: los mandos miran a la sala */putH('s_cab',13.15,0,23.64,Math.PI/2,1.85,rkU);cols.push([12.6,13.7,23.28,24]);
+   /* armario blanco girado contra la pared: los mandos miran a la sala */putH('s_cab',13.15,0,23.64,Math.PI/2,1.85,rkU);cols.push([12.6,13.7,23.28,24]);putH('s_cab',14.35,0,23.64,Math.PI/2,1.85,rkU);cols.push([13.8,14.9,23.28,24]);
    const brU=U('Bidón oxidado','',()=>alertMsg('Un bidón oxidado. Huele a algo químico…',2000));
    putH('s_barrel',15.55,0,23.45,0,.9,brU);putH('s_barrel',11.2,0,23.52,1.3,.9,brU);/* el del osciloscopio, a la derecha de la caja fuerte (donde estaba la caja cruzada) */cols.push([15.15,15.95,23.05,23.85],[10.82,11.58,23.12,23.92]);
    putH('s_osc',11.2,.9,23.52,Math.PI*.85,.32,U('Osciloscopio','',()=>alertMsg('📈 Una línea verde tiembla en la pantalla… la máquina está viva.',2400)))}
@@ -1667,10 +1667,10 @@ function nInCap(){const D=self.CAPD;if(!D){N.st='sit';N.x=SEAT.x;N.z=SEAT.z;N.pa
 function nCapStep(dt,t){const C=REG.nCap,d=C.d,B=REG.capBolts;NG.visible=true;NG.rotation.y=N.face;NG.rotation.x=0;const now=performance.now();if(!G.inCap&&!C.go)C.go=now;const e=C.go?(now-C.go)/1000:0;
   const zap=!C.open;B.g.visible=zap;if(zap){d.zap=Math.random()<.35?2.5+Math.random()*2:.4;if(Math.random()<.5)for(const l of B.ls){const pa=l.geometry.attributes.position;const a0=Math.random()*6.28;let x=d.cx+Math.cos(a0)*.42,y=2.05,z=d.cz+Math.sin(a0)*.42;for(let k=0;k<14;k++){pa.setXYZ(k,x,y,z);x+=(Math.random()-.5)*.12;z+=(Math.random()-.5)*.12;y-=.11+Math.random()*.03;x=d.cx+Math.max(-.45,Math.min(.45,x-d.cx));z=d.cz+Math.max(-.45,Math.min(.45,z-d.cz))}pa.needsUpdate=true;l.visible=Math.random()<.8}B.mat.opacity=.5+Math.random()*.5;
     if(Math.random()<.04)try{noise(.08,.03,1800+Math.random()*1500)}catch(_){}}else d.zap=0;
-  let y=0;if(!C.go||e<15.2){[N.x,N.z]=d.L(0,.05);nPlay('old_man_idle',0)}
+  /* dentro de la cápsula está de pie sobre la rejilla (si no, parecía hundida) */let y=.44;if(!C.go||e<15.2){[N.x,N.z]=d.L(0,.05);nPlay('old_man_idle',0)}
   if(C.go&&e>15&&!C.open){C.open=1;d.tgt=1.9*d.sg;creak(.08);try{noise(.7,.05,650)}catch(_){}}
-  if(C.go&&e>15.6&&e<=16.9){[N.x,N.z]=d.L(0,.05-1.15*Math.min(1,(e-15.6)/1.3));nPlay(NA.female_walk?'female_walk':'old_man_walk',.9)}
-  if(C.go&&e>16.9&&e<18.6){[N.x,N.z]=d.L(0,.05-1.15);/* sutil alegría: dos saltitos y mira alrededor */y=Math.max(0,Math.sin((e-16.9)*7.4))*.05*(e<18?1:0);nPlay('looking_around',1.2);}
+  if(C.go&&e>15.6&&e<=16.9){[N.x,N.z]=d.L(0,.05-1.15*Math.min(1,(e-15.6)/1.3));y=.44*Math.max(0,1-(e-15.6)/.7);nPlay(NA.female_walk?'female_walk':'old_man_walk',.9)}
+  if(C.go&&e>16.9&&e<18.6){[N.x,N.z]=d.L(0,.05-1.15);y=0;/* sutil alegría: dos saltitos y mira alrededor */y=Math.max(0,Math.sin((e-16.9)*7.4))*.05*(e<18?1:0);nPlay('looking_around',1.2);}
   NG.position.set(N.x,y,N.z);
   if(C.go&&e>=18.6){REG.nCap=null;/* al salir, cansada, no te persigue enseguida: tienes unos segundos para escapar */REG.nBlind=performance.now()+12000;d.zap=0;B.g.visible=false;N.st='go';N.task='sit';N.tt=20;N.path=[];setTimeout(()=>{if(!REG.nCap)d.tgt=0},1500)}}
 function nUpdate(dt,t){
