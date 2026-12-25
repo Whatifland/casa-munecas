@@ -1387,7 +1387,7 @@ anim.push(()=>{for(const d of DRW){const k=d.o+(d.t-d.o)*.18;d.o=Math.abs(d.t-k)
      sc.position.set(bb.x0+2.48,0,bb.z0+.89);sc.rotation.y=Math.PI;scene.add(sc);
      /* bañera atravesada contra la pared del fondo (de pared a pared, como en «El resplandor»), la cortina tapando media bañera, y el lavabo con su espejo en la pared de al lado */
      sc.updateMatrixWorld(true);const pick=re=>{const a=[];sc.traverse(o=>{if(o.isMesh&&re.test(o.name||''))a.push(o)});return a};
-     pick(/^Hook\.?00[12367]|^HookTowel|Carpet_?Small/).forEach(o=>o.visible=false);/* también las perchas con el albornoz y la toalla (atravesaban el baúl) */
+     {const kill=[];sc.traverse(o=>{if(/^Hook|Carpet_?Small/i.test(o.name||''))kill.push(o)});kill.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o);const i=uses.indexOf(o);if(i>=0)uses.splice(i,1)})}/* también las perchas con el albornoz y la toalla (atravesaban el baúl) */
      const move=(ms,ref,ry,fit)=>{if(!ms.length)return null;const rb=new T.Box3();(ref.length?ref:ms).forEach(o=>rb.expandByObject(o));const g=new T.Group();g.position.copy(rb.getCenter(new T.Vector3()));g.position.y=0;scene.add(g);g.updateMatrixWorld(true);ms.forEach(o=>g.attach(o));g.rotation.y=ry;g.updateMatrixWorld(true);const b2=new T.Box3();(ref.length?ref:ms).forEach(o=>b2.expandByObject(o));fit(g,b2);return g};
      /* tazas y toalla que estaban por debajo de la estantería de cristal: se suben a la balda de abajo */{const sh=pick(/Wall_corner_shelf/),sb=new T.Box3();sh.forEach(o=>sb.expandByObject(o));if(!sb.isEmpty())pick(/Cup_Ceramic_[45]|Towel_folded2/).forEach(o=>{const b=new T.Box3().setFromObject(o);if(b.min.y<sb.min.y){const w=o.getWorldPosition(new T.Vector3());w.y+=sb.min.y+.008-b.min.y;o.position.copy(o.parent.worldToLocal(w));o.updateMatrixWorld(true)}})}
      /* la estantería de cristal (con sus tazas y toallas) más hacia la pared del fondo: atravesaba la cortina */pick(/Wall_corner_shelf|Cup_Ceramic_|Cup_glass_?1|Fabric_Towel_folded/).forEach(o=>{const w=o.getWorldPosition(new T.Vector3());w.z-=.19;o.position.copy(o.parent.worldToLocal(w));o.updateMatrixWorld(true)});const tubM=pick(/^Bath\.?001/),cur=pick(/^Curtain/);
@@ -1486,7 +1486,7 @@ tvU.p='';
 anim.push(()=>{if(!started||gp||tvOn||G.over)return;const dx=P.x-scr.position.x,dz=P.z-scr.position.z;if(dx*dx+dz*dz<30&&performance.now()-tvLast>40000&&Math.random()<.002)tvPlay(true)});
 
 /* doors */
-const INTO={'2,4':1,'5,4':1,'7,4':1,'9,5':1,'16,3':1},OPA=d=>(INTO[d.c+','+d.r]||(d.c===14&&d.r===4)?1:-1)*Math.PI/2*.95;const LOCK={'2,4':'ludo','16,3':'laton','3,6':'laia'},CLOSED=new Set(['2,4','16,3','14,4','3,6']),doors=[];
+const INTO={'2,4':1,'5,4':1,'7,4':1,'9,5':1},FLIPD={'16,3':1},OPA=d=>(d.b0||0)+(INTO[d.c+','+d.r]||FLIPD[d.c+','+d.r]||(d.c===14&&d.r===4)?1:-1)*Math.PI/2*.95;const LOCK={'2,4':'ludo','16,3':'laton','3,6':'laia'},CLOSED=new Set(['2,4','16,3','14,4','3,6']),doors=[];
 MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   const k=c+','+r,th=THIN_D[k],ax=th?th==='top':at(c-1,r)==='#'&&at(c+1,r)==='#',x0=c*CS,z0=r*CS,piv=new T.Group();
   piv.position.set(th==='top'?x0+DC(c,r)-DWf(c,r)/2:th?x0+.1:ax?x0+.1:x0+CS/2,0,th==='top'?z0+.1:th?z0+DC(c,r)-DWf(c,r)/2:ax?z0+CS/2:z0+.1);scene.add(piv);/* bisagra junto a la cara de la pared hacia la que se abre: la hoja abierta ya no se mete en la pared */if(INTO[k]){/* puertas del pasillo: se abren hacia dentro de la habitación (bisagra en la cara de la habitación) */if(th==='top')piv.position.z=z0+.03;else piv.position.x=x0+.17}else if(c===14&&r===4)piv.position.z=z0+.03;/* la del jardín se abre hacia la cocina: bisagra en la cara de la cocina */else if(th==='top')piv.position.z+=.07;else if(th==='left')piv.position.x-=(c===16&&r===3?.13:.07);/* la del sótano (cocina–escalera) se metía en el marco: bisagra unos cm más hacia la cocina */const w=th?DWf(c,r)-.02:CS-.2;
@@ -1498,7 +1498,7 @@ MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='d')return;
   else{ax?S(.04,0xc8a04a,w-.1,1.0,.05,{p:piv}):S(.04,0xc8a04a,.05,1.0,w-.1,{p:piv})}
   if(d.lock&&!gl)leaf.material.color.setHex(0x4a1a14);
   leaf.userData.use={t:'Puerta',door:d};uses.push(leaf);
-  if(!d.open)d.ci=cols.push(d.col)-1;d.ang=d.open?OPA(d):0;piv.rotation.y=d.ang;doors.push(d)}));
+  if(!d.open)d.ci=cols.push(d.col)-1;if(FLIPD[k]){/* bisagras al otro lado (junto a la pared del jardín interior), abre hacia la cocina */d.b0=Math.PI;piv.position.z=z0+DC(c,r)+DWf(c,r)/2}d.ang=d.open?OPA(d):(d.b0||0);piv.rotation.y=d.ang;doors.push(d)}));
 const doorAt=(c,r)=>doors.find(d=>d.c===c&&d.r===r);
 function inDoorway(d){const th=THIN_D[d.c+','+d.r],x0=d.c*CS,z0=d.r*CS,m=DC(d.c,d.r);if(th==='top')return Math.abs(P.z-(z0+WT/2))<.35&&Math.abs(P.x-(x0+m))<DWf(d.c,d.r)/2+.1;if(th==='left')return Math.abs(P.x-(x0+WT/2))<.35&&Math.abs(P.z-(z0+m))<DWf(d.c,d.r)/2+.1;return Math.floor(P.x/CS)===d.c&&Math.floor(P.z/CS)===d.r}
 function setDoor(d,open){if(!open){if(inDoorway(d))return;d.ci=cols.push(d.col)-1}else if(d.ci>=0){cols[d.ci]=null;d.ci=-1}d.open=open;doorSnd(d,open)}
@@ -2174,7 +2174,7 @@ function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;cons
     if(!paused)nUpdate(dt,t);
     
     {const wx=watcher.position.x-cam.position.x,wz=watcher.position.z-cam.position.z,wd=Math.hypot(wx,wz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dot=(wx*fx+wz*fz)/wd;if(dot<.55){const ty=Math.atan2(-wx,-wz);if(Math.abs(Math.atan2(Math.sin(ty-watcher.rotation.y),Math.cos(ty-watcher.rotation.y)))>.5){watcher.rotation.y=ty;if(wd<7&&Math.random()<.5)setTimeout(()=>creak(.025),200)}}}pick();drawMap()}
-  for(const d of doors){/* la puerta del jardín interior se abre hacia la cocina (hacia fuera chocaba con el muro) */const tg=d.open?OPA(d):0;d.ang+=(tg-d.ang)*Math.min(1,dt*(performance.now()-(d.slowT||0)<3500?1.7:5));/* la que abre la señora se abre despacio, con su chirrido */d.piv.rotation.y=d.ang}
+  for(const d of doors){/* la puerta del jardín interior se abre hacia la cocina (hacia fuera chocaba con el muro) */const tg=d.open?OPA(d):(d.b0||0);d.ang+=(tg-d.ang)*Math.min(1,dt*(performance.now()-(d.slowT||0)<3500?1.7:5));/* la que abre la señora se abre despacio, con su chirrido */d.piv.rotation.y=d.ang}
   anim.forEach(a=>a(t));if(P.room==='C'&&(!touch||(++shF%3===0)))ren.shadowMap.needsUpdate=true;hqTick();if(HQ.on&&HQ.comp)HQ.comp.render();else ren.render(scene,cam);requestAnimationFrame(frame)}
 cam.position.set(P.x,EYE,P.z);
 if(/prueba-niebla/.test(location.href+document.referrer))N.t=4;
@@ -2205,7 +2205,7 @@ function loadSave(){try{const sv=JSON.parse(localStorage.getItem(SAVEK)||'null')
 function applySave(sv){G.ludo=sv.ludo!==false;{const dl=doorAt(2,4);if(G.ludo&&dl&&sv.doors[doors.indexOf(dl)])dl.lock=null}G.play=sv.play||0;G.gal=sv.gal|0;G.caps=sv.caps||0;G.caught=sv.caught||0;G.age=sv.age;G.cap=sv.cap;G.laton=sv.laton;G.corona=sv.corona;G.hierro=!!sv.hierro;G.oxid=!!sv.oxid;G.palanca=!!sv.palanca;G.paleta=!!sv.paleta;G.palU=!!sv.palU;G.palaU=!!sv.palaU;G.dug=!!sv.dug;G.lk=Object.assign({c:false,h:false,o:false},sv.lk||{});if(G.lk.c&&G.lk.h&&G.lk.o)setTimeout(()=>{G.mdOpen=false;openMain()},1500);if(self.BOLTS)for(const k in BOLTS)if(G.lk[k])BOLTS[k].t=1;G.doll=sv.doll;G.bobina=sv.bobina;G.laiaK=!!sv.laiaK;G.llav=!!sv.llav;G.kids=sv.kids|0;G.torch=!!sv.torch;setTimeout(()=>REG.extraApply&&REG.extraApply(),1200);G.latonU=('latonU' in sv)?!!sv.latonU:!!(sv.laton&&(sv.desp||sv.doors[1]));if(G.laiaK&&REG.klaG)REG.klaG.visible=false;if(sv.laiaF)REG.laiaF=1;
   if(sv.ch&&sv.ch.length===CH.length)CH.forEach((c,i)=>{const v=sv.ch[i];c.op=v.endsWith('!');c.k=v.replace('!','')});if(G.laton&&REG.klG)REG.klG.visible=false;
   const dd=doorAt(16,3);if(sv.desp&&dd)dd.lock=null;
-  doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?OPA(d):0;d.piv.rotation.y=d.ang});
+  doors.forEach((d,i)=>{const o=sv.doors[i];if(o===undefined||o===d.open)return;if(o){if(d.ci>=0){cols[d.ci]=null;d.ci=-1}}else d.ci=cols.push(d.col)-1;d.open=o;d.ang=o?OPA(d):(d.b0||0);d.piv.rotation.y=d.ang});
   if(sv.pos){P.x=sv.pos[0];P.z=sv.pos[1];P.yaw=sv.pos[2]||0;cam.position.set(P.x,EYE,P.z)}
   $('goal').textContent=sv.goal||$('goal').textContent;inv();drawAge(G.age)}
 function setDif(e){EASY=e;document.body.classList.toggle('nrm',!e);try{localStorage.setItem('casaMunecas.easy',e?'1':'0')}catch(x){}document.querySelectorAll('#dif button').forEach(b=>b.classList.toggle('on',(b.dataset.e==='1')===e))}
