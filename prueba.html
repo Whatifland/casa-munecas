@@ -362,7 +362,7 @@ function kOne(o){const v=new T.Vector3(),bx=new T.Box3();{if(!o.isMesh||o.userDa
   if(/^Cube019_/.test(nm))return xf(w=>{w.x=26.62+(w.x-26.62)*.7;w.z=6.105+(w.z-6.105)*.72;w.y*=.86});
   if(/^node_00(09|10|11|12|16)_/.test(nm)){bx.setFromObject(o);const c=bx.getCenter(new T.Vector3()),nx=26.62+(c.x-26.62)*.8,nz=6.105+(c.z-6.105)*.82;return xf(w=>{w.x=nx+(w.x-c.x)*.66;w.z=nz+(w.z-c.z)*.66;w.y*=.8})}
   /* el marco de puerta del modelo, a la puerta de la escalera */
-  if(/^Cube004_/.test(nm))return xf(w=>{w.z=7.5+(w.z-2.995)*.69;w.y*=.93});
+  if(/^Cube004_/.test(nm))return xf(w=>{w.z=7.2+(w.z-2.995)*.69;w.y*=.93});
   /* el colgador de trapos (delantal y manoplas) se pasa a la pared de la derecha, al hueco libre */
   if(/^node_001[34]_/.test(nm))return xf(w=>{const dx=w.x-30.0,dz=w.z-1.99;w.x=31.93-dz;w.z=3.0+dx});
   if(!/^node_00(01|15)_/.test(nm))return;o.userData.kc=1;const g=o.geometry,pos=g.attributes.position;o.updateMatrixWorld(true);const idx=g.index?Array.from(g.index.array):[...Array(pos.count).keys()],keep=[];
