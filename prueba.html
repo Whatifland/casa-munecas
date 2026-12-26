@@ -218,7 +218,8 @@ let gp=false,started=false,msgOpen=false,padOpen=false,hidden=false,dragging=fal
 const cam=new T.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';scene.add(cam);
 const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:!touch});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 /* calidad automática: baja resolución y distancia de dibujo si el aparato va lento */
-const QPR=[Math.min(devicePixelRatio,touch?1.5:2),Math.min(devicePixelRatio,1.25),1,.85],QFAR=[70,70,50,40]/* 4.08: se ve más lejos en calidad baja (el muro del jardín aparecía a trozos) */;let QL=(()=>{try{return Math.min(3,+localStorage.getItem('casaMunecas.q2')||0)}catch(e){return 0}})();let QM=(()=>{try{return localStorage.getItem('casaMunecas.qm')||'a'}catch(e){return 'a'}})();if(QM!=='a')QL=+QM;
+const QPR=[Math.min(devicePixelRatio,touch?1.5:2),Math.min(devicePixelRatio,1.25),1,.85],QFAR=[70,70,50,40]/* 4.08: se ve más lejos en calidad baja (el muro del jardín aparecía a trozos) */;let QL=(()=>{try{return Math.min(3,+localStorage.getItem('casaMunecas.q2')||0)}catch(e){return 0}})();let QM=(()=>{try{return localStorage.getItem('casaMunecas.qm')||'a'}catch(e){return 'a'}})();/* 4.47: el juego ya va mucho más ligero: una vez, todos vuelven a calidad automática (quien la bajó a mano porque iba lento se quedaba en baja) */try{if(!localStorage.getItem('casaMunecas.q447')){localStorage.setItem('casaMunecas.q447','1');QM='a';QL=0;localStorage.setItem('casaMunecas.qm','a');localStorage.setItem('casaMunecas.q2','0')}}catch(e){}
+if(QM!=='a')QL=+QM;
 function applyQ(){ren.setPixelRatio(QPR[QL]);cam.far=QFAR[QL];cam.updateProjectionMatrix();if(typeof size==='function')size()}
 ren.setPixelRatio(QPR[QL]);
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(self.HQ&&HQ.comp){HQ.comp.setPixelRatio(ren.getPixelRatio());HQ.comp.setSize(innerWidth,innerHeight)}}
