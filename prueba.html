@@ -224,9 +224,10 @@ ren.setPixelRatio(QPR[QL]);
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(self.HQ&&HQ.comp){HQ.comp.setPixelRatio(ren.getPixelRatio());HQ.comp.setSize(innerWidth,innerHeight)}}
 if(QL)setTimeout(applyQ,0);
 /* 4.47: diagnóstico (?diag) y recortes en calidad baja: sin reflejos/ventanas renderizadas ni sombras que se recalculan */const DG={on:/diag/.test(location.search+location.hash),nox:0,nosh:0,nol:0};self.DG=DG;const LOWX=()=>QL>=2||DG.nox,LOWS=()=>QL>=2||DG.nosh;
-let qN=0,qT=0,qWait=4;function qTick(dt,busy){if(busy||document.hidden||dt>=1.5){qN=0;qT=0;return}qN++;qT+=dt;if(qT<3)return;const fps=qN/qT;qN=0;qT=0;if(qWait>0){qWait-=3;return}
+const QF={};let qN=0,qT=0,qWait=4;function qTick(dt,busy){if(busy||document.hidden||dt>=1.5){qN=0;qT=0;return}qN++;qT+=dt;if(qT<3)return;const fps=qN/qT;qN=0;qT=0;if(qWait>0){qWait-=3;return}
   /* en automático, los efectos de calidad alta solo se quedan si el ordenador va sobrado */if(self.HQ&&HQ.on&&QM==='a'&&fps<48){HQ.slow=true;qWait=3;return}
-  if(QM==='a'&&fps<27&&QL<3){QL++;applyQ();qWait=3;self.REG&&REG.qlab&&REG.qlab();try{localStorage.setItem('casaMunecas.q2',QL)}catch(e){}}}
+  if(QM==='a'&&fps>52&&QL>0&&(QF[QL-1]||0)<2){QL--;applyQ();qWait=3;self.REG&&REG.qlab&&REG.qlab();try{localStorage.setItem('casaMunecas.q2',QL)}catch(e){}return}
+  if(QM==='a'&&fps<27&&QL<3){QF[QL]=(QF[QL]||0)+1;QL++;applyQ();qWait=3;self.REG&&REG.qlab&&REG.qlab();try{localStorage.setItem('casaMunecas.q2',QL)}catch(e){}}}
 addEventListener('resize',size);size();
 
 /* textures */
@@ -2402,6 +2403,10 @@ const LPK=touch?6:10;function lightPool(){if(DG.nol)return;const pl=[];scene.tra
   const sc=pl.map(l=>{l.getWorldPosition(wp);const d=(wp.x-P.x)**2+(wp.z-P.z)**2;let r='?';try{r=fl(Math.floor(wp.x/CS),Math.floor(wp.z/CS))}catch(e){}const out=P.x<1.4||rm==='G';return[l,d+(r===rm||(out&&wp.x<1.4)?0:90)]}).sort((a,b)=>a[1]-b[1]);
   sc.forEach(([l],i)=>{const on=i<LPK;if(l.visible!==on)l.visible=on})}
 setInterval(()=>{try{lightPool()}catch(e){}},250);
+/* 4.47: los objetos de la casa que están lejos no se dibujan (en el móvil se dibujaban ~3 millones de triángulos de todas las habitaciones a la vez, aunque estuvieran detrás de las paredes). Se usa la capa 1 de la cámara, así no se toca la visibilidad que maneja el juego */
+const CULR=touch?13:19,cvS=new T.Vector3();let culL=[],culT=0;function culTick(){const n=performance.now();if(n-culT>5000||!culL.length){culT=n;culL=[];scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.noCull)return;const g=o.geometry;if(!g)return;if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere;if(!bs)return;const sc=o.matrixWorld.getMaxScaleOnAxis(),r=bs.radius*sc;if(r>2.6||r<.001)return;let ok=true;for(let q=o.parent;q;q=q.parent)if(q===cam||q.isSkinnedMesh||q.userData.noCull){ok=false;break}if(ok)culL.push(o)})}
+  const R2=CULR*CULR;for(const o of culL){cvS.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);if(cvS.y<-5||cvS.x<1.5){if(o.layers.mask!==1)o.layers.set(0);continue}const far=(cvS.x-P.x)**2+(cvS.z-P.z)**2>R2;const m=far?2:1;if(o.layers.mask!==m)o.layers.set(far?1:0)}}
+setInterval(()=>{try{if(started)culTick()}catch(e){}},300);
 let dgEl=null,dgN=0,dgA=[0,0,0,0],dgL=0;function dgTick(now){const t3=performance.now();dgA[0]+=DG.t1-DG.t0;dgA[1]+=DG.t2-DG.t1;dgA[2]+=t3-DG.t2;dgN++;if(!dgEl){dgEl=document.createElement('div');dgEl.style.cssText='position:fixed;top:6px;right:6px;z-index:9999;background:rgba(0,0,0,.78);color:#9f9;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:46vw;pointer-events:auto';document.body.appendChild(dgEl);dgEl.innerHTML='<div id=dgT></div>';const bt=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.style.cssText='font:11px sans-serif;margin:3px 3px 0 0;padding:4px 6px';b.onclick=e=>{e.stopPropagation();f();};b.ontouchstart=e=>e.stopPropagation();dgEl.appendChild(b)};
   bt('sombras',()=>{DG.nosh^=1});bt('ventanas/espejo',()=>{DG.nox^=1});bt('luces',()=>{DG.nol^=1;scene.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&!o.userData.dgKeep){if(DG.nol){o.userData.dgV=o.visible;o.visible=false}else if(o.userData.dgV!==undefined)o.visible=o.userData.dgV}})});bt('resolución',()=>{QM='2';QL=QL>=3?0:QL+1;applyQ()})}
   if(now-dgL<700)return;const el=(now-dgL)/1000;const fps=dgN/el;const I=ren.info;let nl=0;scene.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&o.visible)nl++});
